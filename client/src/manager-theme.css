@@ -2477,3 +2477,169 @@ html.dark.operations-light-theme .rounded-xl {
   background-color: #ffffff !important;
   border-color: #cbd5e1 !important;
 }
+
+/* ==========================================================
+   v8.0 — Brand palette for the staff/admin panel
+   Beige + orange + black (brown only as a minor accent), same palette
+   as the brand posts. Colours only: no layout, logic or data changes.
+   Revert this single commit to go back to the navy theme.
+   ========================================================== */
+
+/* ---- Day ---- */
+.manager-light-theme:not(.staff-night-theme),
+.operations-light-theme:not(.staff-night-theme) {
+  --bg: #f3eadb;
+  --surface: #fffaf1;
+  --surface-2: #f8efe0;
+  --ink: #17130e;
+  --ink-2: #3a3026;
+  --muted: #6b5a47;
+  --border: #e0d2bb;
+  --blue: #3a3026;
+  --blue-dark: #17130e;
+  --orange: #ef6c1a;
+  --orange-dark: #c4530f;
+  --grad-blue: linear-gradient(135deg, #3a3026 0%, #17130e 100%);
+  --grad-orange: linear-gradient(135deg, #f58233 0%, #ea5f12 100%);
+  --grad-hero: linear-gradient(135deg, #17130e 0%, #2a2118 60%, #3a2c1d 100%);
+  background: linear-gradient(145deg, #f3eadb 0%, #f8f1e4 50%, #efe4d1 100%) !important;
+  color: var(--ink) !important;
+}
+.manager-light-theme:not(.staff-night-theme) .bg-white,
+.manager-light-theme:not(.staff-night-theme) .bg-slate-900,
+.manager-light-theme:not(.staff-night-theme) .bg-slate-950,
+.manager-light-theme:not(.staff-night-theme) [class*="bg-slate-900/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-slate-950/"],
+.operations-light-theme:not(.staff-night-theme) .bg-white,
+.operations-light-theme:not(.staff-night-theme) .bg-slate-900,
+.operations-light-theme:not(.staff-night-theme) .bg-slate-950,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-slate-900/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-slate-950/"] {
+  background-color: #fffaf1 !important;
+  background-image: none;
+}
+.manager-light-theme:not(.staff-night-theme) .bg-slate-50,
+.manager-light-theme:not(.staff-night-theme) .bg-slate-100,
+.manager-light-theme:not(.staff-night-theme) .bg-slate-800,
+.manager-light-theme:not(.staff-night-theme) [class*="bg-slate-800/"],
+.operations-light-theme:not(.staff-night-theme) .bg-slate-50,
+.operations-light-theme:not(.staff-night-theme) .bg-slate-100,
+.operations-light-theme:not(.staff-night-theme) .bg-slate-800,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-slate-800/"] {
+  background-color: #f8efe0 !important;
+}
+.manager-light-theme:not(.staff-night-theme) [class*="border-slate-"],
+.operations-light-theme:not(.staff-night-theme) [class*="border-slate-"],
+.manager-light-theme:not(.staff-night-theme) .bg-white,
+.operations-light-theme:not(.staff-night-theme) .bg-white {
+  border-color: #e0d2bb !important;
+}
+.manager-light-theme:not(.staff-night-theme) [role="tablist"],
+.operations-light-theme:not(.staff-night-theme) [role="tablist"] {
+  background: #fffaf1 !important;
+  border-color: #e0d2bb !important;
+}
+.manager-light-theme:not(.staff-night-theme) [role="tab"]:not([aria-selected="true"]),
+.operations-light-theme:not(.staff-night-theme) [role="tab"]:not([aria-selected="true"]) {
+  background: #f8efe0 !important;
+  border-color: #e0d2bb !important;
+  color: #6b5a47 !important;
+}
+.manager-light-theme:not(.staff-night-theme) main .text-slate-100,
+.manager-light-theme:not(.staff-night-theme) main .text-slate-200,
+.manager-light-theme:not(.staff-night-theme) main .text-slate-300,
+.manager-light-theme:not(.staff-night-theme) main .text-slate-400,
+.manager-light-theme:not(.staff-night-theme) main .text-slate-500,
+.operations-light-theme:not(.staff-night-theme) main .text-slate-100,
+.operations-light-theme:not(.staff-night-theme) main .text-slate-200,
+.operations-light-theme:not(.staff-night-theme) main .text-slate-300,
+.operations-light-theme:not(.staff-night-theme) main .text-slate-400,
+.operations-light-theme:not(.staff-night-theme) main .text-slate-500 {
+  color: #5b4b3a !important;
+}
+.manager-light-theme:not(.staff-night-theme) :is(div, section, article)[class*="bg-gradient-to-"]:is([class*="from-slate-"], [class*="via-slate-"], [class*="to-slate-"]) {
+  background-image: linear-gradient(135deg, #fffaf1 0%, #f8efe0 100%) !important;
+  background-color: #fffaf1 !important;
+  border-color: #e0d2bb !important;
+}
+
+/* ---- Night: warm black instead of navy ---- */
+.manager-light-theme.staff-night-theme,
+.operations-light-theme.staff-night-theme {
+  --bg: #0d0b09;
+  --surface: #171310;
+  --surface-2: #211b16;
+  --ink: #faf5ec;
+  --ink-2: #e2d6c4;
+  --muted: #b8a78f;
+  --border: #3a3028;
+  --blue: #ffb066;
+  --blue-dark: #ef6c1a;
+  --orange: #ff8a3d;
+  --orange-dark: #ef6c1a;
+  background: var(--bg) !important;
+}
+.staff-night-theme .bg-white,
+.staff-night-theme .bg-slate-50,
+.staff-night-theme .bg-slate-100,
+.staff-night-theme .bg-slate-900,
+.staff-night-theme .bg-slate-950,
+.staff-night-theme [class*="bg-slate-900/"],
+.staff-night-theme [class*="bg-slate-950/"] {
+  background-color: #171310 !important;
+}
+.staff-night-theme .bg-slate-800,
+.staff-night-theme .bg-slate-700,
+.staff-night-theme [class*="bg-slate-800/"] {
+  background-color: #211b16 !important;
+}
+.staff-night-theme [class*="border-slate-"],
+.staff-night-theme [class*="border-white/"] {
+  border-color: #3a3028 !important;
+}
+.staff-night-theme [role="tab"] {
+  background: #171310 !important;
+  border-color: #3a3028 !important;
+  color: #cdbca3 !important;
+}
+.staff-night-theme [role="tab"][aria-selected="true"] {
+  background: linear-gradient(135deg, #f58233 0%, #c4530f 100%) !important;
+  color: #ffffff !important;
+}
+
+/* ---- Day: selected tab, header pill, softer modern depth ---- */
+.manager-light-theme:not(.staff-night-theme) [role="tab"][aria-selected="true"],
+.operations-light-theme:not(.staff-night-theme) [role="tab"][aria-selected="true"] {
+  background: linear-gradient(135deg, #f58233 0%, #ea5f12 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(239, 108, 26, 0.32) !important;
+}
+.manager-light-theme:not(.staff-night-theme) [role="tab"][aria-selected="true"] * {
+  color: #ffffff !important;
+}
+.manager-light-theme:not(.staff-night-theme) > .sticky.top-0 [class*="bg-slate-"] {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) button,
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) [role="tab"]:not([aria-selected="true"]) {
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.08), 0 2px 8px rgba(23, 19, 14, 0.05) !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) button[class*="bg-orange-"],
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) button[class*="bg-gradient"] {
+  box-shadow: 0 4px 14px rgba(239, 108, 26, 0.28) !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) :is(.rounded-2xl, .rounded-3xl, .rounded-\[1\.5rem\]):not(button) {
+  box-shadow: 0 1px 2px rgba(23, 19, 14, 0.05), 0 8px 24px rgba(23, 19, 14, 0.06);
+}
+
+.manager-light-theme,
+.operations-light-theme {
+  --staff-3d-shadow: 0 1px 2px rgba(23, 19, 14, 0.08), 0 4px 12px rgba(23, 19, 14, 0.06);
+  --staff-3d-shadow-hover: 0 2px 4px rgba(23, 19, 14, 0.1), 0 8px 20px rgba(23, 19, 14, 0.1);
+}
+.manager-light-theme.staff-night-theme > .sticky.top-0,
+.operations-light-theme.staff-night-theme > .sticky.top-0 {
+  background: linear-gradient(135deg, #0d0b09 0%, #1c1611 60%, #2a1d12 100%) !important;
+}
