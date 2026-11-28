@@ -62,6 +62,7 @@ export default function ContractsAdmin({ technicians, userRole }: Props) {
                 <span className="text-xs px-2 py-1 rounded-full bg-orange-500/20 text-orange-300">{c.status === 'active' ? 'ساري' : c.status}</span></div>
               <p className="text-sm text-slate-300 mt-1">{c.title}</p>
               <p className="text-xs text-slate-400 mt-2">{(c.contracts_units || []).length} وحدة · {visits.filter((v: any) => v.status === 'done').length} زيارة تمت · {visits.filter((v: any) => v.status === 'scheduled').length} مجدولة</p>
+              <p className="text-xs font-bold text-orange-300 mt-2">{(() => { const nv = visits.filter((v: any) => v.status === 'scheduled').sort((x: any, y: any) => String(x.scheduled_date).localeCompare(String(y.scheduled_date)))[0]; return nv ? `الزيارة القادمة: ${String(nv.scheduled_date).slice(0, 10)} ← افتح العقد للتفاصيل` : 'افتح العقد ← تعيين زيارة فني'; })()}</p>
             </button>
           );
         })}
