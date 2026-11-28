@@ -9,6 +9,7 @@ import {
 import { useLocation } from "wouter";
 import { useNotification } from "../components/EnhancedNotificationSystem";
 import TechnicianPerformance from "../components/TechnicianPerformance";
+import ContractsTech from "../components/ContractsTech";
 import ScrollButtons from "../components/ScrollButtons";
 
 import { clearAuthSession } from "../utils/authSession";
@@ -173,7 +174,7 @@ export default function TechnicianPortal() {
   const [actionType, setActionType] = useState<'cancel' | 'inspect' | 'defer' | 'note' | 'pickup'>('note');
   const [actionValue, setActionValue] = useState("");
   const [currentOrder, setCurrentOrder] = useState<any>(null);
-  const [activeTab, setActiveTab] = useState<'orders' | 'performance'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'performance' | 'contracts'>('orders');
 
   // ✅ إضافة متغيرات الفلتر
   const [searchTerm, setSearchTerm] = useState('');
@@ -1563,6 +1564,7 @@ export default function TechnicianPortal() {
       <div className="flex gap-2 border-b border-slate-700 px-4 pt-4 max-w-4xl mx-auto">
         <button onClick={() => setActiveTab('orders')} className={`px-4 py-2 rounded-t-lg text-sm font-medium transition ${activeTab === 'orders' ? 'bg-orange-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>📋 الأوردرات</button>
         <button onClick={() => setActiveTab('performance')} className={`px-4 py-2 rounded-t-lg text-sm font-medium transition ${activeTab === 'performance' ? 'bg-orange-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>📊 أداء الفني</button>
+        <button onClick={() => setActiveTab('contracts')} className={`px-4 py-2 rounded-t-lg text-sm font-medium transition ${activeTab === 'contracts' ? 'bg-orange-600 text-white' : 'text-slate-400 hover:bg-slate-800'}`}>🛠 زيارات العقود</button>
       </div>
 
       <main className="max-w-4xl mx-auto p-4 space-y-5">
@@ -1905,6 +1907,7 @@ export default function TechnicianPortal() {
 	          </>
 	        )}
 
+        {activeTab === 'contracts' && <ContractsTech techName={techName} />}
         {activeTab === 'performance' && (
           <TechnicianPerformance technicians={[{ name: techName }]} orders={orders} />
         )}
