@@ -5462,7 +5462,7 @@ ${trackingUrl}
               {(() => {
                 const unreadInView = notifications.filter(n => (notifView === 'action') === isActionableNotification(n) && !readNotificationIds.has(Number(n.id))).length;
                 return unreadInView > 0 ? (
-                  <button type="button" onClick={markAllNotificationsRead} className="w-full rounded-xl border border-orange-500/40 bg-orange-500/10 px-3 py-2.5 text-xs font-black text-orange-300 transition hover:bg-orange-500/20">✓ تعليم الكل كمقروء ({unreadInView})</button>
+                  <button type="button" onClick={markAllNotificationsRead} className="w-full rounded-xl bg-orange-600 px-3 py-2.5 text-xs font-black text-white transition hover:bg-orange-700">✓ تعليم الكل كمقروء ({unreadInView})</button>
                 ) : null;
               })()}
             </div>
