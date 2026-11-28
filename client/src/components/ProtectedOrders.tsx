@@ -1,3 +1,4 @@
+import ContractsAdmin from './ContractsAdmin';
 import { HeadTitle } from "./SEO";
 import React, { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue } from 'react';
 import {
@@ -498,7 +499,7 @@ export default function ProtectedOrders() {
   const [loading, setLoading] = useState(true);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts'>('orders');
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [formStep, setFormStep] = useState(1);
   const DEVICE_ICONS: Record<string, string> = {
@@ -3242,7 +3243,7 @@ ${trackingUrl}
   const isActionableNotification = (notification: any) => {
     const action = String(notification?.action || '');
     const text = `${action} ${notification?.details || ''}`;
-    if (action === 'new_order_alert' || action === 'tech_ping' || action === 'settlement_alert') return true;
+    if (action === 'new_order_alert' || action === 'tech_ping' || action === 'settlement_alert' || action === 'contract_visit_done') return true;
     if (text.includes('بانتظار التأكيد') || text.includes('بانتظار تعيين') || text.includes('بدون فني')) return true;
     if (text.includes('إنذار') || text.includes('تنبيه إغلاق') || text.includes('عاجل')) return true;
     if (text.includes('أوردر جديد') || text.includes('طلب جديد') || text.includes('طلب صيانة جديد')) return true;
@@ -4031,6 +4032,7 @@ ${trackingUrl}
           { id: 'repeatCustomers', label: `المتكررون (${repeatCustomers.length})`, icon: <Star size={16} />, color: 'emerald', hide: userRole === 'viewer' },
           { id: 'invoicesReview', label: 'الفواتير', icon: <Printer size={16} />, color: 'orange', hide: userRole === 'viewer' },
           { id: 'cash', label: 'الخزنة', icon: <Wallet size={16} />, color: 'emerald' },
+          { id: 'contracts', label: 'العقود', icon: <FileCheck size={16} />, color: 'orange', hide: userRole !== 'admin' && userRole !== 'manager' },
           { id: 'partners', label: 'الشركاء', icon: <Users size={16} />, color: 'orange', hide: userRole === 'viewer' },
           { id: 'notifications', label: `الإشعارات${notifViewCounts.actionUnread > 0 ? ` (${notifViewCounts.actionUnread})` : ''}`, icon: <Bell size={16} />, color: 'blue' },
           { id: 'systemHealth', label: 'صحة النظام', icon: <ShieldCheck size={16} />, color: 'emerald', hide: userRole !== 'admin' },
@@ -5412,6 +5414,7 @@ ${trackingUrl}
           </div>
         )}
 
+        {activeTab === 'contracts' && (userRole === 'admin' || userRole === 'manager') && <ContractsAdmin technicians={technicians} userRole={userRole} />}
         {activeTab === 'partners' && userRole !== 'viewer' && (
           <div className="space-y-4">
             <div className="flex justify-end">{canManagePartners && <button onClick={()=>{setEditingPartner(null); setPartnerForm({name:'',share_percentage:0,phone:'',is_active:true}); setShowPartnerModal(true);}} className="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><UserPlus size={16}/> إضافة شريك</button>}</div>
