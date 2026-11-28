@@ -17,6 +17,10 @@ import { formatElapsed, formatOrderDay, formatOrderDateTime, getElapsedTone, get
 import { createPickupMarker, getPickupTypeLabel, parsePickupReceipt, type PickupReceiptData } from '../utils/pickupReceipt';
 import { mergeCompanyTransferMarker, parseCompanyTransfer } from '../utils/companyTransfer';
 const TechnicianPerformanceAdmin = React.lazy(() => import('./TechnicianPerformanceAdmin'));
+import { Zap as IcZap, Wrench as IcWrench, Search as IcSearch, CheckCircle2 as IcCheckCircle2, XCircle as IcXCircle, Clock as IcClock, AlertTriangle as IcAlertTriangle, AlertCircle as IcAlertCircle, Wallet as IcWallet, Receipt as IcReceipt, BarChart3 as IcBarChart3, Building2 as IcBuilding2, Download as IcDownload, Calendar as IcCalendar, Check as IcCheck, Bell as IcBell, Star as IcStar, Settings as IcSettings, Car as IcCar, Sparkles as IcSparkles, FolderOpen as IcFolderOpen } from 'lucide-react';
+const EMOJI_ICONS: Record<string, any> = { '⚡': IcZap, '🔧': IcWrench, '🔍': IcSearch, '✅': IcCheckCircle2, '❌': IcXCircle, '⏰': IcClock, '⚠️': IcAlertTriangle, '🚨': IcAlertCircle, '💰': IcWallet, '💸': IcReceipt, '📊': IcBarChart3, '🏢': IcBuilding2, '📎': IcDownload, '📅': IcCalendar, '✓': IcCheck, '🔔': IcBell, '⭐': IcStar, '⚙️': IcSettings, '🚗': IcCar, '✨': IcSparkles, '🗂️': IcFolderOpen };
+// Line icon in place of a decorative emoji (display only). Unknown emoji render unchanged.
+const Ic = ({ e }: { e: string }) => { const Icon = EMOJI_ICONS[e]; return Icon ? <Icon className="inline-block h-[1.15em] w-[1.15em] align-[-0.2em]" strokeWidth={2.25} aria-hidden="true" /> : <>{e}</>; };
 import ScrollButtons from './ScrollButtons';
 import IOSPushEnablePrompt from './IOSPushEnablePrompt';
 
@@ -2908,6 +2912,15 @@ ${trackingUrl}
       return next;
     });
   };
+  const markAllNotificationsRead = () => {
+    const ids = notifications.filter(n => (notifView === 'action') === isActionableNotification(n)).map(n => Number(n.id)).filter(id => Number.isFinite(id));
+    setReadNotificationIds(previous => {
+      const next = new Set(previous);
+      ids.forEach(id => next.add(id));
+      try { localStorage.setItem('mg_read_notification_ids', JSON.stringify(Array.from(next).slice(-1000))); } catch { /* storage unavailable */ }
+      return next;
+    });
+  };
   const openNotificationTarget = (notif: any) => {
     if (notif?.id != null) markNotificationRead(Number(notif.id));
     const details = String(notif?.details || '');
@@ -4143,7 +4156,7 @@ ${trackingUrl}
 		                    </div>
 		                  </button>
 		                  <button type="button" className="bg-slate-950/60 p-4 rounded-3xl border border-white/5 hover:border-red-500/30 transition-all group text-right active:scale-95" onClick={() => { clearFilters(); setFilterDelay('delayed'); }}>
-		                    <div className="text-[10px] text-slate-500 font-black mb-1 uppercase tracking-widest flex items-center gap-1.5"><AlertCircle size={12}/> متأخرة 🚨</div>
+		                    <div className="text-[10px] text-slate-500 font-black mb-1 uppercase tracking-widest flex items-center gap-1.5"><AlertCircle size={12}/> متأخرة <Ic e="🚨" /></div>
 		                    <div className={`text-2xl font-black ${orders.filter(o => isDelayed(o)).length > 0 ? 'text-red-500' : 'text-white'}`}>
 		                      {orders.filter(o => isDelayed(o)).length}
 		                    </div>
@@ -4301,7 +4314,7 @@ ${trackingUrl}
 	                      {searchTerm && <span className="bg-orange-500/10 text-orange-400 border border-orange-500/20 px-3 py-1 rounded-full text-[9px] font-black flex items-center gap-1.5">🔍 {searchTerm} <X size={10} className="cursor-pointer" onClick={() => setSearchTerm('')}/></span>}
 	                      {filterStatus !== 'live' && <span className="bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1 rounded-full text-[9px] font-black flex items-center gap-1.5">🏷️ {filterStatus === 'all' ? 'الكل' : filterStatus === '__UNPAID__' ? 'يحتاج تأكيد التحصيل' : filterStatus} <X size={10} className="cursor-pointer" onClick={() => setFilterStatus('live')}/></span>}
 	                      {filterTechnician && <span className="bg-purple-500/10 text-purple-400 border border-purple-500/20 px-3 py-1 rounded-full text-[9px] font-black flex items-center gap-1.5">👨‍🔧 {filterTechnician === '__NONE__' ? 'بدون فني' : filterTechnician} <X size={10} className="cursor-pointer" onClick={() => setFilterTechnician('')}/></span>}
-	                      {filterDelay === 'delayed' && <span className="bg-red-500/10 text-red-400 border border-red-500/20 px-3 py-1 rounded-full text-[9px] font-black flex items-center gap-1.5">🚨 متأخر <X size={10} className="cursor-pointer" onClick={() => setFilterDelay('all')}/></span>}
+	                      {filterDelay === 'delayed' && <span className="bg-red-500/10 text-red-400 border border-red-500/20 px-3 py-1 rounded-full text-[9px] font-black flex items-center gap-1.5"><Ic e="🚨" /> متأخر <X size={10} className="cursor-pointer" onClick={() => setFilterDelay('all')}/></span>}
 	                      
                         {filterStatus === '__UNPAID__' && isAdmin && pendingCollectionOrders.length > 0 && (
                           <button 
@@ -4927,7 +4940,7 @@ ${trackingUrl}
 	                      )}
 	                      
 	                      {delayed && (
-	                        <div className="absolute top-4 left-4 bg-rose-600 text-white text-[9px] font-black px-3 py-1 rounded-full animate-bounce shadow-xl border border-white/20 z-20">متأخر ⚠️</div>
+	                        <div className="absolute top-4 left-4 bg-rose-600 text-white text-[9px] font-black px-3 py-1 rounded-full animate-bounce shadow-xl border border-white/20 z-20">متأخر <Ic e="⚠️" /></div>
 	                      )}
 	                    </div>
                   );
@@ -5157,7 +5170,7 @@ ${trackingUrl}
               <div><label className="block text-sm text-slate-400 mb-1">إلى تاريخ</label><input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
               <div><label className="block text-sm text-slate-400 mb-1">الفني</label><select value={filterTechnicianReport} onChange={(e) => setFilterTechnicianReport(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white min-w-[150px]"><option value="">الكل</option>{technicians.map(tech => <option key={tech.id} value={tech.name}>{tech.name}</option>)}</select></div>
               <button onClick={generateReport} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-bold">عرض التقرير</button>
-              <button onClick={exportToCSV} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold">📎 تصدير CSV</button>
+              <button onClick={exportToCSV} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold"><Ic e="📎" /> تصدير CSV</button>
             </div>
 
             <div className="rounded-2xl border border-orange-500/20 bg-gradient-to-br from-slate-950/70 to-slate-900/60 p-4 space-y-4">
@@ -5376,11 +5389,11 @@ ${trackingUrl}
               </div>
             </div>
             <div className="bg-purple-600/10 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border border-purple-500/30">
-              <div className="flex flex-col gap-1"><p className="text-sm font-semibold text-purple-300">📅 توزيع أرباح الشركاء</p><p className="text-xs text-slate-400">يتم توزيع صافي دخل اليوم على الشركاء حسب النسب، ويبقى ربع الخزنة للمحل وتُخصم المصروفات منه.</p></div>
+              <div className="flex flex-col gap-1"><p className="text-sm font-semibold text-purple-300"><Ic e="📅" /> توزيع أرباح الشركاء</p><p className="text-xs text-slate-400">يتم توزيع صافي دخل اليوم على الشركاء حسب النسب، ويبقى ربع الخزنة للمحل وتُخصم المصروفات منه.</p></div>
               <div className="flex flex-wrap items-center gap-3"><input type="date" value={selectedProfitDate} onChange={e=>setSelectedProfitDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm"/>{canManageCash && <button onClick={handleDistributeSelectedProfit} className="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-lg text-sm font-bold flex items-center gap-2"><DollarSign size={16}/> توزيع الأرباح المستحقة حتى التاريخ</button>}</div>
             </div>
             <div className="bg-blue-600/10 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border border-blue-500/30">
-              <div className="flex flex-col gap-1"><p className="text-sm font-semibold text-blue-300">📊 إرسال تقرير الخزنة للشركاء</p><p className="text-xs text-slate-400">اختر التاريخ ثم اضغط زر الإرسال ليظهر التقرير داخل البرنامج فقط</p></div>
+              <div className="flex flex-col gap-1"><p className="text-sm font-semibold text-blue-300"><Ic e="📊" /> إرسال تقرير الخزنة للشركاء</p><p className="text-xs text-slate-400">اختر التاريخ ثم اضغط زر الإرسال ليظهر التقرير داخل البرنامج فقط</p></div>
               <div className="flex flex-wrap items-center gap-3"><input type="date" value={reportDate} onChange={e=>setReportDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm"/>{canEditDelete() && <button onClick={handleSendReportForDate} className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-bold flex items-center gap-2"><Send size={16}/> حفظ التقرير داخل البرنامج</button>}</div>
             </div>
             <div className="bg-slate-900 rounded-xl overflow-x-auto">
@@ -5425,7 +5438,7 @@ ${trackingUrl}
               {[[systemHealthStats.totalOrders,'كل الأوردرات'],[systemHealthStats.activeOrders,'الأوردرات النشطة'],[systemHealthStats.archivedOrders,'الأرشيف'],[systemHealthStats.cashEntries,'قيود الخزنة'],[systemHealthStats.technicians,'الفنيون'],[systemHealthStats.activeTechnicians,'الفنيون النشطون'],[systemHealthStats.users,'حسابات المستخدمين'],[systemHealthStats.unreadNotifications,'إشعارات غير مقروءة']].map(([value,label]) => <div key={String(label)} className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><div className="text-2xl font-black text-emerald-300">{value}</div><div className="mt-1 text-[10px] font-bold text-slate-500">{label}</div></div>)}
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 className="font-black text-white">حالة البيانات</h3><p className="mt-2 text-xs font-bold text-emerald-300">✓ البيانات محملة داخل اللوحة</p><p className="mt-1 text-[11px] text-slate-500">الأوردرات والخزنة والإشعارات محفوظة دون تغيير.</p></div>
+              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 className="font-black text-white">حالة البيانات</h3><p className="mt-2 text-xs font-bold text-emerald-300"><Ic e="✓" /> البيانات محملة داخل اللوحة</p><p className="mt-1 text-[11px] text-slate-500">الأوردرات والخزنة والإشعارات محفوظة دون تغيير.</p></div>
               <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 className="font-black text-white">آخر نشاط</h3><p className="mt-2 text-xs text-slate-400">آخر إشعار: {systemHealthStats.lastNotificationAt ? new Date(systemHealthStats.lastNotificationAt).toLocaleString('ar-EG') : 'لا يوجد'}</p><p className="mt-1 text-xs text-slate-400">آخر قيد خزنة: {systemHealthStats.lastCashAt ? new Date(systemHealthStats.lastCashAt).toLocaleString('ar-EG') : 'لا يوجد'}</p></div>
             </div>
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><div className="mb-3 flex items-center justify-between"><h3 className="font-black text-white">سجل التعديلات</h3><span className="text-[10px] font-bold text-slate-500">آخر {auditEntries.length} عملية</span></div>{auditEntries.length === 0 ? <p className="text-xs text-slate-500">ستظهر هنا تعديلات الأوردرات والخزنة والفواتير الجديدة.</p> : <div className="space-y-2">{auditEntries.map((entry: any) => { let record: any = {}; try { record = JSON.parse(String(entry.details || '{}')); } catch { record = {}; } const canRestore = record.entity_id && record.entity_id !== 'new' && record.before && ['orders', 'cash_ledger'].includes(record.entity); return <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3"><div><div className="text-xs font-black text-slate-200">{String(entry.action).replace('تدقيق: ', '')}</div><div className="mt-1 text-[10px] text-slate-500">{entry.user_name || 'المدير'} · {entry.created_at ? new Date(entry.created_at).toLocaleString('ar-EG') : ''} · {record.entity_id || '—'}</div></div>{canRestore && <button type="button" onClick={() => restoreAuditEntry(entry)} className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[10px] font-black text-amber-300 hover:bg-amber-500/20">استرجاع السابق</button>}</div>; })}</div>}</div>
@@ -5436,7 +5449,7 @@ ${trackingUrl}
           <div className="space-y-3 w-full max-w-full overflow-hidden">
             <div className="flex flex-col gap-3 bg-slate-900/50 border border-slate-800 p-4 rounded-2xl">
               <div className="flex justify-between items-center">
-              <div><h2 className="text-lg md:text-xl font-bold text-white flex items-center gap-2">🔔 مركز الإشعارات الذكي</h2><p className="mt-1 text-[10px] font-bold text-slate-500">الجديد يظهر أولًا، واضغط على الإشعار لفتح الحدث المرتبط</p></div>
+              <div><h2 className="text-lg md:text-xl font-bold text-white flex items-center gap-2"><Ic e="🔔" /> مركز الإشعارات الذكي</h2><p className="mt-1 text-[11px] font-bold text-slate-400">الجديد يظهر أولًا، واضغط على الإشعار لفتح الحدث المرتبط</p></div>
               {userRole === 'admin' && notifView === 'log' && notifications.length > 0 && (
                 <button
                   onClick={deleteAllNotifications}
@@ -5447,9 +5460,15 @@ ${trackingUrl}
               )}
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <button type="button" onClick={() => { setNotifView('action'); setVisibleNotificationsCount(20); }} className={`rounded-xl px-3 py-2.5 text-xs font-black transition ${notifView === 'action' ? 'bg-orange-600 text-white shadow-lg' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}>⚡ مطلوب إجراء{notifViewCounts.actionUnread > 0 ? ` (${notifViewCounts.actionUnread} جديد)` : ` (${notifViewCounts.action})`}</button>
-                <button type="button" onClick={() => { setNotifView('log'); setVisibleNotificationsCount(20); }} className={`rounded-xl px-3 py-2.5 text-xs font-black transition ${notifView === 'log' ? 'bg-orange-600 text-white shadow-lg' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}>🗂️ سجل النشاط ({notifViewCounts.log})</button>
+                <button type="button" onClick={() => { setNotifView('action'); setVisibleNotificationsCount(20); }} className={`rounded-xl px-3 py-2.5 text-xs font-black transition ${notifView === 'action' ? 'bg-orange-600 text-white shadow-lg' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}><Ic e="⚡" /> مطلوب إجراء{notifViewCounts.actionUnread > 0 ? ` (${notifViewCounts.actionUnread} جديد)` : ` (${notifViewCounts.action})`}</button>
+                <button type="button" onClick={() => { setNotifView('log'); setVisibleNotificationsCount(20); }} className={`rounded-xl px-3 py-2.5 text-xs font-black transition ${notifView === 'log' ? 'bg-orange-600 text-white shadow-lg' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}><Ic e="🗂️" /> سجل النشاط ({notifViewCounts.log})</button>
               </div>
+              {(() => {
+                const unreadInView = notifications.filter(n => (notifView === 'action') === isActionableNotification(n) && !readNotificationIds.has(Number(n.id))).length;
+                return unreadInView > 0 ? (
+                  <button type="button" onClick={markAllNotificationsRead} className="w-full rounded-xl bg-orange-600 px-3 py-2.5 text-xs font-black text-white transition hover:bg-orange-700">✓ تعليم الكل كمقروء ({unreadInView})</button>
+                ) : null;
+              })()}
             </div>
             <div className="hidden">
               <div className="rounded-2xl border border-orange-400/30 bg-orange-500/10 p-3"><div className="text-2xl font-black text-orange-300">{notifications.filter(n => !readNotificationIds.has(Number(n.id))).length}</div><div className="text-[10px] font-bold text-orange-200/70">غير مقروء</div></div>
@@ -5468,7 +5487,7 @@ ${trackingUrl}
                 const isMoney = notif.action?.includes('خزنة') || notif.action?.includes('أرباح');
 
                 return (
-                  <div key={notif.id} onClick={() => openNotificationTarget(notif)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') openNotificationTarget(notif); }} className={`${readNotificationIds.has(Number(notif.id)) ? 'bg-slate-900/60 opacity-80' : 'bg-slate-900'} rounded-2xl p-4 flex justify-between items-center border-l-4 w-full cursor-pointer hover:bg-slate-800/90 active:scale-[0.99] transition-all ${
+                  <div key={notif.id} onClick={() => openNotificationTarget(notif)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') openNotificationTarget(notif); }} className={`${readNotificationIds.has(Number(notif.id)) ? 'bg-slate-900/60' : 'bg-slate-900'} rounded-2xl p-4 flex justify-between items-center border-l-4 w-full cursor-pointer hover:bg-slate-800/90 active:scale-[0.99] transition-all ${
                     isLogin ? 'border-blue-500' : isOrder ? 'border-orange-500' : isMoney ? 'border-emerald-500' : 'border-slate-700'
                   }`}>
                     <div className="flex items-center gap-3 overflow-hidden">
@@ -5479,18 +5498,18 @@ ${trackingUrl}
                       </div>
                       <div className="overflow-hidden">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${
+                          <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
                             isLogin ? 'bg-blue-500/20 text-blue-400' : isOrder ? 'bg-orange-500/20 text-orange-400' : isMoney ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'
                           }`}>
                             {notif.action}
                           </span>
-                          <span className="text-[9px] text-slate-500">{new Date(notif.created_at).toLocaleString('ar-EG')}</span>{!readNotificationIds.has(Number(notif.id)) && <span className="rounded-full bg-orange-500/20 px-2 py-0.5 text-[9px] font-black text-orange-300">جديد</span>}
+                          <span className="text-[11px] font-bold text-slate-400">{new Date(notif.created_at).toLocaleString('ar-EG')}</span>{!readNotificationIds.has(Number(notif.id)) && <span className="rounded-full bg-orange-500/20 px-2 py-0.5 text-[11px] font-black text-orange-300">جديد</span>}
                         </div>
-                        <p className="text-xs md:text-sm text-slate-300 mt-1 font-medium truncate">{notif.details}</p>
+                        <p className="text-[13px] md:text-sm text-slate-200 mt-1 font-medium leading-6 line-clamp-2 break-words">{notif.details}</p>
                       </div>
                     </div>
                     {userRole === 'admin' && (
-                      <button onClick={(event)=>{ event.stopPropagation(); deleteNotification(notif.id); }} className="w-8 h-8 shrink-0 rounded-lg bg-slate-800 text-slate-500 hover:bg-rose-600 hover:text-white transition-all flex items-center justify-center ml-2" title="حذف الإشعار">
+                      <button onClick={(event)=>{ event.stopPropagation(); deleteNotification(notif.id); }} className="w-9 h-9 shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-600 hover:text-white transition-all flex items-center justify-center ml-2" title="حذف الإشعار">
                         <Trash2 size={14}/>
                       </button>
                     )}
@@ -5509,7 +5528,7 @@ ${trackingUrl}
           <div className="space-y-4">
             <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 flex justify-between items-center">
               <div>
-                <h2 className="text-xl font-black text-white">⭐ تقييمات العملاء</h2>
+                <h2 className="text-xl font-black text-white"><Ic e="⭐" /> تقييمات العملاء</h2>
                 <p className="text-sm text-slate-400 mt-2">تظهر هنا التقييمات التي يرسلها العملاء من رابط التقييم بعد إتمام الخدمة.</p>
               </div>
               <button
@@ -5592,7 +5611,7 @@ ${trackingUrl}
                           <div className={`bg-slate-900/50 p-2 rounded-xl border ${t.partsAlert ? 'border-rose-500/60' : 'border-slate-800/30'} relative overflow-hidden`}>
                             <div className="absolute bottom-0 left-0 h-0.5 bg-rose-500/30" style={{ width: `${t.partsPercent}%` }}></div>
                             <div className="flex justify-between items-start">
-                              <p className="text-[8px] font-bold text-slate-500 mb-0.5">⚙️ قطع غيار</p>
+                              <p className="text-[8px] font-bold text-slate-500 mb-0.5"><Ic e="⚙️" /> قطع غيار</p>
                               <span className={`text-[7px] font-black ${t.partsAlert ? 'text-rose-400' : 'text-rose-500/50'}`}>{t.partsPercent.toFixed(1)}%</span>
                             </div>
                             <p className="text-[10px] font-black text-rose-400">{t.totalParts.toLocaleString()} ج.م</p>
@@ -5600,7 +5619,7 @@ ${trackingUrl}
                           <div className={`bg-slate-900/50 p-2 rounded-xl border ${t.transportAlert ? 'border-amber-500/60' : 'border-slate-800/30'} relative overflow-hidden`}>
                             <div className="absolute bottom-0 left-0 h-0.5 bg-amber-500/30" style={{ width: `${t.transportPercent}%` }}></div>
                             <div className="flex justify-between items-start">
-                              <p className="text-[8px] font-bold text-slate-500 mb-0.5">🚗 مواصلات</p>
+                              <p className="text-[8px] font-bold text-slate-500 mb-0.5"><Ic e="🚗" /> مواصلات</p>
                               <span className={`text-[7px] font-black ${t.transportAlert ? 'text-amber-300' : 'text-amber-500/50'}`}>{t.transportPercent.toFixed(1)}%</span>
                             </div>
                             <p className="text-[10px] font-black text-amber-400">{t.totalTransport.toLocaleString()} ج.م</p>
@@ -5878,7 +5897,7 @@ ${trackingUrl}
                             onClick={() => handleFormChange('device_type', 'other')}
                             className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${isOtherDevice ? 'bg-orange-600 border-orange-500 text-white shadow-lg' : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-600'}`}
                           >
-                            <span className="text-xl">✨</span>
+                            <span className="text-xl"><Ic e="✨" /></span>
                             <span className="text-[9px] font-black">أخرى</span>
                           </button>
                         </div>
