@@ -7,8 +7,9 @@ const supabaseUrl = 'https://hjrnfsdvrrwgyppqhwml.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhqcm5mc2R2cnJ3Z3lwcHFod21sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNjMwNjgsImV4cCI6MjA5MDgzOTA2OH0.1l5C5QnWP-BfqM3GRyAXskkj9JvrlD2ucOtnUkgRVKE';
 import { authedHeaders } from '../lib/authedFetch';
 import { supabase } from '../lib/supabaseClient';
+import ContractInvoicePublic from './ContractInvoicePublic';
 
-export default function InvoicePageNew() {
+function InvoicePageNew() {
   const [invoice, setInvoice] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -612,4 +613,10 @@ export default function InvoicePageNew() {
       </div>
     </div>
   );
+}
+
+// /invoice?c=<token> يفتح فاتورة عقد الصيانة للعميل، وغير ذلك تبقى فاتورة الأوردر كما هي.
+export default function InvoiceRouter() {
+  const contractToken = new URLSearchParams(window.location.search).get('c');
+  return contractToken ? <ContractInvoicePublic token={contractToken} /> : <InvoicePageNew />;
 }
