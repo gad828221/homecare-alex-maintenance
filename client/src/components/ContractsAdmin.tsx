@@ -193,6 +193,7 @@ function ContractDetail({ contract, technicians, onBack }: { contract: any; tech
         </div>
         {err && <p className="text-sm text-rose-300 mt-2">{err}</p>}
       </div>
+      <ContractInvoices contract={contract} />
       <div className={box}>
         <h3 className="font-bold text-white mb-2">سجل الزيارات ({visits.length})</h3>
         <div className="space-y-2">
@@ -220,6 +221,78 @@ function ContractDetail({ contract, technicians, onBack }: { contract: any; tech
             </div>
           ))}
         </div>
+      </div>
+    </div>
+  );
+}
+
+// فواتير العقد: رابط خاص لكل فاتورة (ليس رابطاً دائماً)، يمكن إلغاؤه. العميل يرى النتيجة العامة فقط.
+const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toLocaleDateString('en-CA'); };
+const monthEnd = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 0).toLocaleDateString('en-CA'); };
+const invoiceUrl = (token: string) => `${window.location.origin}/invoice?c=${token}`;
+
+function ContractInvoices({ contract }: { contract: any }) {
+  const [list, setList] = useState<any[]>([]);
+  const [from, setFrom] = useState(monthStart());
+  const [to, setTo] = useState(monthEnd());
+  const [linesText, setLinesText] = useState('');
+  const [err, setErr] = useState('');
+  const [copied, setCopied] = useState('');
+
+  const load = useCallback(async () => {
+    const { data } = await supabase.from('contracts_invoices').select('*').eq('contract_id', contract.id).order('created_at', { ascending: false });
+    setList(data || []);
+  }, [contract.id]);
+  useEffect(() => { load(); }, [load]);
+
+  const create = async () => {
+    setErr('');
+    const lines = linesText.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      const [description, amt] = l.split(/[,،]/).map(x => x.trim());
+      return { description, amount: parseFloat(String(amt || '').replace(',', '.')) };
+    });
+    if (!lines.length || lines.some(l => !l.description || !Number.isFinite(l.amount))) return setErr('اكتب كل بند في سطر: الوصف، المبلغ');
+    const total = lines.reduce((a, l) => a + l.amount, 0);
+    const { error: e } = await supabase.from('contracts_invoices').insert({ contract_id: contract.id, period_from: from, period_to: to, lines, total });
+    if (e) return setErr(e.message);
+    setLinesText(''); load();
+  };
+  const revoke = async (id: string) => {
+    if (!window.confirm('إلغاء رابط الفاتورة؟ العميل لن يستطيع فتحه بعد ذلك.')) return;
+    await supabase.from('contracts_invoices').update({ token_revoked_at: new Date().toISOString() }).eq('id', id); load();
+  };
+  const togglePaid = async (i: any) => { await supabase.from('contracts_invoices').update({ paid: !i.paid }).eq('id', i.id); load(); };
+  const copy = async (i: any) => {
+    try { await navigator.clipboard.writeText(invoiceUrl(i.public_token)); setCopied(i.id); setTimeout(() => setCopied(''), 2000); } catch { window.prompt('انسخ الرابط', invoiceUrl(i.public_token)); }
+  };
+
+  return (
+    <div className={box}>
+      <h3 className="font-bold text-white mb-2">فاتورة العميل ({list.length})</h3>
+      <p className="text-xs text-slate-400 mb-2">كل فاتورة لها رابط خاص. العميل يرى البنود والإجمالي ونتيجة الزيارات العامة فقط، وليس ملاحظات الفني.</p>
+      <div className="flex flex-wrap gap-2 mb-2">
+        <input type="date" className={`${input} !w-auto`} value={from} onChange={e => setFrom(e.target.value)} />
+        <input type="date" className={`${input} !w-auto`} value={to} onChange={e => setTo(e.target.value)} />
+      </div>
+      <textarea className={input} rows={3} placeholder={'سطر لكل بند: الوصف، المبلغ\nمثال: صيانة شهرية - 24 وحدة، 3000'} value={linesText} onChange={e => setLinesText(e.target.value)} />
+      <button onClick={create} className={`${btn} bg-orange-600 text-white mt-2`}>إنشاء فاتورة ورابط</button>
+      {err && <p className="text-sm text-rose-300 mt-2">{err}</p>}
+      <div className="mt-3 space-y-2">
+        {list.map(i => {
+          const revoked = !!i.token_revoked_at;
+          return (
+            <div key={i.id} className="rounded-lg border border-slate-800 p-2 text-sm">
+              <div className="flex justify-between gap-2"><span>{i.period_from} ← {i.period_to}</span><span className="font-bold">{Number(i.total || 0).toLocaleString('ar-EG')} ج.م</span></div>
+              <div className="flex flex-wrap gap-3 mt-1 text-xs">
+                <span className={revoked ? 'text-rose-300' : 'text-emerald-300'}>{revoked ? 'الرابط ملغي' : 'الرابط شغال'}</span>
+                <button className="text-orange-300" onClick={() => togglePaid(i)}>{i.paid ? 'مدفوعة (اضغط للتغيير)' : 'غير مدفوعة (اضغط للتغيير)'}</button>
+                {!revoked && <button className="text-orange-300" onClick={() => copy(i)}>{copied === i.id ? 'تم النسخ' : 'نسخ الرابط'}</button>}
+                {!revoked && <button className="text-rose-300" onClick={() => revoke(i.id)}>إلغاء الرابط</button>}
+                {i.last_viewed_at && <span className="text-slate-400">آخر فتح: {fmt(i.last_viewed_at)}</span>}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
