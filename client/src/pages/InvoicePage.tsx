@@ -341,10 +341,10 @@ function InvoicePageNew() {
           const totalMs = Math.max(1, endDate.getTime() - startDate.getTime());
           const remainingPct = warranty.status === 'expired' ? 0 : Math.min(100, Math.max(0, Math.round(((endDate.getTime() - Date.now()) / totalMs) * 100)));
           const fmt = (d: Date) => d.toLocaleDateString('ar-EG');
-          const field = (label: string, value: any, full = false) => (
-            <div className={`min-w-0 rounded-xl border border-[#eadfc9] bg-white px-3 py-2 ${full ? 'col-span-2' : ''}`}>
+          const field = (label: string, value: any, full = false, ltr = false) => (
+            <div className={`min-w-0 rounded-xl border border-[#eadfc9] bg-white px-3 py-2 ${full ? 'sm:col-span-2' : ''}`}>
               <span className="block text-[11px] text-[#6b5a43]">{label}</span>
-              <p className="mt-0.5 text-sm font-extrabold text-[#1c1610]" style={{ overflowWrap: 'anywhere' }}>{value}</p>
+              <p className="mt-0.5 text-sm font-extrabold leading-6 text-[#1c1610]" dir={ltr ? 'ltr' : undefined} style={ltr ? { textAlign: 'right', whiteSpace: 'nowrap', overflowX: 'auto' } : { overflowWrap: 'break-word', wordBreak: 'normal' }}>{value}</p>
             </div>
           );
           return (
@@ -355,11 +355,11 @@ function InvoicePageNew() {
             <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs text-[#e9dcc3]" dir="ltr"><span>01278885772</span><span>01558625259</span></div>
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-b border-[#ead9b8] bg-[#fbefd9] px-5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-[#ead9b8] bg-[#fbefd9] px-5 py-4">
             <h2 className="min-w-0 text-base font-black text-[#1c1610] sm:text-lg">{isInspection ? 'فاتورة كشف / زيارة' : 'فاتورة وشهادة ضمان الإصلاح'}</h2>
-            <div className="min-w-0 text-left text-xs text-[#5c4a33]" style={{ overflowWrap: 'anywhere' }}>
+            <div className="max-w-full text-right text-xs text-[#5c4a33]" dir="ltr" style={{ textAlign: 'right' }}>
               رقم الفاتورة
-              <b className="block text-sm text-[#b8500a]">{invoice.order_number || invoice.id}</b>
+              <b dir="ltr" className="block text-sm text-[#b8500a]" style={{ overflowWrap: "anywhere", textAlign: "right" }}>{invoice.order_number || invoice.id}</b>
               {fmt(startDate)}
             </div>
           </div>
@@ -367,9 +367,9 @@ function InvoicePageNew() {
           <div className="grid gap-4 px-5 py-5">
             <div>
               <h3 className="mb-1.5 text-xs font-black text-[#b8500a]">العميل</h3>
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {field('الاسم', invoice.customer_name)}
-                {field('الهاتف', invoice.phone)}
+                {field('الهاتف', invoice.phone, false, true)}
                 {field('العنوان', invoice.address || 'غير محدد', true)}
               </div>
             </div>
@@ -381,7 +381,7 @@ function InvoicePageNew() {
                   كشف / زيارة فقط: تم تشخيص العطل، والعميل رفض الإصلاح ودفع قيمة الزيارة.
                 </div>
               )}
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {field('الجهاز', invoice.device_type || invoice.device)}
                 {field('الماركة', invoice.brand)}
                 {field(isInspection ? 'المشكلة' : 'العطل الذي تم إصلاحه', invoice.problem_description || invoice.problem || '-', true)}
@@ -390,7 +390,7 @@ function InvoicePageNew() {
               </div>
             </div>
 
-            <div className={hasWarranty ? 'grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-2' : ''}>
+            <div className={hasWarranty ? 'grid grid-cols-1 gap-2 min-[380px]:grid-cols-2' : ''}>
               <div className="min-w-0 rounded-2xl bg-[#17130e] px-3 py-3 text-center text-[#faf5ec]">
                 <span className="text-[11px] text-[#d9c9ae]">{isInspection ? 'قيمة الزيارة' : 'الإجمالي'}</span>
                 <p className="text-3xl font-black text-[#f59a3c]">{invoice.total_amount || 0} <small className="text-sm">ج.م</small></p>
