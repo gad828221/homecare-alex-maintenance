@@ -1,11 +1,9 @@
 export type OrderWorkflowStage = 'new' | 'scheduled' | 'in_progress' | 'blocked' | 'ready_collection' | 'closed';
 
 export const ORDER_WORKFLOW_STAGES = [
-  { value: 'new', label: 'اتصال بالعميل', shortLabel: 'اتصال', tone: 'blue', description: 'لم يتم التواصل مع العميل بعد', nextAction: 'اتصل بالعميل' },
-  { value: 'scheduled', label: 'اتصال وموعد', shortLabel: 'موعد', tone: 'violet', description: 'تم التواصل وتحديد موعد الزيارة', nextAction: 'حدد الموعد' },
+  { value: 'new', label: 'اتصال وموعد', shortLabel: 'اتصال وموعد', tone: 'blue', description: 'التواصل مع العميل وتحديد موعد الزيارة', nextAction: 'اتصل بالعميل واتفق على الموعد' },
   { value: 'in_progress', label: 'جاري التنفيذ', shortLabel: 'تنفيذ', tone: 'teal', description: 'الفني ينفذ الزيارة أو الإصلاح', nextAction: 'حدّث نتيجة الخدمة' },
-  { value: 'blocked', label: 'رفض الإصلاح أو تأجيل بسبب', shortLabel: 'رفض/تأجيل', tone: 'amber', description: 'توقف مع تسجيل سبب الرفض أو التأجيل', nextAction: 'سجّل السبب وموعد المتابعة' },
-  { value: 'ready_collection', label: 'التصفية', shortLabel: 'تصفية', tone: 'emerald', description: 'الإجراء المالي النهائي: إصلاح أو رسوم زيارة', nextAction: 'افتح التصفية' },
+  { value: 'ready_collection', label: 'تصفية وإغلاق', shortLabel: 'تصفية وإغلاق', tone: 'emerald', description: 'الإجراء المالي النهائي: إصلاح أو رسوم زيارة', nextAction: 'افتح التصفية' },
   { value: 'closed', label: 'مغلق', shortLabel: 'مغلق', tone: 'slate', description: 'تمت التصفية والإغلاق النهائي', nextAction: 'لا يوجد' }
 ] as const;
 
@@ -19,13 +17,14 @@ export const ORDER_WORKFLOW_ACTIONS = [
 ] as const;
 
 const LEGACY_STAGE_ALIASES: Record<string, OrderWorkflowStage> = {
-  contact: 'scheduled',
-  scheduled: 'scheduled',
+  contact: 'new',
+  scheduled: 'new',
   inspected: 'in_progress',
   'in-progress': 'in_progress',
   in_progress: 'in_progress',
-  deferred: 'blocked',
-  returned: 'blocked',
+  blocked: 'new',
+  deferred: 'new',
+  returned: 'new',
   completed: 'closed',
   cancelled: 'closed'
 };
