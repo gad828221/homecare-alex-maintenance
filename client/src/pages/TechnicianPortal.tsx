@@ -1892,7 +1892,7 @@ export default function TechnicianPortal() {
                         {workflowStage === 'closed' && <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 py-3 text-center text-xs font-black text-emerald-200">✅ تم إغلاق الأوردر بعد التصفية</div>}
                         {workflowStage !== 'closed' && (
                           <div className="grid grid-cols-2 gap-2">
-                            <button type="button" onClick={() => openActionModal(order, 'defer')} className="h-9 rounded-xl border border-orange-400/40 bg-orange-500/10 text-orange-200 text-[10px] font-black transition-all active:scale-95">⏰ تأجيل</button>
+                            <button type="button" onClick={() => openActionModal(order, 'defer')} className="h-9 rounded-xl border border-orange-500 bg-orange-600 text-white text-[10px] font-black transition-all active:scale-95">⏰ تأجيل</button>
                             <button type="button" onClick={() => openActionModal(order, 'cancel')} className="h-9 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-300 text-[10px] font-black transition-all active:scale-95">❌ إلغاء</button>
                           </div>
                         )}
