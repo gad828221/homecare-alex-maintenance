@@ -2707,3 +2707,13 @@ html.dark.operations-light-theme .rounded-xl {
 #manager-dashboard.manager-light-theme:not(.staff-night-theme) section[aria-label="مطلوب الآن للمدير"] button[class*="text-orange-200"] .text-white { color: #17130e !important; }
 #manager-dashboard.manager-light-theme:not(.staff-night-theme) section[aria-label="مطلوب الآن للمدير"] button[class*="text-orange-200"] [class*="bg-slate-950"] { background: #ffffff !important; color: #17130e !important; }
 #manager-dashboard.manager-light-theme:not(.staff-night-theme) section[aria-label="مطلوب الآن للمدير"] button[class*="text-orange-200"] .mt-1 { color: #8a3a0b !important; }
+
+/* ==========================================================
+   AUDIT: text contrast fixes (day + night)
+   ========================================================== */
+.manager-light-theme:not(.staff-night-theme) .order-summary-item span { color: #5f6b7a !important; }
+html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20 { background: rgba(255,138,40,0.10) !important; border-color: rgba(255,138,40,0.35) !important; }
+html.staff-night-theme #manager-dashboard.manager-light-theme .bg-slate-900\/70 { background: #1a1510 !important; border-color: rgba(255,138,40,0.25) !important; }
+html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20 .text-white, html.staff-night-theme #manager-dashboard.manager-light-theme .bg-slate-900\/70 .text-white { color: #faf5ec !important; }
+html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20 .text-slate-400, html.staff-night-theme #manager-dashboard.manager-light-theme .bg-slate-900\/70 .text-slate-400, html.staff-night-theme #manager-dashboard.manager-light-theme .bg-slate-900\/70 .text-slate-500 { color: #cdbfa9 !important; }
+html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20 .bg-indigo-600 { background: #c2410c !important; color: #fff !important; }
