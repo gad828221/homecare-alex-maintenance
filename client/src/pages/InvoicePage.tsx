@@ -9,6 +9,10 @@ import { authedHeaders } from '../lib/authedFetch';
 import { supabase } from '../lib/supabaseClient';
 import ContractInvoicePublic from './ContractInvoicePublic';
 
+// خيار تقييم جوجل ماب: جاهز لكن مقفول. لا يُفعّل إلا بموافقة صريحة من صاحب الموقع.
+const SHOW_GOOGLE_REVIEW = false;
+const GOOGLE_REVIEW_URL = "https://www.google.com/maps/place/Maintenance+Guide/@31.2446596,29.9691632,17z/data=!3m1!4b1!4m6!3m5!1s0x14f5db723bebbd65:0xd4108ebedaac095e!8m2!3d31.2446596!4d29.9691632!16s%2Fg%2F11sc_zt403";
+
 function InvoicePageNew() {
   const [invoice, setInvoice] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -328,190 +332,142 @@ function InvoicePageNew() {
   if (!invoice) return <div className="p-8 text-center">لا توجد بيانات</div>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-4 md:p-8" dir="rtl">
-      <div className="max-w-4xl mx-auto">
-        <div ref={invoiceRef} className="bg-white rounded-3xl shadow-2xl overflow-hidden" style={{ fontFamily: 'Tahoma, Arial, sans-serif' }}>
-          
-          <div className="bg-gradient-to-r from-orange-600 via-red-600 to-orange-700 p-8 text-white text-center relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -mr-20 -mt-20"></div>
-            <div className="absolute bottom-0 left-0 w-40 h-40 bg-white/10 rounded-full -ml-20 -mb-20"></div>
-            <div className="relative z-10">
-              <h1 className="text-4xl font-bold mb-2">🔧 Maintenance Guide</h1>
-              <p className="text-orange-100 text-lg mb-1">فاتورة صيانة وضمان الأجهزة المنزلية</p>
-              <p className="text-orange-100 text-sm mb-4">خدمة صيانة 24 ساعة بالمنزل</p>
-              <div className="flex justify-center gap-8 mt-4 text-sm border-t border-orange-400 pt-4">
-                <span className="flex items-center gap-1">📞 01278885772</span>
-                <span className="flex items-center gap-1">📲 01558625259</span>
-                <span className="flex items-center gap-1">📍 الإسكندرية</span>
-              </div>
+    <div className="min-h-screen bg-[#efe6d6] p-4 md:p-8" dir="rtl">
+      <div className="max-w-xl mx-auto">
+        {(() => {
+          const isInspection = invoice.status === 'inspected';
+          const warranty = getWarrantyRemaining();
+          const noWarranty = warranty.text === 'بدون ضمان';
+          const hasWarranty = !isInspection && !noWarranty;
+          const startDate = new Date(invoice?.created_at || new Date());
+          const endDate = calculateWarrantyEndDate(invoice?.warranty_period);
+          const totalMs = Math.max(1, endDate.getTime() - startDate.getTime());
+          const remainingPct = warranty.status === 'expired' ? 0 : Math.min(100, Math.max(0, Math.round(((endDate.getTime() - Date.now()) / totalMs) * 100)));
+          const fmt = (d: Date) => d.toLocaleDateString('ar-EG');
+          const field = (label: string, value: any, full = false) => (
+            <div className={`rounded-xl border border-[#eadfc9] bg-white px-3 py-2 ${full ? 'col-span-2' : ''}`}>
+              <span className="block text-[11px] text-[#6b5a43]">{label}</span>
+              <p className="mt-0.5 break-words text-sm font-extrabold text-[#1c1610]">{value}</p>
+            </div>
+          );
+          return (
+        <div ref={invoiceRef} className="overflow-hidden rounded-[22px] border border-[#e6d7bd] bg-[#fffaf1] shadow-2xl" style={{ fontFamily: 'Tahoma, Arial, sans-serif' }}>
+          <div className="border-b-[5px] border-[#f07a1a] bg-[#17130e] px-6 pb-4 pt-5 text-center text-[#faf5ec]">
+            <h1 className="text-2xl font-black">Maintenance <span className="text-[#f59a3c]">Guide</span></h1>
+            <p className="mt-1 text-xs text-[#d9c9ae]">صيانة الأجهزة المنزلية بالمنزل · الإسكندرية</p>
+            <div className="mt-2 flex justify-center gap-4 text-xs text-[#e9dcc3]" dir="ltr"><span>01278885772</span><span>·</span><span>01558625259</span></div>
+          </div>
+
+          <div className="flex items-center justify-between gap-3 border-b border-[#ead9b8] bg-[#fbefd9] px-5 py-4">
+            <h2 className="text-base font-black text-[#1c1610] sm:text-lg">{isInspection ? 'فاتورة كشف / زيارة' : 'فاتورة وشهادة ضمان الإصلاح'}</h2>
+            <div className="text-left text-xs text-[#5c4a33]">
+              رقم الفاتورة
+              <b className="block text-sm text-[#b8500a]">{invoice.order_number || invoice.id}</b>
+              {fmt(startDate)}
             </div>
           </div>
-          
-          <div className="text-center py-8 border-b-4 border-orange-200 bg-gradient-to-b from-orange-50 to-white">
-            <h2 className="text-3xl font-bold text-gray-800 mb-4">📄 فاتورة الصيانة والضمان</h2>
-            <div className="flex justify-center gap-12 text-sm text-gray-700 mt-4">
-              <div className="bg-orange-100 px-4 py-2 rounded-lg">
-                <span className="text-gray-600">رقم الفاتورة:</span>
-                <p className="font-bold text-orange-600 text-lg">{invoice.order_number || invoice.id}</p>
-              </div>
-                <div className="bg-blue-100 px-4 py-2 rounded-lg">
-                <span className="text-gray-600">التاريخ:</span>
-                <p className="font-bold text-blue-600">{new Date(invoice?.created_at || new Date()).toLocaleDateString('ar-EG')}</p>
+
+          <div className="grid gap-4 px-5 py-5">
+            <div>
+              <h3 className="mb-1.5 text-xs font-black text-[#b8500a]">العميل</h3>
+              <div className="grid grid-cols-2 gap-2">
+                {field('الاسم', invoice.customer_name)}
+                {field('الهاتف', invoice.phone)}
+                {field('العنوان', invoice.address || 'غير محدد', true)}
               </div>
             </div>
-          </div>
-          
-          <div className="p-8 space-y-6">
-            <div className="border-r-4 border-orange-500 bg-gradient-to-l from-orange-50 to-white p-4 rounded-lg">
-              <h3 className="font-bold text-orange-700 mb-3 text-lg">👤 بيانات العميل</h3>
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="bg-white p-2 rounded">
-                  <span className="text-gray-500 text-xs">الاسم</span>
-                  <p className="font-bold text-gray-800">{invoice.customer_name}</p>
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <span className="text-gray-500 text-xs">الهاتف</span>
-                  <p className="font-bold text-gray-800">{invoice.phone}</p>
-                </div>
-                <div className="col-span-2 bg-white p-2 rounded">
-                  <span className="text-gray-500 text-xs">العنوان</span>
-                  <p className="font-bold text-gray-800">{invoice.address || 'غير محدد'}</p>
-                </div>
-              </div>
-            </div>
-            
-            <div className="border-r-4 border-green-500 bg-gradient-to-l from-green-50 to-white p-4 rounded-lg">
-              <h3 className="font-bold text-green-700 mb-3 text-lg">🔧 تفاصيل الخدمة</h3>
-              {invoice.status === 'inspected' && (
-                <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-800">
-                  🔍 كشف / زيارة فقط — تم تشخيص العطل، والعميل رفض الإصلاح ودفع قيمة الزيارة.
+
+            <div>
+              <h3 className="mb-1.5 text-xs font-black text-[#b8500a]">الخدمة</h3>
+              {isInspection && (
+                <div className="mb-2 rounded-xl border border-[#f0c48a] bg-[#fbefd9] px-3 py-2 text-sm font-bold text-[#7a3b0a]">
+                  كشف / زيارة فقط: تم تشخيص العطل، والعميل رفض الإصلاح ودفع قيمة الزيارة.
                 </div>
               )}
-              <div className="grid grid-cols-2 gap-3 text-sm">
-                <div className="bg-white p-2 rounded">
-                  <span className="text-gray-500 text-xs">الجهاز</span>
-                  <p className="font-bold text-gray-800">{invoice.device_type || invoice.device}</p>
-                </div>
-                <div className="bg-white p-2 rounded">
-                  <span className="text-gray-500 text-xs">الماركة</span>
-                  <p className="font-bold text-gray-800">{invoice.brand}</p>
-                </div>
-                <div className="col-span-2 bg-white p-2 rounded">
-                  <span className="text-gray-500 text-xs">المشكلة</span>
-                  <p className="font-bold text-gray-800">{invoice.problem_description || invoice.problem || '-'}</p>
-                </div>
-                <div className="col-span-2 bg-white p-2 rounded">
-                  <span className="text-gray-500 text-xs">نوع الخدمة</span>
-                  <p className="font-bold text-gray-800">{invoice.status === 'inspected' ? 'كشف / زيارة — بدون إصلاح' : 'صيانة وإصلاح'}</p>
-                </div>
-                <div className="col-span-2 bg-white p-2 rounded">
-                  <span className="text-gray-500 text-xs">قطع الغيار المستخدمة</span>
-                  <p className="font-bold text-gray-800">{invoice.status === 'inspected' ? 'لا توجد — كشف فقط' : (invoice.parts_used || 'لا توجد')}</p>
-                </div>
+              <div className="grid grid-cols-2 gap-2">
+                {field('الجهاز', invoice.device_type || invoice.device)}
+                {field('الماركة', invoice.brand)}
+                {field(isInspection ? 'المشكلة' : 'العطل الذي تم إصلاحه', invoice.problem_description || invoice.problem || '-', true)}
+                {field('قطع الغيار', isInspection ? 'لا توجد (كشف فقط)' : (invoice.parts_used || 'لا توجد'))}
+                {field('الفني', invoice.technician || '-')}
               </div>
             </div>
-            
-            <div className={`border-r-4 ${getWarrantyRemaining().status === 'expired' ? 'border-red-500' : 'border-blue-500'} bg-gradient-to-l from-blue-50 to-white p-4 rounded-lg`}>
-              <h3 className="font-bold text-blue-700 mb-3 text-lg">💰 المبلغ والضمان الذكي</h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-white p-4 rounded-lg text-center shadow-sm border border-blue-100">
-                  <span className="text-gray-500 text-xs block mb-1">المبلغ الإجمالي</span>
-                  <p className="text-3xl font-bold text-green-600">{invoice.total_amount || 0} <span className="text-sm">ج.م</span></p>
-                </div>
-                <div className="bg-white p-4 rounded-lg text-center shadow-sm border border-blue-100">
-                  <span className="text-gray-500 text-xs block mb-1">فترة الضمان</span>
-                  <p className="text-2xl font-bold text-blue-600">🛡️ {invoice.warranty_period || '6 أشهر'}</p>
-                </div>
+
+            <div className={hasWarranty ? 'grid grid-cols-2 gap-2' : ''}>
+              <div className="rounded-2xl bg-[#17130e] px-3 py-3 text-center text-[#faf5ec]">
+                <span className="text-[11px] text-[#d9c9ae]">{isInspection ? 'قيمة الزيارة' : 'الإجمالي'}</span>
+                <p className="text-3xl font-black text-[#f59a3c]">{invoice.total_amount || 0} <small className="text-sm">ج.م</small></p>
               </div>
-              
-		              {getWarrantyRemaining().text !== "بدون ضمان" && (
-		                <div className={`mt-4 p-6 rounded-2xl text-center shadow-inner relative overflow-hidden ${
-		                  getWarrantyRemaining().status === 'expired' ? 'bg-red-600 text-white' : 
-		                  getWarrantyRemaining().status === 'expiring' ? 'bg-orange-500 text-white' : 'bg-blue-600 text-white'
-		                }`}>
-		                  {/* عرض التقييم إذا وجد */}
-		                  {invoice?.rating > 0 && (
-		                    <div className="absolute top-2 right-2 bg-white/20 backdrop-blur-md px-2 py-1 rounded-lg flex items-center gap-1 border border-white/30 animate-in fade-in zoom-in duration-500">
-		                      <Star size={14} className="text-yellow-300 fill-yellow-300" />
-		                      <span className="text-xs font-black">{invoice.rating}/5</span>
-		                    </div>
-		                  )}
-		                  <div className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none">
-		                    <div className="absolute top-2 left-2 rotate-12"><ShieldCheck className="w-12 h-12" /></div>
-		                    <div className="absolute bottom-2 right-2 -rotate-12"><Clock className="w-12 h-12" /></div>
-		                  </div>
-		                  
-		                  <p className="text-sm opacity-90 mb-1">حالة الضمان الرقمي</p>
-		                  <p className="text-3xl font-black mb-2">{getWarrantyRemaining().text}</p>
-		                  
-		                  {getWarrantyRemaining().status !== 'expired' && (
-		                    <div className="flex justify-center gap-4 mt-4">
-		                      <div className="bg-white/20 px-4 py-2 rounded-xl backdrop-blur-sm">
-		                        <p className="text-2xl font-bold">{getWarrantyRemaining().months || 0}</p>
-		                        <p className="text-[10px]">شهر</p>
-		                      </div>
-		                      <div className="bg-white/20 px-4 py-2 rounded-xl backdrop-blur-sm">
-		                        <p className="text-2xl font-bold">{getWarrantyRemaining().remainingDays || 0}</p>
-		                        <p className="text-[10px]">يوم</p>
-		                      </div>
-		                    </div>
-		                  )}
-		                  
-		                  <p className="mt-4 text-xs opacity-70 italic">
-		                    ينتهي في: {calculateWarrantyEndDate(invoice?.warranty_period).toLocaleDateString('ar-EG')}
-		                  </p>
-		                </div>
-		              )}
-
-	              {getWarrantyRemaining().status !== 'expired' && (
-	                <div className="space-y-3 mt-4">
-                    <button 
-                      onClick={requestWarrantySupport}
-                      className="w-full bg-green-500 hover:bg-green-600 text-white py-4 rounded-xl font-bold flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95"
-                    >
-                      <MessageCircle className="w-6 h-6" />
-                      طلب صيانة تحت الضمان
-                    </button>
-
-                    {/* زر التقييم الذكي */}
-                    <a 
-                      href={`${window.location.origin}/feedback?order=${encodeURIComponent(invoice.order_number)}`}
-                      className="w-full bg-white text-blue-600 border-2 border-blue-600 hover:bg-blue-50 py-4 rounded-xl font-black flex items-center justify-center gap-2 shadow-md transition-all active:scale-95"
-                    >
-                      <Star className="w-6 h-6 fill-blue-600" />
-                      {invoice?.rating > 0 ? 'تحديث تقييم الخدمة' : 'قيّم الخدمة الآن ⭐'}
-                    </a>
-                  </div>
-	              )}
+              {hasWarranty && (
+                <div className="rounded-2xl border-2 border-[#f07a1a] bg-white px-3 py-3 text-center">
+                  <span className="text-[11px] text-[#6b5a43]">مدة ضمان الإصلاح</span>
+                  <p className="text-xl font-black text-[#1c1610]">{invoice.warranty_period || '6 أشهر'}</p>
+                  <em className="mt-0.5 block text-xs not-italic text-[#5c4a33]">{warranty.status === 'expired' ? 'انتهى الضمان في' : 'تنتهي'} {fmt(endDate)}</em>
+                </div>
+              )}
             </div>
-            
-            {invoice.admin_notes && (
-              <div className="bg-gradient-to-l from-amber-50 to-white p-4 rounded-lg border-r-4 border-amber-500">
-                <h3 className="font-bold text-amber-700 mb-2 text-lg">📌 ملاحظة أو حالة الطلب</h3>
-                <p className="text-sm text-gray-700 whitespace-pre-wrap leading-7">{invoice.admin_notes}</p>
+
+            {!isInspection && noWarranty && (
+              <div className="rounded-xl border border-[#eadfc9] bg-white px-3 py-2 text-center text-sm font-bold text-[#5c4a33]">هذه الفاتورة بدون ضمان.</div>
+            )}
+
+            {hasWarranty && (
+              <div>
+                <div className="h-2 overflow-hidden rounded-full bg-[#f1e3c8]"><div className="h-full rounded-full bg-[#f07a1a]" style={{ width: `${remainingPct}%` }} /></div>
+                <div className="mt-1.5 flex justify-between text-xs text-[#5c4a33]">
+                  <span>{warranty.status === 'expired' ? 'انتهى الضمان' : <>متبقي <b className="text-[#1c1610]">{warranty.text}</b></>}</span>
+                  <span>بدأ الضمان <b className="text-[#1c1610]">{fmt(startDate)}</b></span>
+                </div>
+                {invoice?.rating > 0 && <p className="mt-1 text-xs text-[#5c4a33]">تقييمك للخدمة: <b className="text-[#b8500a]">{invoice.rating}/5</b></p>}
               </div>
             )}
 
-            <div className="bg-gradient-to-l from-purple-50 to-white p-4 rounded-lg border-r-4 border-purple-500">
-              <h3 className="font-bold text-purple-700 mb-2 text-lg">📋 شروط الضمان</h3>
-              <ul className="text-sm text-gray-700 space-y-1 list-disc list-inside">
-                <li>الضمان يغطي جميع الأعطال المفاجئة والعيوب الصناعية</li>
-                <li>الضمان لا يغطي الأعطال الناتجة عن الاستخدام الخاطئ</li>
-                <li>خدمة الصيانة متاحة 24 ساعة طوال أيام الأسبوع</li>
-                <li>يرجى الاتصال بنا فوراً عند ظهور أي مشكلة</li>
-              </ul>
-            </div>
-            
-            <div className="text-center pt-6 text-gray-600 text-sm border-t-2 border-gray-200">
-              <p className="font-bold mb-2">✨ شكراً لثقتك بنا ✨</p>
-              <p>للاستفسار والدعم الفني: 01278885772</p>
-              <p className="text-xs text-gray-500 mt-2">خدمة صيانة 24 ساعة بالمنزل - Maintenance Guide</p>
-            </div>
+            {invoice.admin_notes && (
+              <div className="rounded-xl border border-[#eadfc9] bg-white px-4 py-3">
+                <h3 className="mb-1 text-xs font-black text-[#b8500a]">ملاحظة أو حالة الطلب</h3>
+                <p className="whitespace-pre-wrap text-sm leading-7 text-[#2b2218]">{invoice.admin_notes}</p>
+              </div>
+            )}
+
+            {hasWarranty ? (
+              <div className="rounded-2xl bg-[#fbefd9] px-4 py-3">
+                <h3 className="mb-1 text-xs font-black text-[#b8500a]">ما يغطيه الضمان</h3>
+                <ul className="mr-4 list-disc text-[12.5px] leading-[1.9] text-[#2b2218]">
+                  <li>الضمان على العطل الذي تم إصلاحه والقطع المذكورة في هذه الفاتورة فقط.</li>
+                  <li>لا يشمل الضمان الأعطال الجديدة أو الناتجة عن سوء الاستخدام أو الكهرباء أو أي تدخل من غيرنا.</li>
+                  <li>عند ظهور نفس العطل تواصل معنا واذكر رقم الفاتورة.</li>
+                </ul>
+              </div>
+            ) : isInspection ? (
+              <div className="rounded-2xl bg-[#fbefd9] px-4 py-3 text-[12.5px] leading-[1.9] text-[#2b2218]">هذه الفاتورة لكشف / زيارة فقط ولا يوجد عليها ضمان إصلاح.</div>
+            ) : null}
+
+            {hasWarranty && warranty.status !== 'expired' && (
+              <div className="grid grid-cols-[1.4fr_1fr] gap-2 print:hidden">
+                <button onClick={requestWarrantySupport} className="flex items-center justify-center gap-2 rounded-xl bg-[#f07a1a] px-3 py-3 text-sm font-black text-[#1c1610] transition active:scale-95">
+                  <MessageCircle className="h-5 w-5" /> طلب صيانة تحت الضمان
+                </button>
+                <a href={`${window.location.origin}/feedback?order=${encodeURIComponent(invoice.order_number)}`} className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#17130e] bg-white px-3 py-3 text-sm font-black text-[#17130e] transition active:scale-95">
+                  <Star className="h-4 w-4" /> {invoice?.rating > 0 ? 'تحديث التقييم' : 'قيّم الخدمة'}
+                </a>
+                {SHOW_GOOGLE_REVIEW && (
+                  <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl border border-[#d9c6a2] bg-white px-3 py-2.5 text-xs font-bold text-[#5c4a33]">
+                    اكتب تقييمك على خرائط جوجل
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="mx-5 border-t border-dashed border-[#d9c6a2] px-2 pb-5 pt-3 text-center text-[11.5px] text-[#5c4a33]">
+            <b className="text-[13px] text-[#1c1610]">شكرًا لثقتك بنا</b><br />للدعم: 01278885772 · Maintenance Guide
           </div>
         </div>
+          );
+        })()}
         
         {canManagerEdit && (
-          <div className="mt-8 rounded-3xl border-2 border-orange-200 bg-white p-5 shadow-xl" dir="rtl">
+          <div className="mt-8 rounded-3xl border-2 border-orange-200 bg-white p-5 shadow-xl print:hidden" dir="rtl">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h3 className="flex items-center gap-2 text-lg font-black text-slate-900"><Edit2 className="text-orange-600" size={20} /> تعديل المدير</h3>
@@ -593,20 +549,17 @@ function InvoicePageNew() {
           </div>
         )}
 
-        <div className="flex flex-wrap justify-center gap-3 mt-8">
-          <button onClick={downloadPDF} className="bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg transition-all">
-            <Download className="w-5 h-5" /> تحميل PDF
+        <div className="flex flex-wrap justify-center gap-2 mt-6 print:hidden">
+          <button onClick={() => window.print()} className="bg-[#17130e] text-[#faf5ec] px-5 py-3 rounded-xl font-bold flex items-center gap-2 text-sm">
+            <Download className="w-5 h-5" /> حفظ PDF / طباعة
           </button>
-          <button onClick={() => window.print()} className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg transition-all">
-            <Printer className="w-5 h-5" /> طباعة
-          </button>
-          <button onClick={sendViaWhatsApp} className="bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg transition-all">
+          <button onClick={sendViaWhatsApp} className="bg-[#f07a1a] text-[#1c1610] px-5 py-3 rounded-xl font-bold flex items-center gap-2 text-sm">
             <Send className="w-5 h-5" /> إرسال واتساب
           </button>
-          <button onClick={copyToClipboard} className="bg-gradient-to-r from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg transition-all">
+          <button onClick={copyToClipboard} className="bg-white border-2 border-[#17130e] text-[#17130e] px-5 py-3 rounded-xl font-bold flex items-center gap-2 text-sm">
             {copied ? ( <><Check className="w-5 h-5" /> تم النسخ</> ) : ( <><Copy className="w-5 h-5" /> نسخ النص</> )}
           </button>
-          <button onClick={copyLinkToClipboard} className="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-700 hover:to-gray-800 text-white px-6 py-3 rounded-lg font-bold flex items-center gap-2 shadow-lg transition-all">
+          <button onClick={copyLinkToClipboard} className="bg-white border-2 border-[#17130e] text-[#17130e] px-5 py-3 rounded-xl font-bold flex items-center gap-2 text-sm">
             {linkCopied ? ( <><Check className="w-5 h-5" /> تم نسخ الرابط</> ) : ( <><Link className="w-5 h-5" /> نسخ الرابط</> )}
           </button>
         </div>
