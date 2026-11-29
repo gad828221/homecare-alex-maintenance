@@ -2701,3 +2701,9 @@ html.dark.operations-light-theme .rounded-xl {
 #manager-dashboard.manager-light-theme.staff-night-theme .fixed.bottom-4[class*="rounded-2xl"] button {
   color: #fff !important;
 }
+
+/* ---- Day: readable "مطلوب الآن" rows with the default orange tone ---- */
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) section[aria-label="مطلوب الآن للمدير"] button[class*="text-orange-200"] { background: #fff1e0 !important; border: 1px solid rgba(234, 95, 18, 0.3) !important; color: #8a3a0b !important; }
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) section[aria-label="مطلوب الآن للمدير"] button[class*="text-orange-200"] .text-white { color: #17130e !important; }
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) section[aria-label="مطلوب الآن للمدير"] button[class*="text-orange-200"] [class*="bg-slate-950"] { background: #ffffff !important; color: #17130e !important; }
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) section[aria-label="مطلوب الآن للمدير"] button[class*="text-orange-200"] .mt-1 { color: #8a3a0b !important; }
