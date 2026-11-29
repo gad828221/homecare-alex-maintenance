@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { customerSafeNote } from "../lib/customerNote";
 import jsPDF from "jspdf";
 import { openWhatsAppDirectly } from '../utils/whatsapp';
 import { authedHeaders } from '../lib/authedFetch';
@@ -238,12 +239,12 @@ export default function PickupReceiptPage() {
         pdf.text(technicianNotes, 20, yPosition);
         yPosition += 8;
       }
-      if (order?.admin_notes) {
+      if (customerSafeNote(order?.admin_notes)) {
         pdf.setFont("helvetica", "bold");
         pdf.text("📋 ملاحظات الإدارة:", 15, yPosition);
         yPosition += 6;
         pdf.setFont("helvetica", "normal");
-        pdf.text(order.admin_notes, 20, yPosition);
+        pdf.text(customerSafeNote(order.admin_notes), 20, yPosition);
         yPosition += 8;
       }
 
@@ -505,10 +506,10 @@ export default function PickupReceiptPage() {
                       <p className="text-slate-600 bg-slate-50 p-3 rounded-lg mt-1 whitespace-pre-wrap">{getCleanTechnicianNotes(order.technician_notes || order.technician_note)}</p>
                     </div>
                   )}
-                  {order.admin_notes && (
+                  {customerSafeNote(order.admin_notes) && (
                     <div className="mb-4">
                       <h4 className="font-bold text-slate-700 flex items-center gap-1">📋 ملاحظات الإدارة</h4>
-                      <p className="text-slate-600 bg-slate-50 p-3 rounded-lg mt-1">{order.admin_notes}</p>
+                      <p className="text-slate-600 bg-slate-50 p-3 rounded-lg mt-1" style={{ overflowWrap: 'anywhere' }}>{customerSafeNote(order.admin_notes)}</p>
                     </div>
                   )}
                 </div>

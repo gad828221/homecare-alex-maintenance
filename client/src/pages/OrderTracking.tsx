@@ -1,4 +1,5 @@
 import { HeadTitle } from "@/components/SEO";
+import { customerSafeNote } from "../lib/customerNote";
 import React, { useState, useEffect } from 'react';
 import { useRoute } from "wouter";
 import { 
@@ -175,12 +176,12 @@ export default function OrderTracking() {
           </div>
         </div>
 
-        {order.admin_notes && (
+        {customerSafeNote(order.admin_notes) && (
           <div className="bg-amber-50 rounded-[2.5rem] p-6 shadow-xl border border-amber-100">
             <h3 className="text-sm font-black text-amber-800 mb-3 flex items-center gap-2">
               <AlertCircle size={18} className="text-amber-600" /> ملاحظة أو حالة الطلب
             </h3>
-            <p className="text-sm font-bold leading-7 text-amber-900 whitespace-pre-wrap">{order.admin_notes}</p>
+            <p className="text-sm font-bold leading-7 text-amber-900 whitespace-pre-wrap" style={{ overflowWrap: 'anywhere' }}>{customerSafeNote(order.admin_notes)}</p>
           </div>
         )}
 
