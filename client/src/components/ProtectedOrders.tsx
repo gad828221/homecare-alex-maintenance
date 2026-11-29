@@ -498,6 +498,7 @@ export default function ProtectedOrders() {
   const [cashBalance, setCashBalance] = useState(0);
   const [loading, setLoading] = useState(true);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
+  const [showAllPriority, setShowAllPriority] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts'>('orders');
   const [showOrderModal, setShowOrderModal] = useState(false);
@@ -3397,9 +3398,14 @@ ${trackingUrl}
       const noTechnician = !order.technician || order.technician === '-' || order.technician === '';
       const collection = isCollectionPending(order); const delayed = isDelayed(order); const followUp = getFollowUpData(order.admin_notes);
       const due = Boolean(followUp.followUpDate && followUp.followUpDate <= today);
-      const priority = noTechnician ? 0 : collection ? 1 : delayed ? 2 : due ? 3 : 4;
-      const action = noTechnician ? 'تعيين فني مسؤول' : collection ? 'مراجعة التحصيل' : delayed ? 'مراجعة الطلب المتأخر' : due ? (followUp.nextAction || 'تنفيذ المتابعة') : 'متابعة حالة الأوردر';
-      const tone = noTechnician ? 'amber' : collection ? 'rose' : delayed ? 'red' : 'orange';
+      const statusKey = String(order.status || '').toLowerCase();
+      const returned = statusKey === 'returned';
+      const activityTime = getOrderActivityTime(order);
+      const stuckHours = ['in-progress', 'in_progress'].includes(statusKey) && activityTime > 0 ? Math.floor((Date.now() - activityTime) / 3600000) : 0;
+      const stuck = stuckHours >= 4;
+      const priority = noTechnician ? 0 : collection ? 1 : returned ? 2 : stuck ? 3 : delayed ? 4 : due ? 5 : 6;
+      const action = noTechnician ? 'تعيين فني مسؤول' : collection ? 'مراجعة التحصيل' : returned ? 'مرتجع مستني قرارك' : stuck ? `الفني بدأ من ${stuckHours} ساعة ولم يُنهِ` : delayed ? 'مراجعة الطلب المتأخر' : due ? (followUp.nextAction || 'تنفيذ المتابعة') : 'متابعة حالة الأوردر';
+      const tone = noTechnician ? 'amber' : collection ? 'rose' : (returned || stuck || delayed) ? 'red' : 'orange';
       return { order, priority, action, tone };
     }).sort((a, b) => a.priority - b.priority || getOrderActivityTime(a.order) - getOrderActivityTime(b.order));
   }, [dateFilteredOrders]);
@@ -4080,8 +4086,8 @@ ${trackingUrl}
 	              {/* مطلوب الآن — مثبّت أعلى تبويب الأوردرات مباشرة */}
                 {!showDeleted && !searchTerm && !filterTechnician && managerPriorityQueue.length > 0 && <section className="rounded-[1.5rem] border border-orange-400/30 bg-slate-950/45 p-4 shadow-lg" aria-label="مطلوب الآن للمدير">
                   <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"><div><h3 className="flex items-center gap-2 text-sm font-black text-white"><AlertCircle size={17} className="text-orange-300" /> مطلوب الآن</h3><p className="mt-1 text-[10px] font-bold text-slate-500">الأرشيف منفصل؛ هذه القائمة تعرض الأوردرات المفتوحة فقط مرتبة حسب الأولوية.</p></div><span className="rounded-full bg-orange-500/15 px-3 py-1 text-[10px] font-black text-orange-200">{managerPriorityQueue.length} أوردر</span></div>
-                  <div className="grid gap-2 md:grid-cols-2">{managerPriorityQueue.slice(0, 6).map(({ order, action, tone }) => { const toneClass = tone === 'amber' ? 'border-amber-400/40 bg-amber-500/10 text-amber-200' : tone === 'rose' ? 'border-rose-400/40 bg-rose-500/10 text-rose-200' : tone === 'red' ? 'border-red-400/40 bg-red-500/10 text-red-200' : 'border-orange-400/30 bg-orange-500/10 text-orange-200'; return <button key={`manager-priority-${order.id}`} type="button" onClick={() => openPriorityOrder(order)} aria-label={`فتح أوردر ${order.order_number} ${order.customer_name}`}  className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-3 text-right transition hover:-translate-y-0.5 ${toneClass}`}><span className="min-w-0"><span className="block truncate text-xs font-black text-white">#{order.order_number} — {order.customer_name}</span><span className="mt-1 block truncate text-[10px] font-black">{action}</span></span><span className="shrink-0 rounded-lg bg-slate-950/40 px-2 py-1 text-[9px] font-black">فتح</span></button>; })}</div>
-                  {managerPriorityQueue.length > 6 && <p className="mt-3 text-center text-[10px] font-bold text-slate-500">{managerPriorityQueue.length - 6} أوردرات أخرى في القائمة</p>}
+                  <div className="grid gap-2 md:grid-cols-2">{managerPriorityQueue.slice(0, showAllPriority ? 200 : 6).map(({ order, action, tone }) => { const toneClass = tone === 'amber' ? 'border-amber-400/40 bg-amber-500/10 text-amber-200' : tone === 'rose' ? 'border-rose-400/40 bg-rose-500/10 text-rose-200' : tone === 'red' ? 'border-red-400/40 bg-red-500/10 text-red-200' : 'border-orange-400/30 bg-orange-500/10 text-orange-200'; return <button key={`manager-priority-${order.id}`} type="button" onClick={() => openPriorityOrder(order)} aria-label={`فتح أوردر ${order.order_number} ${order.customer_name}`}  className={`flex items-center justify-between gap-3 rounded-xl border px-3 py-3 text-right transition hover:-translate-y-0.5 ${toneClass}`}><span className="min-w-0"><span className="block truncate text-xs font-black text-white">#{order.order_number} — {order.customer_name}</span><span className="mt-1 block truncate text-[10px] font-black">{action}</span></span><span className="shrink-0 rounded-lg bg-slate-950/40 px-2 py-1 text-[9px] font-black">فتح</span></button>; })}</div>
+                  {managerPriorityQueue.length > 6 && <button type="button" onClick={() => setShowAllPriority(value => !value)} className="mt-3 w-full rounded-xl border border-orange-400/30 px-3 py-2 text-center text-[10px] font-black text-orange-200">{showAllPriority ? 'عرض أقل' : `عرض الكل (${managerPriorityQueue.length})`}</button>}
                 </section>}
 
               {/* ملخص اليوم وأدوات الإدارة — قابل للطي؛ مطوي افتراضياً على الموبايل */}
