@@ -332,7 +332,8 @@ function InvoicePageNew() {
   if (!invoice) return <div className="p-8 text-center">لا توجد بيانات</div>;
 
   return (
-    <div className="min-h-screen bg-[#efe6d6] p-4 md:p-8" dir="rtl">
+    <div className="min-h-screen bg-[#efe6d6] p-4 pb-28 md:p-8" dir="rtl">
+      <style>{`@media print { div:has(> a[aria-label="حجز فني صيانة"]) { display: none !important; } body { background: #fffaf1 !important; } }`}</style>
       <div className="max-w-xl mx-auto">
         {(() => {
           const isInspection = invoice.status === 'inspected';
