@@ -2643,3 +2643,61 @@ html.dark.operations-light-theme .rounded-xl {
 .operations-light-theme.staff-night-theme > .sticky.top-0 {
   background: linear-gradient(135deg, #0d0b09 0%, #1c1611 60%, #2a1d12 100%) !important;
 }
+
+/* ---- Day: unify mixed accent cards/buttons (purple, blue, slate) into beige/orange/black ---- */
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) :is([class*="bg-purple-"][class*="/10"], [class*="bg-blue-"][class*="/10"], [class*="bg-violet-"][class*="/10"], [class*="bg-indigo-"][class*="/10"]) {
+  background: #fff4e6 !important;
+  border-color: rgba(234, 95, 18, 0.28) !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) :is([class*="text-purple-"], [class*="text-blue-"], [class*="text-violet-"], [class*="text-indigo-"]) {
+  color: #8a3a0b !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) button:is([class*="bg-purple-"], [class*="bg-blue-6"], [class*="bg-violet-"], [class*="bg-indigo-"]) {
+  background: linear-gradient(135deg, #f58233 0%, #ea5f12 100%) !important;
+  color: #ffffff !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) button[class*="bg-slate-700"] {
+  background: #1c1611 !important;
+  color: #ffffff !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) button[class*="bg-emerald-700"] {
+  background: #2b2118 !important;
+  color: #ffffff !important;
+}
+
+/* ---- Night: unify accent cards, table and banner into dark beige/orange ---- */
+#manager-dashboard.manager-light-theme.staff-night-theme :is([class*="bg-purple-"][class*="/10"], [class*="bg-blue-"][class*="/10"], [class*="bg-violet-"][class*="/10"], [class*="bg-indigo-"][class*="/10"]) {
+  background: rgba(245, 130, 51, 0.08) !important;
+  border-color: rgba(245, 130, 51, 0.32) !important;
+}
+#manager-dashboard.manager-light-theme.staff-night-theme :is([class*="text-purple-"], [class*="text-blue-"], [class*="text-violet-"], [class*="text-indigo-"]) {
+  color: #f6a56b !important;
+}
+#manager-dashboard.manager-light-theme.staff-night-theme button:is([class*="bg-purple-"], [class*="bg-blue-6"], [class*="bg-violet-"], [class*="bg-indigo-"]) {
+  background: linear-gradient(135deg, #f58233 0%, #c4530f 100%) !important;
+  color: #ffffff !important;
+}
+#manager-dashboard.manager-light-theme.staff-night-theme .bg-slate-900:has(> table) {
+  background: #17120d !important;
+  border: 1px solid rgba(245, 130, 51, 0.18);
+}
+#manager-dashboard.manager-light-theme.staff-night-theme table :is(thead, thead tr, thead th) {
+  background: #2a1d12 !important;
+  color: #f6c79a !important;
+}
+#manager-dashboard.manager-light-theme.staff-night-theme table, #manager-dashboard.manager-light-theme.staff-night-theme table :is(tbody tr, tbody td) {
+  background: transparent !important;
+}
+#manager-dashboard.manager-light-theme.staff-night-theme table tbody td:not([class*="text-red"]):not([class*="text-green"]):not([class*="text-emerald"]):not([class*="text-orange"]) {
+  color: #e8dccb !important;
+}
+#manager-dashboard.manager-light-theme.staff-night-theme .fixed.bottom-4[class*="rounded-2xl"] {
+  background: #1c1611 !important;
+  border-color: rgba(245, 130, 51, 0.35) !important;
+}
+#manager-dashboard.manager-light-theme.staff-night-theme .fixed.bottom-4[class*="rounded-2xl"] * {
+  color: #e8dccb !important;
+}
+#manager-dashboard.manager-light-theme.staff-night-theme .fixed.bottom-4[class*="rounded-2xl"] button {
+  color: #fff !important;
+}
