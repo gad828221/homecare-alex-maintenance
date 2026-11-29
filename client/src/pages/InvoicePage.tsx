@@ -93,6 +93,13 @@ function InvoicePageNew() {
     return cleaned;
   };
 
+  // Internal tags written by the staff app ([مصدر التسجيل: ...], [بيانات المتابعة: {...}], [سجل بواسطة: ...]) must never reach the customer.
+  const customerNote = String(invoice?.admin_notes || '')
+    .replace(/\[\s*بيانات المتابعة[\s\S]*$/g, '')
+    .replace(/\[[^\]]*(?:مصدر التسجيل|سجل بواسطة|مسجل بواسطة|بيانات المتابعة)[^\]]*\]/g, '')
+    .replace(/\{[^{}]*(?:nextAction|followUpDate|blocker|owner)[^{}]*\}/g, '')
+    .trim();
+
   const canManagerEdit = ['admin', 'manager'].includes(String(currentUser?.role || '').toLowerCase());
 
   const saveManagerChanges = async () => {
@@ -419,10 +426,10 @@ function InvoicePageNew() {
               </div>
             )}
 
-            {invoice.admin_notes && (
-              <div className="rounded-xl border border-[#eadfc9] bg-white px-4 py-3">
+            {customerNote && (
+              <div className="min-w-0 rounded-xl border border-[#eadfc9] bg-white px-4 py-3">
                 <h3 className="mb-1 text-xs font-black text-[#b8500a]">ملاحظة أو حالة الطلب</h3>
-                <p className="whitespace-pre-wrap text-sm leading-7 text-[#2b2218]">{invoice.admin_notes}</p>
+                <p className="whitespace-pre-wrap text-sm leading-7 text-[#2b2218]" style={{ overflowWrap: 'anywhere' }}>{customerNote}</p>
               </div>
             )}
 
