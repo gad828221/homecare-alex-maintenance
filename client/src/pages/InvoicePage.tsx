@@ -9,10 +9,6 @@ import { authedHeaders } from '../lib/authedFetch';
 import { supabase } from '../lib/supabaseClient';
 import ContractInvoicePublic from './ContractInvoicePublic';
 
-// خيار تقييم جوجل ماب: جاهز لكن مقفول. لا يُفعّل إلا بموافقة صريحة من صاحب الموقع.
-const SHOW_GOOGLE_REVIEW = false;
-const GOOGLE_REVIEW_URL = "https://www.google.com/maps/place/Maintenance+Guide/@31.2446596,29.9691632,17z/data=!3m1!4b1!4m6!3m5!1s0x14f5db723bebbd65:0xd4108ebedaac095e!8m2!3d31.2446596!4d29.9691632!16s%2Fg%2F11sc_zt403";
-
 function InvoicePageNew() {
   const [invoice, setInvoice] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -451,11 +447,6 @@ function InvoicePageNew() {
                 <a href={`${window.location.origin}/feedback?order=${encodeURIComponent(invoice.order_number)}`} className="flex items-center justify-center gap-1.5 rounded-xl border-2 border-[#17130e] bg-white px-3 py-3 text-sm font-black text-[#17130e] transition active:scale-95">
                   <Star className="h-4 w-4" /> {invoice?.rating > 0 ? 'تحديث التقييم' : 'قيّم الخدمة'}
                 </a>
-                {SHOW_GOOGLE_REVIEW && (
-                  <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl border border-[#d9c6a2] bg-white px-3 py-2.5 text-xs font-bold text-[#5c4a33]">
-                    اكتب تقييمك على خرائط جوجل
-                  </a>
-                )}
               </div>
             )}
           </div>
