@@ -5405,6 +5405,26 @@ ${trackingUrl}
               <div className="flex flex-col gap-1"><p className="text-sm font-semibold text-blue-300"><Ic e="📊" /> إرسال تقرير الخزنة للشركاء</p><p className="text-xs text-slate-400">اختر التاريخ ثم اضغط زر الإرسال ليظهر التقرير داخل البرنامج فقط</p></div>
               <div className="flex flex-wrap items-center gap-3"><input type="date" value={reportDate} onChange={e=>setReportDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm"/>{canEditDelete() && <button onClick={handleSendReportForDate} className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-bold flex items-center gap-2"><Send size={16}/> حفظ التقرير داخل البرنامج</button>}</div>
             </div>
+            {(() => {
+              const sumByType = (type: string) => visibleCashLedger.filter((entry: any) => entry.type === type).reduce((total: number, entry: any) => total + (Number(entry.amount) || 0), 0);
+              const incomeToday = sumByType('income');
+              const expenseToday = sumByType('expense');
+              const distributedToday = sumByType('profit_distribution');
+              const incomeByTechnician: Record<string, number> = {};
+              visibleCashLedger.filter((entry: any) => entry.type === 'income').forEach((entry: any) => { const name = getCashEntryTechnician(entry) || 'بدون فني'; incomeByTechnician[name] = (incomeByTechnician[name] || 0) + (Number(entry.amount) || 0); });
+              const stillOwed = orders.filter((order: any) => isCollectionPending(order));
+              const stillOwedTotal = stillOwed.reduce((total: number, order: any) => total + (Number(order.total_amount) || 0), 0);
+              return <section className="rounded-[1.5rem] border border-orange-400/30 bg-slate-950/45 p-4 shadow-lg" aria-label="ملخص اليوم">
+                <h3 className="mb-3 text-sm font-black text-white">ملخص {cashFilterDate ? `يوم ${cashFilterDate}` : 'كل السجل'}</h3>
+                <div className="grid gap-2 sm:grid-cols-4">
+                  <div className="rounded-xl border border-slate-700 p-3"><div className="text-lg font-black text-white">{incomeToday.toLocaleString()} ج.م</div><div className="text-[10px] font-bold text-slate-400">اللي اتحصّل</div></div>
+                  <div className="rounded-xl border border-slate-700 p-3"><div className="text-lg font-black text-white">{expenseToday.toLocaleString()} ج.م</div><div className="text-[10px] font-bold text-slate-400">المصروفات</div></div>
+                  <div className="rounded-xl border border-slate-700 p-3"><div className="text-lg font-black text-white">{distributedToday.toLocaleString()} ج.م</div><div className="text-[10px] font-bold text-slate-400">توزيع الأرباح</div></div>
+                  <div className="rounded-xl border border-orange-400/30 p-3"><div className="text-lg font-black text-white">{stillOwed.length} أوردر · {stillOwedTotal.toLocaleString()} ج.م</div><div className="text-[10px] font-bold text-slate-400">لسه متحصّلش (كل الأوردرات المفتوحة)</div></div>
+                </div>
+                {Object.keys(incomeByTechnician).length > 0 && <div className="mt-3 flex flex-wrap gap-2">{Object.entries(incomeByTechnician).map(([name, amount]) => <span key={name} className="rounded-full border border-slate-700 px-3 py-1 text-[10px] font-black text-slate-200">{name}: {amount.toLocaleString()} ج.م</span>)}</div>}
+              </section>;
+            })()}
             <div className="bg-slate-900 rounded-xl overflow-x-auto">
               <table className="w-full text-sm"><thead className="bg-slate-800"><tr><th className="p-3">التاريخ</th><th>النوع</th><th>المبلغ</th><th>الفني</th><th>الوصف</th><th>إجراءات</th></tr></thead>
               <tbody>{visibleCashLedger.map((entry) => (
