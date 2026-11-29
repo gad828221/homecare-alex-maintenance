@@ -1900,7 +1900,7 @@ export default function TechnicianPortal() {
                           <summary className="cursor-pointer list-none text-center text-[10px] font-black text-slate-400">إجراءات أخرى</summary>
                           <div className="mt-3 grid grid-cols-2 gap-2">
                             <button onClick={() => { void openSettleModal(order, 'visit'); }} className="py-2 bg-orange-600/20 hover:bg-orange-600/40 text-orange-300 rounded-lg text-[9px] font-black transition-all border border-orange-500/20">💰 تصفية رسوم زيارة</button>
-                            <button onClick={() => { setSelectedOrder(order); setShowSettleModal(true); }} className="py-2 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 rounded-lg text-[9px] font-black transition-all border border-emerald-500/20">💰 تصفية</button>
+                            <button onClick={() => { setSelectedOrder(order); setShowSettleModal(true); }} className="py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[9px] font-black transition-all border border-emerald-700">💰 تصفية</button>
                             <button onClick={() => openActionModal(order, 'pickup')} className="col-span-2 py-2 bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 rounded-lg text-[9px] font-black transition-all border border-purple-500/20">📋 إيصال سحب</button>
                           </div>
                         </details>
