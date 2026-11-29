@@ -2743,3 +2743,34 @@ html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20
   color: #ffffff !important;
   opacity: 1 !important;
 }
+
+/* ---- Technician screen on phones: washed-out card, buttons and overlapping chip ----
+   The whole pending card used animate-pulse (opacity loops to 50%), which faded every
+   button and label inside it. Keep the border glow, drop the fade. */
+.technician-portal-theme .order-card-3d.animate-pulse,
+#manager-dashboard .order-card-3d.animate-pulse {
+  animation: none !important;
+  opacity: 1 !important;
+}
+.technician-portal-theme:not(.staff-night-theme) button[title="فتح موقع العميل GPS"] {
+  background: #047857 !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+.technician-portal-theme:not(.staff-night-theme) button[title="فتح موقع العميل GPS"] * {
+  color: #ffffff !important;
+  animation: none !important;
+}
+.technician-portal-theme:not(.staff-night-theme) button[class*="bg-orange-500/15"][class*="text-orange-100"] {
+  background: linear-gradient(135deg, #f58233 0%, #ea5f12 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+.technician-portal-theme span[title="المدة منذ تسجيل الأوردر"] {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  white-space: nowrap;
+  font-size: 11px !important;
+  padding: 6px 10px !important;
+  box-sizing: border-box;
+}
