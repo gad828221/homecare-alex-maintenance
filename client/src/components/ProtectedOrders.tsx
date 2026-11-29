@@ -3277,7 +3277,8 @@ ${trackingUrl}
   const notifViewCounts = useMemo(() => {
     const actionable = notifications.filter(isActionableNotification);
     return {
-      actionUnread: actionable.filter(n => !readNotificationIds.has(Number(n.id))).length,
+      // الشارة تعد فقط غير المقروء المطلوب إجراء من آخر ٤٨ ساعة؛ الأقدم يظل ظاهراً داخل التبويب
+      actionUnread: actionable.filter(n => { const created = new Date(n.created_at).getTime(); return !readNotificationIds.has(Number(n.id)) && (!Number.isFinite(created) || Date.now() - created < 172800000); }).length,
       action: actionable.length,
       log: notifications.length - actionable.length,
     };
