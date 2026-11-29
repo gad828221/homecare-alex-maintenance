@@ -79,8 +79,7 @@ const getWorkflowStage = (order: any) => {
   // The saved follow-up stage is authoritative; status may remain pending while the technician advances.
   if (savedStage === 'ready_collection') return 'ready_collection';
   if (savedStage === 'in_progress') return 'in_progress';
-  if (savedStage === 'scheduled' || savedStage === 'blocked') return savedStage;
-  if (order?.status === 'in-progress' || order?.status === 'in_progress') return 'in_progress';
+    if (order?.status === 'in-progress' || order?.status === 'in_progress') return 'in_progress';
   if (order?.status === 'inspected') return 'ready_collection';
   return normalizeOrderWorkflowStage(order?.status);
 };
@@ -786,6 +785,25 @@ export default function TechnicianPortal() {
     } catch (error) {
       console.error('Follow-up save error:', error);
       addNotification({ type: 'error', title: '❌ تعذر حفظ المتابعة', message: 'لم يتم تغيير بيانات الأوردر. حاول مرة أخرى.', duration: 5000 });
+    } finally {
+      setIsSavingFollowUp(false);
+    }
+  };
+
+  // Moves the order to another stage without a form. Existing stored follow-up fields are kept as they are.
+  const moveToStage = async (order: any, stage: 'in_progress' | 'ready_collection', nextAction: string) => {
+    if (isSavingFollowUp) return;
+    setIsSavingFollowUp(true);
+    try {
+      const existing = parseTechnicianFollowUp(order.admin_notes);
+      const adminNotes = `${removeTechnicianFollowUpMarker(order.admin_notes)}${buildTechnicianFollowUpMarker({ ...existing, stage, nextAction, owner: existing.owner || techName })}`.trim();
+      const { error } = await supabase.rpc('tech_update_order', { p_order_id: order.id, p_patch: { admin_notes: adminNotes } });
+      if (error) throw error;
+      await notifyAdmin('تحديث مرحلة من الفني', order, `المرحلة: ${FOLLOW_UP_STAGES.find((item) => item.value === stage)?.label || stage}`);
+      await fetchData();
+    } catch (error) {
+      console.error('Stage move error:', error);
+      addNotification({ type: 'error', title: '❌ تعذر تغيير المرحلة', message: 'لم يتم تغيير بيانات الأوردر. حاول مرة أخرى.', duration: 5000 });
     } finally {
       setIsSavingFollowUp(false);
     }
@@ -1644,7 +1662,7 @@ export default function TechnicianPortal() {
                     const delayedOrder = isDelayed(order);
                     const actionClass = primaryAction.tone === 'blue' ? 'border-blue-400/40 bg-blue-500/15 text-blue-100 hover:bg-blue-500/25' : primaryAction.tone === 'emerald' ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25' : primaryAction.tone === 'amber' ? 'border-amber-400/40 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25' : 'border-orange-400/40 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25';
                     return <div key={`priority-${order.id}`} className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row sm:items-center sm:justify-between ${delayedOrder ? 'border-rose-400/40 bg-rose-500/10' : 'border-white/10 bg-slate-950/45'}`}>
-                      <button type="button" onClick={() => openFollowUpModal(order)} className="min-w-0 text-right"><span className="block truncate text-xs font-black text-white">#{order.order_number} — {order.customer_name}</span><span className={`mt-1 block truncate text-[10px] font-black ${delayedOrder ? 'text-rose-200' : 'text-orange-200'}`}>{delayedOrder ? 'متأخر — ' : ''}{primaryAction.label}{followUp.followUpDate ? ` · ${followUp.followUpDate}` : ''}</span></button>
+                      <div className="min-w-0 text-right"><span className="block truncate text-xs font-black text-white">#{order.order_number} — {order.customer_name}</span><span className={`mt-1 block truncate text-[10px] font-black ${delayedOrder ? 'text-rose-200' : 'text-orange-200'}`}>{delayedOrder ? 'متأخر — ' : ''}{primaryAction.label}</span></div>
                       {primaryAction.icon === 'phone' && !isPhoneHidden(order) ? <a href={`tel:${order.phone}`} onClick={() => notifyCustomerContact(order, 'phone')} className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-[10px] font-black transition active:scale-95 ${actionClass}`}><Phone size={15} /> اتصل الآن</a> : primaryAction.icon === 'settle' ? <button type="button" onClick={() => openSettleModal(order)} className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-[10px] font-black transition active:scale-95 ${actionClass}`}><Wallet size={15} /> {primaryAction.label}</button> : <button type="button" onClick={() => openFollowUpModal(order, primaryAction.stage === 'blocked' ? { stage: 'blocked', nextAction: 'اطلب تدخل المدير', owner: techName } : { stage: primaryAction.stage === 'scheduled' ? 'in_progress' : primaryAction.stage, nextAction: primaryAction.stage === 'scheduled' ? 'ابدأ التنفيذ' : primaryAction.label, owner: techName })} className={`flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl border px-4 text-[10px] font-black transition active:scale-95 ${actionClass}`}><ClipboardList size={15} /> تنفيذ</button>}
                     </div>;
                   })}
@@ -1787,15 +1805,13 @@ export default function TechnicianPortal() {
                           <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">{TECHNICIAN_WORKFLOW.map((step, index) => { const done = workflowStage === 'closed' || index < workflowIndex; const current = index === workflowIndex && workflowStage !== 'closed'; return <React.Fragment key={step.value}><span title={step.label} className={`h-1.5 min-w-0 flex-1 rounded-full ${done ? 'bg-emerald-500' : current ? 'bg-orange-500 animate-pulse' : 'bg-slate-700'}`} />{index < TECHNICIAN_WORKFLOW.length - 1 && <span className="sr-only">{step.label}</span>}</React.Fragment>; })}</div>
                           <span className={`shrink-0 rounded-full px-2 py-1 text-[8px] font-black ${workflowStage === 'closed' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-blue-500/10 text-blue-700'}`}>{workflowStage === 'closed' ? 'مغلق' : `من ${Math.max(1, workflowIndex + 1)} / ${TECHNICIAN_WORKFLOW.length}`}</span>
                         </div>
-                        {workflowStage !== 'closed' && nextWorkflow && <button type="button" onClick={() => workflowStage === 'in_progress' || workflowStage === 'ready_collection' ? openSettleModal(order) : openFollowUpModal(order, { stage: nextWorkflow.value, nextAction: nextWorkflow.action, owner: techName })} className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg bg-blue-600 px-2.5 py-2 text-[9px] font-black text-white transition hover:bg-blue-700 active:scale-[0.99]"><span>التالي: {nextWorkflow.label}</span><ChevronDown size={13} /></button>}
+                        {workflowStage !== 'closed' && nextWorkflow && <button type="button" onClick={() => workflowStage === 'in_progress' || workflowStage === 'ready_collection' ? openSettleModal(order) : void moveToStage(order, 'in_progress', 'ابدأ التنفيذ')} className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg bg-blue-600 px-2.5 py-2 text-[9px] font-black text-white transition hover:bg-blue-700 active:scale-[0.99]"><span>التالي: {nextWorkflow.label}</span><ChevronDown size={13} /></button>}
                         {workflowStage === 'closed' && <div className="mt-2 rounded-lg bg-emerald-500/10 px-2 py-1.5 text-center text-[9px] font-black text-emerald-700">اكتمل المسار</div>}
                       </div>
 
-                      {(followUp.followUpDate || followUp.blocker || followUp.owner) && (
+                      {(followUp.blocker) && (
                         <div className="order-followup-panel mb-2 flex flex-wrap items-center gap-1.5 rounded-lg border border-orange-400/20 bg-orange-500/5 px-2 py-1.5 relative z-10 text-[8px] font-bold">
-                          {followUp.followUpDate && <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">موعد المتابعة: {followUp.followUpDate}</span>}
                           {followUp.blocker && <span className="rounded-full bg-amber-100 px-2 py-1 text-amber-800">السبب: {followUp.blocker}</span>}
-                          {followUp.owner && <span className="rounded-full bg-slate-100 px-2 py-1 text-slate-600">المسؤول: {followUp.owner}</span>}
                         </div>
                       )}
 
@@ -1864,11 +1880,8 @@ export default function TechnicianPortal() {
                               <a href={`tel:${order.phone}`} onClick={() => notifyCustomerContact(order, 'phone')} className="h-11 bg-blue-600 hover:bg-blue-500 text-white rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 font-black text-xs"><Phone size={17} /> اتصال بالعميل</a>
                               <a href={`https://wa.me/20${order.phone?.replace(/^0/, '')}?text=${encodeURIComponent(`📢 *تحديث من مركز الصيانة*\nرقم الطلب: ${order.order_number}\nالعميل: ${order.customer_name}`)}`} onClick={() => notifyCustomerContact(order, 'whatsapp')} target="_blank" className="h-11 bg-green-600 hover:bg-green-500 text-white rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg active:scale-95 font-black text-xs"><MessageCircle size={17} /> واتساب</a>
                             </div>
-                            <button type="button" onClick={() => openFollowUpModal(order, { stage: 'scheduled', nextAction: 'حدد موعداً', owner: techName })} className="w-full h-10 rounded-xl border border-orange-400/40 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25 text-[10px] font-black transition-all active:scale-95">✅ تم التواصل — انتقل لتحديد الموعد</button>
+                            <button type="button" onClick={() => void moveToStage(order, 'in_progress', 'ابدأ التنفيذ')} className="w-full h-10 rounded-xl border border-orange-400/40 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25 text-[10px] font-black transition-all active:scale-95">✅ تم الاتفاق على الموعد — ابدأ التنفيذ</button>
                           </div>
-                        )}
-                        {workflowStage === 'scheduled' && (
-                          <button type="button" onClick={() => openFollowUpModal(order, { stage: 'in_progress', nextAction: 'ابدأ التنفيذ', owner: techName })} className="w-full h-11 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-black transition-all shadow-lg active:scale-95">📅 تم تحديد الموعد — ابدأ التنفيذ</button>
                         )}
                         {workflowStage === 'in_progress' && (
                           <button type="button" onClick={() => openSettleModal(order)} className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-all shadow-lg active:scale-95">💰 فتح التصفية والتحصيل</button>
@@ -1877,13 +1890,17 @@ export default function TechnicianPortal() {
                           <button type="button" onClick={() => openSettleModal(order)} className="w-full h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black transition-all shadow-lg active:scale-95">💰 إتمام التصفية وإغلاق الأوردر</button>
                         )}
                         {workflowStage === 'closed' && <div className="rounded-xl border border-emerald-400/30 bg-emerald-500/10 py-3 text-center text-xs font-black text-emerald-200">✅ تم إغلاق الأوردر بعد التصفية</div>}
+                        {workflowStage !== 'closed' && (
+                          <div className="grid grid-cols-2 gap-2">
+                            <button type="button" onClick={() => openActionModal(order, 'defer')} className="h-9 rounded-xl border border-orange-500 bg-orange-600 text-white text-[10px] font-black transition-all active:scale-95">⏰ تأجيل</button>
+                            <button type="button" onClick={() => openActionModal(order, 'cancel')} className="h-9 rounded-xl border border-rose-400/40 bg-rose-500/10 text-rose-300 text-[10px] font-black transition-all active:scale-95">❌ إلغاء</button>
+                          </div>
+                        )}
                         <details className="follow-up-extra-actions rounded-xl border border-slate-700/70 bg-slate-950/35 px-3 py-2">
-                          <summary className="cursor-pointer list-none text-center text-[10px] font-black text-slate-400">إجراءات إضافية <span className="text-slate-600">(لا تغيّر المرحلة تلقائيًا)</span></summary>
+                          <summary className="cursor-pointer list-none text-center text-[10px] font-black text-slate-400">إجراءات أخرى</summary>
                           <div className="mt-3 grid grid-cols-2 gap-2">
                             <button onClick={() => { void openSettleModal(order, 'visit'); }} className="py-2 bg-orange-600/20 hover:bg-orange-600/40 text-orange-300 rounded-lg text-[9px] font-black transition-all border border-orange-500/20">💰 تصفية رسوم زيارة</button>
-                            <button onClick={() => openActionModal(order, 'defer')} className="py-2 bg-slate-800/50 hover:bg-slate-800 text-slate-400 rounded-lg text-[9px] font-bold transition-all">⏰ تأجيل</button>
-                            <button onClick={() => { setSelectedOrder(order); setShowSettleModal(true); }} className="py-2 bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 rounded-lg text-[9px] font-black transition-all border border-emerald-500/20">💰 تصفية</button>
-                            <button onClick={() => openActionModal(order, 'cancel')} className="py-2 bg-slate-800/50 hover:bg-slate-800 text-rose-500/50 hover:text-rose-500 rounded-lg text-[9px] font-bold transition-all">❌ إلغاء</button>
+                            <button onClick={() => { setSelectedOrder(order); setShowSettleModal(true); }} className="py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[9px] font-black transition-all border border-emerald-700">💰 تصفية</button>
                             <button onClick={() => openActionModal(order, 'pickup')} className="col-span-2 py-2 bg-purple-600/20 hover:bg-purple-600/40 text-purple-300 rounded-lg text-[9px] font-black transition-all border border-purple-500/20">📋 إيصال سحب</button>
                           </div>
                         </details>
@@ -1912,19 +1929,6 @@ export default function TechnicianPortal() {
           <TechnicianPerformance technicians={[{ name: techName }]} orders={orders} />
         )}
       </main>
-
-      {showFollowUpModal && followUpOrder && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4">
-          <form onSubmit={saveFollowUp} className="follow-up-editor w-full max-w-md space-y-3 rounded-2xl border border-orange-400/30 bg-slate-900 p-4 shadow-2xl">
-            <div className="flex items-start justify-between gap-3"><div><h3 className="text-lg font-black text-white">تحديث متابعة الأوردر</h3><p className="mt-1 text-[10px] font-bold text-slate-400">#{followUpOrder.order_number} — {followUpOrder.customer_name}</p></div><button type="button" onClick={() => setShowFollowUpModal(false)} className="text-slate-400 hover:text-white" aria-label="إغلاق"><X className="h-5 w-5" /></button></div>
-            <div className="rounded-xl border border-orange-500/20 bg-orange-500/5 p-3 text-[10px] font-bold leading-5 text-orange-100">استخدم نفس مراحل مركز القيادة. عند اختيار «بانتظار العميل أو قطعة» يجب كتابة سبب التعطيل وموعد المتابعة.</div>
-            <label className="block text-[10px] font-black text-slate-400">1. المرحلة الحالية — الإجراء التالي يظهر تلقائيًا<select required value={followUpForm.stage} onChange={(e) => { const stage = FOLLOW_UP_STAGES.find(item => item.value === e.target.value); setFollowUpForm((prev) => ({ ...prev, stage: e.target.value, nextAction: stage?.nextAction || '' })); }} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm font-bold text-white outline-none focus:border-orange-400"><option value="">اختر مرحلة واحدة</option>{FOLLOW_UP_STAGES.map((stage) => <option key={stage.value} value={stage.value}>{stage.label} ← {stage.nextAction}</option>)}</select></label>
-            <div className="grid grid-cols-2 gap-3"><label className="text-[10px] font-black text-slate-400">موعد المتابعة<input type="date" value={followUpForm.followUpDate} onChange={(e) => setFollowUpForm((prev) => ({ ...prev, followUpDate: e.target.value }))} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm font-bold text-white outline-none focus:border-orange-400" /></label><label className="text-[10px] font-black text-slate-400">مسؤول المتابعة<input value={followUpForm.owner || techName} onChange={(e) => setFollowUpForm((prev) => ({ ...prev, owner: e.target.value }))} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm font-bold text-white outline-none focus:border-orange-400" /></label></div>
-            <label className="block text-[10px] font-black text-slate-400">سبب التعطيل إن وجد<textarea rows={3} value={followUpForm.blocker} onChange={(e) => setFollowUpForm((prev) => ({ ...prev, blocker: e.target.value }))} placeholder="مثال: في انتظار قطعة أو عدم رد العميل" className="mt-1 w-full resize-none rounded-xl border border-slate-700 bg-slate-950 p-3 text-sm font-bold text-white outline-none focus:border-orange-400" /></label>
-            <button type="submit" disabled={isSavingFollowUp} className="flex w-full items-center justify-center gap-2 rounded-xl bg-orange-600 py-3 text-sm font-black text-white transition hover:bg-orange-500 disabled:cursor-not-allowed disabled:opacity-50">{isSavingFollowUp ? <RefreshCw size={16} className="animate-spin" /> : <CheckCircle2 size={16} />} {isSavingFollowUp ? 'جاري الحفظ...' : 'حفظ التعديلات وإبلاغ الإدارة'}</button>
-          </form>
-        </div>
-      )}
 
       {showActionsModal && selectedOrderForActions && (
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
