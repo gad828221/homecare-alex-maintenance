@@ -2717,3 +2717,29 @@ html.staff-night-theme #manager-dashboard.manager-light-theme .bg-slate-900\/70 
 html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20 .text-white, html.staff-night-theme #manager-dashboard.manager-light-theme .bg-slate-900\/70 .text-white { color: #faf5ec !important; }
 html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20 .text-slate-400, html.staff-night-theme #manager-dashboard.manager-light-theme .bg-slate-900\/70 .text-slate-400, html.staff-night-theme #manager-dashboard.manager-light-theme .bg-slate-900\/70 .text-slate-500 { color: #cdbfa9 !important; }
 html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20 .bg-indigo-600 { background: #c2410c !important; color: #fff !important; }
+
+/* ---- Mobile: controls on order cards must never look faded ----
+   animate-pulse drops opacity to 50% in a loop, which made "تحصيل؟", icon buttons and
+   action buttons look disabled on phones. Keep the attention color, drop the fade. */
+#manager-dashboard .order-card-3d button:not([class*="opacity-0"]),
+#manager-dashboard .order-card-3d button.animate-pulse,
+#manager-dashboard .order-card-3d button .animate-pulse {
+  animation: none !important;
+  opacity: 1 !important;
+}
+#manager-dashboard .order-card-3d button[class*="bg-rose-6"]:not([role="tab"]) {
+  background: #c2410c !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-orange-600/"],
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-purple-600/"] {
+  background: linear-gradient(135deg, #f58233 0%, #ea5f12 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+}
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-orange-600/"] *,
+#manager-dashboard.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-purple-600/"] * {
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
