@@ -100,16 +100,24 @@ export function syncOneSignalIdentity(user: IdentityUser | null | undefined, rol
   const run = (oneSignal: OneSignalLike) => {
     if (settled) return;
     settled = true;
-    void linkIdentity(oneSignal, user, role, externalId).catch((error) => {
-      console.error('[Maintenance Guide] OneSignal identity link failed:', error);
-    });
+    // The SDK can throw if login runs a moment before its own init finishes, so retry a few times.
+    const attempt = (n: number): void => {
+      linkIdentity(oneSignal, user, role, externalId).catch((error) => {
+        if (n < 4) {
+          window.setTimeout(() => attempt(n + 1), 1500 * n);
+        } else {
+          console.error('[Maintenance Guide] OneSignal identity link failed:', error);
+        }
+      });
+    };
+    attempt(1);
   };
 
   const tryCurrentSdk = () => {
     const oneSignal = win.OneSignal;
     const hasLogin = typeof oneSignal?.login === 'function' || typeof oneSignal?.User?.login === 'function';
     const hasPushSubscription = Boolean(oneSignal?.User?.PushSubscription);
-    if (oneSignal && hasLogin && hasPushSubscription) {
+    if (oneSignal && win.OneSignalReady && hasLogin && hasPushSubscription) {
       run(oneSignal);
       return true;
     }
@@ -118,14 +126,11 @@ export function syncOneSignalIdentity(user: IdentityUser | null | undefined, rol
 
   if (tryCurrentSdk()) return;
 
-  win.OneSignalDeferred = win.OneSignalDeferred || [];
-  win.OneSignalDeferred.push(run);
-
   // Covers the case where the SDK already drained its deferred queue before React mounted.
   let attempts = 0;
   const retryTimer = window.setInterval(() => {
     attempts += 1;
-    if (tryCurrentSdk() || attempts >= 80) {
+    if (tryCurrentSdk() || attempts >= 120) {
       window.clearInterval(retryTimer);
     }
   }, 250);
