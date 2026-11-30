@@ -150,6 +150,8 @@ export default function Footer() {
           <nav aria-label="أدلة مفيدة" className="text-center text-sm text-gray-300 mb-8">
             <p className="font-semibold text-orange-400 mb-3">أدلة مفيدة</p>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+              <a href="/montaza-service" className="hover:text-orange-400 underline underline-offset-4">صيانة أجهزة منزلية في المنتزه</a>
+              <a href="/sidi-bishr-service" className="hover:text-orange-400 underline underline-offset-4">صيانة أجهزة منزلية في سيدي بشر</a>
               <a href="/articles/fridge-not-cooling" className="hover:text-orange-400 underline underline-offset-4">التلاجة مش بتبرد كويس؟ الأسباب وإمتى تحتاج فني</a>
               <a href="/articles/washer-not-draining" className="hover:text-orange-400 underline underline-offset-4">الغسالة مش بتصرف الميه؟ الأسباب وإمتى تحتاج فني</a>
             </div>
@@ -176,4 +178,3 @@ export default function Footer() {
     </footer>
   );
 }
-
