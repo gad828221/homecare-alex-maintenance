@@ -1453,6 +1453,8 @@ export default function TechnicianPortal() {
     }] : [])
   ];
 
+  const alertWarnings = technicianWarnings.filter((warning: any) => warning.type !== 'old-orders');
+
   if (!isInstalled) {
     return (
       <div className="min-h-screen bg-slate-950 text-slate-200 flex items-center justify-center p-4" dir="rtl">
@@ -1637,7 +1639,7 @@ export default function TechnicianPortal() {
         {activeTab === 'orders' && (
           <div className="grid grid-cols-4 gap-2" aria-label="ملخص سريع">
             <button type="button" onClick={() => { setFilterStatus('all'); setShowCompletedOrders(false); }} className="rounded-2xl border border-white/10 bg-slate-900 p-2.5 text-center active:scale-95"><div className="text-xl font-black text-orange-300">{stats.active}</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">نشطة</div></button>
-            <button type="button" onClick={() => { const target = document.getElementById('status-update-needed'); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className={`rounded-2xl border p-2.5 text-center active:scale-95 ${oldOpenOrders.length > 0 ? 'border-orange-500/50 bg-orange-500/10' : 'border-white/10 bg-slate-900'}`}><div className={`text-xl font-black text-orange-300`}>{oldOpenOrders.length}</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">متأخرة</div></button>
+            <button type="button" onClick={() => { const target = document.getElementById('status-update-needed'); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className="rounded-2xl border border-white/10 bg-slate-900 p-2.5 text-center active:scale-95"><div className={`text-xl font-black text-orange-300`}>{oldOpenOrders.length}</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">متأخرة</div></button>
             <button type="button" onClick={() => setActiveTab('performance')} className="rounded-2xl border border-white/10 bg-slate-900 p-2.5 text-center active:scale-95"><div className="text-base font-black text-orange-300 leading-7">{stats.earnings.toLocaleString()}</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">مستحقاتي</div></button>
             <button type="button" onClick={() => setActiveTab('performance')} className="rounded-2xl border border-white/10 bg-slate-900 p-2.5 text-center active:scale-95"><div className={`text-xl font-black text-orange-300`}>{stats.successRate}%</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">نسبة النجاح</div></button>
           </div>
@@ -1963,15 +1965,15 @@ export default function TechnicianPortal() {
 	          </>
 	        )}
 
-        {technicianWarnings.length > 0 && (
+        {alertWarnings.length > 0 && (
           <details id="technician-notifications" className="scroll-mt-24 rounded-2xl border border-orange-500/40 bg-slate-900 p-3 shadow-xl" aria-live="polite">
             <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-sm font-black text-white"><Bell size={16} className="text-orange-400" /> التنبيهات</span>
-              <span className="rounded-full bg-orange-500/20 px-2.5 py-1 text-[10px] font-black text-orange-300">{technicianWarnings.length}</span>
+              <span className="rounded-full bg-orange-500/20 px-2.5 py-1 text-[10px] font-black text-orange-300">{alertWarnings.length}</span>
             </summary>
             <p className="mt-2 text-[10px] text-slate-400">تختفي هذه التنبيهات تلقائياً عند تحسن المؤشرات.</p>
             <div className="mt-3 space-y-2">
-              {technicianWarnings.map((warning: any) => (
+              {alertWarnings.map((warning: any) => (
                 <div key={warning.id} className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-xs font-black text-white">{warning.title}</h3>
