@@ -2865,9 +2865,9 @@ ${trackingUrl}
       deferred: 'مؤجل'
     };
     const orderLines = oldOrders.map((order: any, index: number) =>
-      `${index + 1}. ${order.order_number || `#${order.id}`} — ${statusLabels[order.status] || order.status} — متأخر ${order.ageDays} يوم`
+      `${index + 1}) ${String(order.customer_name || '').trim() || 'عميل'} - ${String(order.device_type || '').trim() || 'جهاز'} - رقم ${String(order.order_number || order.id).slice(-6)} (${statusLabels[order.status] || order.status}، ${order.ageDays} يوم)`
     ).join('\n');
-    const message = `🚨 *تنبيه عاجل — إغلاق الأوردرات القديمة* 🚨\n━━━━━━━━━━━━━━━━━━━━━━\n👨‍🔧 *الفني:* ${tech.name}\n📋 *عدد الأوردرات المطلوب متابعتها:* ${oldOrders.length}\n\n${orderLines}\n\n⚠️ يرجى فتح كل أوردر الآن وتحديث حالته بدقة: إكمال وتصفية، أو تسجيل كشف، أو إلغاء بسبب واضح. لا تترك أي أوردر مفتوحاً دون إجراء.\n\n✅ بعد الانتهاء، تأكد من حفظ كل تحديث داخل البرنامج وإبلاغ الإدارة.\n🏢 *Maintenance Guide (MG)*`;
+    const message = `أهلاً ${tech.name}،\nعايز تحديث موقف الأوردرات دي النهاردة (تم / مؤجل وسببه / العميل مردش / ملغي):\n\n${orderLines}\n\nابعتلي الموقف لكل أوردر. شكرًا.`;
     const pushMessage = `لديك ${oldOrders.length} أوردر قديم مفتوح. يرجى مراجعتها وإغلاقها أو تحديث حالتها فوراً.`;
     void sendExternalPush({
       event: 'system_alert',
