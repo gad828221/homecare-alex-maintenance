@@ -318,8 +318,8 @@ const invoiceService = {
 };
 
 // ==================== دوال الواتساب المحلية ====================
+const invoiceHref = (order: any) => order?.public_token ? `/invoice?token=${order.public_token}` : `/invoice?id=${encodeURIComponent(String(order?.id))}`;
 const ADMIN_PHONE = '201558625259';
-const GOOGLE_REVIEW_URL = 'https://www.google.com/maps/place/Maintenance+Guide/@31.2446596,29.9691632,17z/data=!3m1!4b1!4m6!3m5!1s0x14f5db723bebbd65:0xd4108ebedaac095e!8m2!3d31.2446596!4d29.9691632!16s%2Fg%2F11sc_zt403';
 const formatPhoneForWhatsApp = (phone: string) => {
   if (!phone) return '';
   let cleaned = phone.toString().replace(/[^\d]/g, '');
@@ -2897,7 +2897,7 @@ ${trackingUrl}
     await fetchAPI(`orders?id=eq.${order.id}`, { method: 'PATCH', body: JSON.stringify(afterInvoice) });
     void addAuditLog('اعتماد فاتورة', 'orders', order.id, beforeInvoice, afterInvoice, currentUser?.name || 'المدير');
     await addNotification('اعتماد فاتورة', `تم اعتماد فاتورة ${order.customer_name} مع ضمان ${warranty}`);
-    window.open(`/invoice?id=${order.id}`, '_blank');
+    window.open(invoiceHref(order), '_blank');
     invoiceService.sendInvoiceViaWhatsApp({
       id: order.id.toString(), orderNumber: order.order_number, customerName: order.customer_name, phone: order.phone,
       device: order.device_type, brand: order.brand, problem: order.problem_description || 'غير محددة',
@@ -4947,7 +4947,7 @@ ${trackingUrl}
                               <button type="button" onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }} className="flex-1 h-9 bg-orange-600/20 hover:bg-orange-600 text-orange-300 hover:text-white rounded-lg text-[9px] font-black border border-orange-500/30 flex items-center justify-center gap-1.5 transition-all active:scale-95" title="تحويل الأوردر إلى فني آخر"><UserPlus size={14} /> تحويل لفني آخر</button>
                             )}
 	                            {order.status === 'completed' ? (
-	                              <button onClick={() => window.open(`/invoice?id=${order.id}`, '_blank')} className="flex-1 h-9 bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white rounded-lg text-[9px] font-black border border-blue-500/20 flex items-center justify-center gap-1.5 transition-all active:scale-95"><FileCheck size={14} /> فاتورة وتعديل</button>
+	                              <button onClick={() => window.open(invoiceHref(order), '_blank')} className="flex-1 h-9 bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white rounded-lg text-[9px] font-black border border-blue-500/20 flex items-center justify-center gap-1.5 transition-all active:scale-95"><FileCheck size={14} /> فاتورة وتعديل</button>
 	                            ) : (
 	                              <button onClick={() => { void openManagerPickupReceipt(order); }} className="flex-1 h-9 bg-purple-600/20 hover:bg-purple-700 text-purple-400 hover:text-white rounded-lg text-[9px] font-black border border-purple-500/20 flex items-center justify-center gap-1.5 transition-all active:scale-95"><ClipboardList size={14} /> إيصال</button>
 	                            )}
@@ -4958,7 +4958,7 @@ ${trackingUrl}
 		                                  onClick={(e) => {
 		                                    e.stopPropagation();
 		                                    const invoiceUrl = `${window.location.origin}/invoice?token=${order.public_token}`;
-		                                    const message = `شكراً لتعاملك مع مركز الصيانة أ/ ${order.customer_name} ✨\n\nتم إتمام صيانة جهازك (${order.device_type}) بنجاح.\n\n📄 رابط الفاتورة والضمان الرقمي الخاص بك:\n${invoiceUrl}\n\nلو الخدمة عجبتك، تقييمك على خرائط جوجل يفيدنا جدًا:\n${GOOGLE_REVIEW_URL}\n\nشكرًا لثقتك في Maintenance Guide. 🌹`;
+		                                    const message = `شكراً لتعاملك مع مركز الصيانة أ/ ${order.customer_name} ✨\n\nتم إتمام صيانة جهازك (${order.device_type}) بنجاح.\n\n📄 رابط الفاتورة والضمان الرقمي الخاص بك:\n${invoiceUrl}\n\nشكرًا لثقتك في Maintenance Guide. 🌹`;
 		                                    sendWhatsApp(order.phone, message);
 		                                  }} 
 		                                  className="w-9 h-9 bg-emerald-500/20 text-emerald-500 rounded-lg border border-emerald-500/20 flex items-center justify-center active:scale-90 transition-all" 
@@ -5125,7 +5125,7 @@ ${trackingUrl}
                     </div>
                     <div className="mt-4 pt-4 border-t border-slate-800 flex gap-2">
                       {!isViewer && <a href={`tel:${order.phone}`} className="flex-1 bg-slate-800 text-white py-2 rounded-xl text-center text-[10px] font-bold">اتصال</a>}
-                      <a href={`/invoice?id=${encodeURIComponent(String(order.id))}`} target="_blank" rel="noreferrer" className="flex-1 bg-orange-600/20 border border-orange-500/30 text-orange-300 py-2 rounded-xl text-center text-[10px] font-black hover:bg-orange-600 hover:text-white">فاتورة وتعديل</a>
+                      <a href={invoiceHref(order)} target="_blank" rel="noreferrer" className="flex-1 bg-orange-600/20 border border-orange-500/30 text-orange-300 py-2 rounded-xl text-center text-[10px] font-black hover:bg-orange-600 hover:text-white">فاتورة وتعديل</a>
 		                      {canEditDelete() && (
 	                        <button
 	                          onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }}
