@@ -1132,7 +1132,7 @@ export default function TechnicianPortal() {
     // تم دمج إشعار التصفية في إشعار واحد مفصل لمنع وصول إشعارين متطابقين للمدير.
 
     // إرسال رابط الضمان للعميل تلقائياً
-    const invoiceLink = `${window.location.origin}/invoice?id=${selectedOrder.id}`;
+    const invoiceLink = selectedOrder.public_token ? `${window.location.origin}/invoice?token=${selectedOrder.public_token}` : `${window.location.origin}/invoice?id=${selectedOrder.id}`;
     const customerMsg = `${isInspectionVisit ? '🔍 *إيصال كشف وزيارة - Maintenance Guide* 🔍' : '🛡️ *بطاقة الضمان الرقمية - Maintenance Guide* 🛡️'}\n\n` +
       `👤 *العميل:* ${selectedOrder.customer_name}\n` +
       `🔢 *رقم الأوردر:* ${selectedOrder.order_number}\n` +
