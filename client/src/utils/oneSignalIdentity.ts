@@ -17,6 +17,7 @@ type OneSignalLike = {
     PushSubscription?: {
       optedIn?: boolean | Promise<boolean>;
       optIn?: () => Promise<void> | void;
+      addEventListener?: (event: 'change', listener: () => void) => void;
     };
   };
 };
@@ -111,6 +112,16 @@ export function syncOneSignalIdentity(user: IdentityUser | null | undefined, rol
       });
     };
     attempt(1);
+    // When the device becomes subscribed later (after "تفعيل الآن" or a granted permission),
+    // link the identity and role tag again so role-targeted pushes reach this device.
+    try {
+      oneSignal.User?.PushSubscription?.addEventListener?.('change', () => {
+        settled = true;
+        attempt(1);
+      });
+    } catch (error) {
+      console.warn('[Maintenance Guide] OneSignal subscription listener failed:', error);
+    }
   };
 
   const tryCurrentSdk = () => {
