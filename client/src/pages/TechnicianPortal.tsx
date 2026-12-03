@@ -746,6 +746,26 @@ export default function TechnicianPortal() {
     notifyAdmin("⏰ تأجيل الطلب", order, `السبب: ${reason}`);
   };
 
+  // الرد السريع: العميل مردش. لا يغيّر حالة الأوردر ولا أي أرقام مالية؛ يسجل مرحلة المتابعة فقط ويبلغ الإدارة.
+  const markCustomerNoAnswer = async (order: any) => {
+    if (isSavingFollowUp) return;
+    setIsSavingFollowUp(true);
+    try {
+      const existing = parseTechnicianFollowUp(order.admin_notes);
+      const adminNotes = `${removeTechnicianFollowUpMarker(order.admin_notes)}${buildTechnicianFollowUpMarker({ ...existing, stage: 'blocked', blocker: 'العميل مردش', nextAction: 'إعادة الاتصال بالعميل', owner: existing.owner || techName })}`.trim();
+      const { error } = await supabase.rpc('tech_update_order', { p_order_id: order.id, p_patch: { admin_notes: adminNotes } });
+      if (error) throw error;
+      await notifyAdmin('📵 العميل مردش', order, 'الفني سجّل أن العميل لم يرد');
+      await fetchData();
+      addNotification({ type: 'success', title: '✅ تم التسجيل', message: 'تم تسجيل أن العميل لم يرد وإبلاغ الإدارة.', duration: 3000 });
+    } catch (error) {
+      console.error('No-answer save error:', error);
+      addNotification({ type: 'error', title: '❌ تعذر الحفظ', message: 'لم يتم تغيير بيانات الأوردر. حاول مرة أخرى.', duration: 5000 });
+    } finally {
+      setIsSavingFollowUp(false);
+    }
+  };
+
   const openFollowUpModal = (order: any, preset?: Partial<TechnicianFollowUp>) => {
     const existing = parseTechnicianFollowUp(order.admin_notes);
     setFollowUpOrder(order);
@@ -1614,6 +1634,37 @@ export default function TechnicianPortal() {
                     <div className="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
                       <div className="h-full bg-rose-500 rounded-full transition-all duration-700" style={{ width: `${Math.min(100, Math.max(0, warning.value))}%` }} />
                     </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {activeTab === 'orders' && oldOpenOrders.length > 0 && (
+          <section id="status-update-needed" className="scroll-mt-24 rounded-[1.5rem] border border-orange-500/40 bg-slate-900 p-4 shadow-xl">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-base font-black text-white">مطلوب تحديث موقفك</h2>
+                <p className="mt-1 text-[10px] text-slate-400">اختر موقف كل أوردر، وبيتسجل فورًا عند الإدارة.</p>
+              </div>
+              <span className="rounded-full bg-orange-500/20 px-2.5 py-1 text-[10px] font-black text-orange-300">{oldOpenOrders.length}</span>
+            </div>
+            <div className="space-y-2">
+              {oldOpenOrders.map((order: any) => (
+                <div key={`status-${order.id}`} className="rounded-2xl border border-white/10 bg-slate-950/60 p-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="truncate text-sm font-black text-white">{String(order.customer_name || '').trim() || 'عميل'}</div>
+                      <div className="mt-0.5 text-[10px] text-slate-400">{String(order.device_type || '').trim() || 'جهاز'} · {String(order.order_number || order.id).slice(-6)}</div>
+                    </div>
+                    <span className="shrink-0 rounded-full bg-rose-500/15 px-2 py-0.5 text-[10px] font-black text-rose-300">{order.ageDays} يوم</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-4 gap-1.5">
+                    <button type="button" onClick={() => { void openSettleModal(order); }} className="h-9 rounded-lg bg-emerald-600 text-[10px] font-black text-white active:scale-95">تم</button>
+                    <button type="button" onClick={() => openActionModal(order, 'defer')} className="h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[10px] font-black text-amber-300 active:scale-95">مؤجل</button>
+                    <button type="button" disabled={isSavingFollowUp} onClick={() => { void markCustomerNoAnswer(order); }} className="h-9 rounded-lg bg-slate-700 text-[10px] font-black text-slate-100 disabled:opacity-50 active:scale-95">مردش</button>
+                    <button type="button" onClick={() => openActionModal(order, 'cancel')} className="h-9 rounded-lg bg-rose-600/20 border border-rose-500/40 text-[10px] font-black text-rose-300 active:scale-95">ملغي</button>
                   </div>
                 </div>
               ))}

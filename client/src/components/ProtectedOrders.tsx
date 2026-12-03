@@ -2867,7 +2867,7 @@ ${trackingUrl}
     const orderLines = oldOrders.map((order: any, index: number) =>
       `${index + 1}) ${String(order.customer_name || '').trim() || 'عميل'} - ${String(order.device_type || '').trim() || 'جهاز'} - رقم ${String(order.order_number || order.id).slice(-6)} (${statusLabels[order.status] || order.status}، ${order.ageDays} يوم)`
     ).join('\n');
-    const message = `أهلاً ${tech.name}،\nعايز تحديث موقف الأوردرات دي النهاردة (تم / مؤجل وسببه / العميل مردش / ملغي):\n\n${orderLines}\n\nابعتلي الموقف لكل أوردر. شكرًا.`;
+    const message = `أهلاً ${tech.name}،\nعايز تحديث موقف الأوردرات دي النهاردة (تم / مؤجل وسببه / العميل مردش / ملغي):\n\n${orderLines}\n\nافتح بوابتك وحدّد موقف كل أوردر بضغطة:\n${window.location.origin}/tech-portal\n\nأو ابعتلي الموقف هنا. شكرًا.`;
     const pushMessage = `لديك ${oldOrders.length} أوردر قديم مفتوح. يرجى مراجعتها وإغلاقها أو تحديث حالتها فوراً.`;
     void sendExternalPush({
       event: 'system_alert',
