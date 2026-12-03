@@ -174,6 +174,7 @@ export default function TechnicianPortal() {
   const [actionValue, setActionValue] = useState("");
   const [currentOrder, setCurrentOrder] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<'orders' | 'performance' | 'contracts'>('orders');
+  const [expandedOrderId, setExpandedOrderId] = useState<string | number | null>(null);
 
   // ✅ إضافة متغيرات الفلتر
   const [searchTerm, setSearchTerm] = useState('');
@@ -1405,6 +1406,9 @@ export default function TechnicianPortal() {
     .filter((order: any) => order.ageDays > 2)
     .sort((a: any, b: any) => b.ageDays - a.ageDays);
 
+  const oldOpenOrderIds = new Set(oldOpenOrders.map((order: any) => String(order.id)));
+  const priorityShown = priorityOrders.filter(({ order }: any) => !oldOpenOrderIds.has(String(order.id)));
+
   const adminWarningTypes = new Set<string>();
   adminWarnings.forEach((notification: any) => {
     const text = `${notification.action || ''} ${notification.details || ''}`;
@@ -1565,8 +1569,8 @@ export default function TechnicianPortal() {
         </div>
       )}
       {/* تنبيه البقاء مسجلاً لضمان الإشعارات */}
-      <div className="bg-amber-500 text-slate-950 px-4 py-1.5 text-center text-[10px] font-black tracking-tight shadow-lg z-[50] relative">
-        ⚠️ تنبيه للفني: لا تقم بتسجيل الخروج من البرنامج لضمان استقبال الأوردرات الجديدة فوراً.
+      <div className="px-4 py-1 text-center text-[10px] font-bold text-orange-300/90 bg-slate-950 z-[50] relative">
+        لا تسجّل الخروج من البرنامج عشان توصلك الأوردرات الجديدة فوراً.
       </div>
 
       <div className="bg-slate-800/80 border-b border-slate-700 sticky top-0 z-40 px-4 py-3">
@@ -1630,39 +1634,15 @@ export default function TechnicianPortal() {
 
       <main className="max-w-4xl mx-auto p-4 space-y-5">
 
-        {technicianWarnings.length > 0 && (
-          <section id="technician-notifications" className="scroll-mt-24 bg-gradient-to-br from-rose-950/70 via-slate-900 to-slate-900 border-2 border-rose-500/60 rounded-[1.5rem] p-4 shadow-xl shadow-rose-950/30 animate-in fade-in slide-in-from-top-3 duration-500" aria-live="assertive">
-            <div className="flex items-start justify-between gap-3 mb-4">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-rose-600/20 border border-rose-500/40 flex items-center justify-center animate-pulse">
-                  <AlertCircle className="text-rose-400" size={22} />
-                </div>
-                <div>
-                  <h2 className="text-base font-black text-white">إنذارات تحتاج إلى مراجعة</h2>
-                  <p className="text-[10px] text-rose-200/80 mt-1">تختفي هذه الإنذارات تلقائياً عند تحسن المؤشرات.</p>
-                </div>
-              </div>
-              <span className="rounded-full bg-rose-500/20 text-rose-300 px-2.5 py-1 text-[10px] font-black">{technicianWarnings.length}</span>
-            </div>
-            <div className="space-y-3">
-              {technicianWarnings.map((warning: any) => (
-                <div key={warning.id} className="bg-slate-950/60 border border-rose-500/30 rounded-2xl p-3 flex items-start gap-3">
-                  <div className="mt-0.5 text-rose-400"><Bell size={16} /></div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-sm font-black text-white">{warning.title}</h3>
-                      <span className="text-[9px] font-bold text-rose-300 bg-rose-500/10 px-2 py-0.5 rounded-full">{warning.source}</span>
-                    </div>
-                    <p className="text-xs leading-6 text-slate-300 mt-1">{warning.message}</p>
-                    <div className="mt-2 h-1.5 rounded-full bg-slate-800 overflow-hidden">
-                      <div className="h-full bg-rose-500 rounded-full transition-all duration-700" style={{ width: `${Math.min(100, Math.max(0, warning.value))}%` }} />
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
+        {activeTab === 'orders' && (
+          <div className="grid grid-cols-4 gap-2" aria-label="ملخص سريع">
+            <button type="button" onClick={() => { setFilterStatus('all'); setShowCompletedOrders(false); }} className="rounded-2xl border border-white/10 bg-slate-900 p-2.5 text-center active:scale-95"><div className="text-xl font-black text-white">{stats.active}</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">نشطة</div></button>
+            <button type="button" onClick={() => { const target = document.getElementById('status-update-needed'); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); }} className={`rounded-2xl border p-2.5 text-center active:scale-95 ${oldOpenOrders.length > 0 ? 'border-orange-500/50 bg-orange-500/10' : 'border-white/10 bg-slate-900'}`}><div className={`text-xl font-black ${oldOpenOrders.length > 0 ? 'text-orange-300' : 'text-white'}`}>{oldOpenOrders.length}</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">متأخرة</div></button>
+            <button type="button" onClick={() => setActiveTab('performance')} className="rounded-2xl border border-white/10 bg-slate-900 p-2.5 text-center active:scale-95"><div className="text-base font-black text-white leading-7">{stats.earnings.toLocaleString()}</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">مستحقاتي</div></button>
+            <button type="button" onClick={() => setActiveTab('performance')} className="rounded-2xl border border-white/10 bg-slate-900 p-2.5 text-center active:scale-95"><div className={`text-xl font-black ${stats.totalOrders > 0 && stats.successRate < 70 ? 'text-orange-300' : 'text-white'}`}>{stats.successRate}%</div><div className="mt-0.5 text-[9px] font-bold text-slate-400">نسبة النجاح</div></button>
+          </div>
         )}
+
 
         {activeTab === 'orders' && oldOpenOrders.length > 0 && (
           <section id="status-update-needed" className="scroll-mt-24 rounded-[1.5rem] border border-orange-500/40 bg-slate-900 p-4 shadow-xl">
@@ -1697,42 +1677,11 @@ export default function TechnicianPortal() {
 
         {activeTab === 'orders' && (
           <>
-            {/* لوحة إنجازات الفني الاحترافية */}
-            <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-5 border border-slate-700 shadow-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full -mr-16 -mt-16 blur-3xl"></div>
-              <div className="flex justify-between items-center mb-6">
-                <div>
-                  <h2 className="text-xl font-black text-white flex items-center gap-2">
-                    <Award className="text-orange-500" /> لوحة إنجازاتي
-                  </h2>
-                  <p className="text-[10px] text-slate-400 mt-1">أداءك اليومي ومستحقاتك المالية</p>
-                </div>
-                <div className="bg-orange-500/10 p-2 rounded-xl">
-                  <TrendingUp className="text-orange-500 w-5 h-5" />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <button type="button" onClick={() => { setFilterStatus('all'); setShowCompletedOrders(false); }} className="group bg-slate-950/40 p-3 rounded-2xl border border-blue-500/20 text-center transition hover:-translate-y-0.5 hover:border-blue-400/60 active:scale-95"><div className="text-2xl font-black text-blue-400 group-hover:text-blue-300">{stats.active}</div><div className="text-[9px] font-bold text-slate-500 mt-1">أوردرات نشطة</div><div className="mt-2 h-1 rounded-full bg-blue-500/20"><div className="h-full rounded-full bg-blue-400" style={{ width: `${Math.min(100, stats.active * 10)}%` }} /></div></button>
-                <button type="button" onClick={() => { setFilterStatus('completed'); setShowCompletedOrders(true); }} className="group bg-slate-950/40 p-3 rounded-2xl border border-emerald-500/20 text-center transition hover:-translate-y-0.5 hover:border-emerald-400/60 active:scale-95"><div className="text-2xl font-black text-emerald-400 group-hover:text-emerald-300">{stats.completed}</div><div className="text-[9px] font-bold text-slate-500 mt-1">تم إنجازه</div><div className="mt-2 h-1 rounded-full bg-emerald-500/20"><div className="h-full rounded-full bg-emerald-400" style={{ width: `${stats.totalOrders ? (stats.completed / stats.totalOrders) * 100 : 0}%` }} /></div></button>
-                <button type="button" onClick={() => setActiveTab('performance')} className="group bg-slate-950/40 p-3 rounded-2xl border border-purple-500/20 text-center transition hover:-translate-y-0.5 hover:border-purple-400/60 active:scale-95"><div className="text-lg font-black text-purple-300 group-hover:text-purple-200">{stats.earnings.toLocaleString()}</div><div className="text-[9px] font-bold text-slate-500 mt-1">مستحقاتي (ج.م)</div><div className="mt-2 text-[8px] font-black text-purple-300/60">فتح الأداء ←</div></button>
-                <button type="button" onClick={() => { setFilterStatus('cancelled'); setShowCompletedOrders(true); }} className="group bg-rose-950/30 p-3 rounded-2xl border border-rose-500/20 text-center transition hover:-translate-y-0.5 hover:border-rose-400/60 active:scale-95"><div className="text-2xl font-black text-rose-300 group-hover:text-rose-200">{stats.cancelled}</div><div className="text-[9px] font-bold text-slate-500 mt-1">ملغي محسوب</div><div className="mt-2 text-[8px] font-black text-rose-300/60">عرض القائمة ←</div></button>
-                <button type="button" onClick={() => { setFilterStatus('inspected'); setShowCompletedOrders(true); }} className="group bg-yellow-950/30 p-3 rounded-2xl border border-yellow-500/20 text-center transition hover:-translate-y-0.5 hover:border-yellow-400/60 active:scale-95"><div className="text-2xl font-black text-yellow-300 group-hover:text-yellow-200">{stats.inspected}</div><div className="text-[9px] font-bold text-slate-500 mt-1">كشف محسوب</div><div className="mt-2 text-[8px] font-black text-yellow-300/60">عرض القائمة ←</div></button>
-              </div>
-
-              {stats.active > 0 && (
-                <div className="mt-4 bg-orange-500/10 border border-orange-500/20 rounded-lg p-2 flex items-center gap-2 animate-pulse">
-                  <AlertCircle size={14} className="text-orange-500" />
-                  <span className="text-[10px] text-orange-200 font-bold">لديك {stats.active} أوردرات تحتاج لإنهاء اليوم!</span>
-                </div>
-              )}
-            </div>
-
-            {priorityOrders.length > 0 && (
+            {priorityShown.length > 0 && (
               <section className="rounded-[1.5rem] border border-orange-400/30 bg-slate-900/70 p-4 shadow-xl backdrop-blur-md" aria-label="المطلوب الآن">
-                <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 text-base font-black text-white"><AlertCircle size={18} className="text-orange-300" /> المطلوب الآن</h2><p className="mt-1 text-[10px] font-bold text-slate-400">ابدأ من الأعلى؛ الأوردرات مرتبة حسب الأولوية والتأخير.</p></div><span className="rounded-full bg-orange-500/20 px-3 py-1 text-[10px] font-black text-orange-200">{priorityOrders.length} مهمة</span></div>
+                <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="flex items-center gap-2 text-base font-black text-white"><AlertCircle size={18} className="text-orange-300" /> المطلوب الآن</h2><p className="mt-1 text-[10px] font-bold text-slate-400">ابدأ من الأعلى؛ الأوردرات مرتبة حسب الأولوية والتأخير.</p></div><span className="rounded-full bg-orange-500/20 px-3 py-1 text-[10px] font-black text-orange-200">{priorityShown.length} مهمة</span></div>
                 <div className="space-y-2">
-                  {priorityOrders.slice(0, 6).map(({ order, followUp, primaryAction }) => {
+                  {priorityShown.slice(0, 6).map(({ order, followUp, primaryAction }) => {
                     const delayedOrder = isDelayed(order);
                     const actionClass = primaryAction.tone === 'blue' ? 'border-blue-400/40 bg-blue-500/15 text-blue-100 hover:bg-blue-500/25' : primaryAction.tone === 'emerald' ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25' : primaryAction.tone === 'amber' ? 'border-amber-400/40 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25' : 'border-orange-400/40 bg-orange-500/15 text-orange-100 hover:bg-orange-500/25';
                     return <div key={`priority-${order.id}`} className={`flex flex-col gap-3 rounded-2xl border p-3 sm:flex-row sm:items-center sm:justify-between ${delayedOrder ? 'border-rose-400/40 bg-rose-500/10' : 'border-white/10 bg-slate-950/45'}`}>
@@ -1741,7 +1690,7 @@ export default function TechnicianPortal() {
                     </div>;
                   })}
                 </div>
-                {priorityOrders.length > 6 && <p className="mt-3 text-center text-[10px] font-bold text-slate-500">توجد {priorityOrders.length - 6} مهام أخرى أسفل القائمة</p>}
+                {priorityShown.length > 6 && <p className="mt-3 text-center text-[10px] font-bold text-slate-500">توجد {priorityShown.length - 6} مهام أخرى أسفل القائمة</p>}
               </section>
             )}
 
@@ -1855,8 +1804,24 @@ export default function TechnicianPortal() {
                 const workflowIndex = TECHNICIAN_WORKFLOW.findIndex((step) => step.value === workflowStage);
                 const nextWorkflow = getWorkflowNext(order);
 
+                if (expandedOrderId !== order.id) {
+                  return (
+                    <div key={order.id} className={`flex items-center justify-between gap-3 rounded-2xl border p-3 ${delayed ? 'border-rose-400/40 bg-rose-500/10' : 'border-white/10 bg-slate-900/60'}`}>
+                      <div className="min-w-0 text-right">
+                        <div className="flex items-center gap-2"><span className="truncate text-sm font-black text-white">{order.customer_name}</span>{isNew && <span className="h-2 w-2 shrink-0 rounded-full bg-blue-500"></span>}</div>
+                        <div className="mt-0.5 truncate text-[10px] font-bold text-slate-400">{order.device_type}{order.brand ? ` - ${order.brand}` : ''} · #{String(order.order_number || order.id).slice(-6)}</div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className={`rounded-lg border px-2 py-1 text-[9px] font-black ${config.badge}`}>{config.label}</span>
+                        <button type="button" onClick={() => setExpandedOrderId(order.id)} className="h-9 rounded-xl bg-orange-600 px-4 text-[11px] font-black text-white active:scale-95">افتح</button>
+                      </div>
+                    </div>
+                  );
+                }
+
                 return (
                     <div key={order.id} className={`group order-card-3d ${config.card} ${statusGlow} rounded-[1.5rem] border p-3 sm:p-4 transition-all hover:shadow-2xl active:scale-[0.98] relative overflow-hidden ${config.pulse} bg-slate-900/60 backdrop-blur-md border-opacity-30 hover:border-opacity-100 ${isNew ? "ring-2 ring-blue-300/70 shadow-[0_0_26px_rgba(96,165,250,0.28)]" : ""}`}>
+                      <button type="button" onClick={() => setExpandedOrderId(null)} className="relative z-10 mb-2 text-[10px] font-black text-slate-400 hover:text-white">▲ طي</button>
                       {/* Status Background */}
                       <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl group-hover:bg-white/10 transition-all"></div>
 
@@ -1997,6 +1962,27 @@ export default function TechnicianPortal() {
 	            </div>
 	          </>
 	        )}
+
+        {technicianWarnings.length > 0 && (
+          <details id="technician-notifications" className="scroll-mt-24 rounded-2xl border border-orange-500/40 bg-slate-900 p-3 shadow-xl" aria-live="polite">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3">
+              <span className="flex items-center gap-2 text-sm font-black text-white"><Bell size={16} className="text-orange-400" /> التنبيهات</span>
+              <span className="rounded-full bg-orange-500/20 px-2.5 py-1 text-[10px] font-black text-orange-300">{technicianWarnings.length}</span>
+            </summary>
+            <p className="mt-2 text-[10px] text-slate-400">تختفي هذه التنبيهات تلقائياً عند تحسن المؤشرات.</p>
+            <div className="mt-3 space-y-2">
+              {technicianWarnings.map((warning: any) => (
+                <div key={warning.id} className="rounded-xl border border-white/10 bg-slate-950/60 p-3">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-xs font-black text-white">{warning.title}</h3>
+                    <span className="rounded-full bg-orange-500/10 px-2 py-0.5 text-[9px] font-bold text-orange-300">{warning.source}</span>
+                  </div>
+                  <p className="mt-1 text-xs leading-6 text-slate-300">{warning.message}</p>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
 
         {activeTab === 'contracts' && <ContractsTech techName={techName} />}
         {activeTab === 'performance' && (
@@ -2223,7 +2209,7 @@ export default function TechnicianPortal() {
           </div>
         </div>
       )}
-      <nav className="fixed bottom-3 left-3 right-3 z-[80] mx-auto flex max-w-md items-center justify-around rounded-2xl border border-white/10 bg-slate-950/90 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl md:hidden" aria-label="تنقل الفني"><button type="button" onClick={() => { setActiveTab('orders'); setFilterStatus('all'); }} className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-2 text-[9px] font-black transition ${activeTab === 'orders' && filterStatus === 'all' ? 'bg-orange-500/20 text-orange-200' : 'text-slate-400 hover:bg-white/5'}`}><ClipboardList size={17} />الأوردرات</button><button type="button" onClick={() => { setActiveTab('orders'); setFilterStatus('all'); setShowCompletedOrders(false); setShowProfilePanel(false); window.setTimeout(() => { const target = document.getElementById('technician-notifications'); if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); }, 50); }} className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-2 text-[9px] font-black transition ${technicianWarnings.length || isUrgentAlert ? 'text-rose-300' : 'text-slate-400 hover:bg-white/5'}`}><Bell size={17} className={isUrgentAlert ? 'animate-bounce' : ''} />التنبيهات<span className="-mt-1 rounded-full bg-rose-500 px-1.5 text-[8px] text-white">{technicianWarnings.length + (isUrgentAlert ? 1 : 0)}</span></button><button type="button" onClick={() => setActiveTab('performance')} className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-2 text-[9px] font-black transition ${activeTab === 'performance' ? 'bg-orange-500/20 text-orange-200' : 'text-slate-400 hover:bg-white/5'}`}><TrendingUp size={17} />أدائي</button><button type="button" onClick={() => setShowProfilePanel((value) => !value)} className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-2 text-[9px] font-black transition ${showProfilePanel ? 'bg-orange-500/20 text-orange-200' : 'text-slate-400 hover:bg-white/5'}`}><UserCircle size={17} />حسابي</button></nav>
+      <nav className="fixed bottom-3 left-3 right-3 z-[80] mx-auto flex max-w-md items-center justify-around rounded-2xl border border-white/10 bg-slate-950/90 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl md:hidden" aria-label="تنقل الفني"><button type="button" onClick={() => { setActiveTab('orders'); setFilterStatus('all'); }} className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-2 text-[9px] font-black transition ${activeTab === 'orders' && filterStatus === 'all' ? 'bg-orange-500/20 text-orange-200' : 'text-slate-400 hover:bg-white/5'}`}><ClipboardList size={17} />الأوردرات</button><button type="button" onClick={() => { setActiveTab('orders'); setFilterStatus('all'); setShowCompletedOrders(false); setShowProfilePanel(false); window.setTimeout(() => { const target = document.getElementById('technician-notifications'); if (target instanceof HTMLDetailsElement) target.open = true; if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'smooth' }); }, 50); }} className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-2 text-[9px] font-black transition ${technicianWarnings.length || isUrgentAlert ? 'text-rose-300' : 'text-slate-400 hover:bg-white/5'}`}><Bell size={17} className={isUrgentAlert ? 'animate-bounce' : ''} />التنبيهات<span className="-mt-1 rounded-full bg-rose-500 px-1.5 text-[8px] text-white">{technicianWarnings.length + (isUrgentAlert ? 1 : 0)}</span></button><button type="button" onClick={() => setActiveTab('performance')} className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-2 text-[9px] font-black transition ${activeTab === 'performance' ? 'bg-orange-500/20 text-orange-200' : 'text-slate-400 hover:bg-white/5'}`}><TrendingUp size={17} />أدائي</button><button type="button" onClick={() => setShowProfilePanel((value) => !value)} className={`flex min-w-[4.5rem] flex-col items-center gap-1 rounded-xl px-3 py-2 text-[9px] font-black transition ${showProfilePanel ? 'bg-orange-500/20 text-orange-200' : 'text-slate-400 hover:bg-white/5'}`}><UserCircle size={17} />حسابي</button></nav>
       {showProfilePanel && <div className="fixed bottom-24 left-3 right-3 z-[85] mx-auto max-w-md rounded-2xl border border-orange-400/30 bg-slate-950/95 p-4 text-right shadow-2xl shadow-black/50 backdrop-blur-xl"><div className="mb-3 flex items-center justify-between"><div><p className="text-sm font-black text-white">حساب الفني</p><p className="mt-1 text-[10px] font-bold text-orange-300">{getTechnicianDisplayName({ name: techName })}</p></div><button type="button" onClick={() => setShowProfilePanel(false)} className="rounded-lg px-2 py-1 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="إغلاق">×</button></div><div className="grid grid-cols-2 gap-2 text-[10px] font-black"><div className={`rounded-xl border p-3 ${audioEnabled ? 'border-emerald-400/30 bg-emerald-500/10 text-emerald-200' : 'border-amber-400/30 bg-amber-500/10 text-amber-200'}`}>{audioEnabled ? '● الصوت مفعل' : '○ الصوت يحتاج تفعيل'}</div><div className={`rounded-xl border p-3 ${wakeLockActive ? 'border-blue-400/30 bg-blue-500/10 text-blue-200' : 'border-slate-700 bg-slate-900 text-slate-400'}`}>{wakeLockActive ? '● الشاشة يقظة' : '○ الشاشة عادية'}</div></div><div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={() => { setActiveTab('performance'); setShowProfilePanel(false); }} className="rounded-xl border border-purple-400/30 bg-purple-500/10 px-3 py-2 text-[10px] font-black text-purple-200">فتح أدائي</button><button type="button" onClick={() => { if (confirm('هل تريد تسجيل الخروج؟')) { clearAuthSession(); window.location.replace('/login'); } }} className="rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-[10px] font-black text-rose-200">تسجيل الخروج</button></div></div>}
       <div className="pb-24 text-center md:pb-8">
         <div className="text-[11px] text-white font-black opacity-90 mt-4 tracking-widest bg-slate-800/50 px-3 py-1 rounded-full inline-block border border-white/10">v4.3.3-technician-inspection-share</div>
