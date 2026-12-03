@@ -3345,12 +3345,13 @@ ${trackingUrl}
     showToast('تم تنزيل النسخة الاحتياطية محليًا دون تعديل البيانات', 'success');
   };
   const commandCenterStats = useMemo(() => ({
-    unassigned: filteredOrders.filter(order => !order.technician || order.technician === '-' || order.technician === '').length,
-    collection: filteredOrders.filter(isCollectionPending).length,
-    delayed: filteredOrders.filter(isDelayed).length,
-    active: filteredOrders.filter(order => order.status === 'in-progress' || order.status === 'in_progress').length,
+    // العدّادات تُحسب من القائمة كاملة قبل تقطيع «عرض المزيد» (أول 15 فقط)، وإلا تظهر أقل من الحقيقة.
+    unassigned: allFilteredOrders.filter(order => !order.technician || order.technician === '-' || order.technician === '').length,
+    collection: allFilteredOrders.filter(isCollectionPending).length,
+    delayed: allFilteredOrders.filter(isDelayed).length,
+    active: allFilteredOrders.filter(order => order.status === 'in-progress' || order.status === 'in_progress').length,
     completed: dateFilteredOrders.filter(order => order.status === 'completed').length,
-  }), [filteredOrders, dateFilteredOrders]);
+  }), [allFilteredOrders, dateFilteredOrders]);
   const navOpenOrders = useMemo(() => orders.filter(o => !['completed', 'cancelled', 'canceled'].includes(String(o.status || '').toLowerCase())).length, [orders]);
   const quickChipCounts = useMemo(() => {
     const today = getEgyptTodayString();
