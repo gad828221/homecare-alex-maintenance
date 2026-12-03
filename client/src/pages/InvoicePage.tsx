@@ -54,6 +54,12 @@ function InvoicePageNew() {
         } else {
           // Staff link (?id=): authenticated staff read via the shared client
           // (session attached; RLS decides).
+          const { data: { session } } = await supabase.auth.getSession();
+          if (!session) {
+            // رابط قديم بصيغة ?id= يفتحه عميل بدون دخول موظفين: نعرض رسالة واضحة بدل خطأ قاعدة البيانات.
+            setError("هذا الرابط قديم ولا يفتح بشكل مباشر. تواصل معنا بالاتصال أو واتساب وسنرسل لك رابط الضمان والفاتورة الجديد فورًا.");
+            return;
+          }
           const { data, error: selErr } = await supabase.from('orders').select('*').eq('id', orderId).limit(1);
           if (selErr) throw selErr;
           row = data?.[0] ?? null;
