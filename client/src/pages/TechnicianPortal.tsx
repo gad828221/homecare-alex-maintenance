@@ -741,9 +741,29 @@ export default function TechnicianPortal() {
     notifyAdmin("✖️ إلغاء الطلب", order, `السبب: ${reason}`);
   };
 
+  // عدد مرات التأجيل / "العميل مردش" المسجلة في ملاحظة الفني للأوردر نفسه.
+  const countFollowUpAttempts = (note: unknown) => (String(note || '').match(/تأجيل:|العميل مردش/g) || []).length;
+
+  // تنبيه المدير عند التأجيل أو "العميل مردش" أكثر من مرة على نفس الأوردر.
+  const alertRepeatedAttempts = (order: any, attempts: number, what: string) => {
+    if (attempts < 2) return;
+    const details = `الأوردر ${order.order_number} للعميل ${order.customer_name}: ${what} للمرة ${attempts}`;
+    void notifyAdmin('⚠️ تكرار تأجيل / عدم رد', order, details);
+    void sendExternalPush({
+      event: 'system_alert',
+      title: '⚠️ أوردر متكرر التأجيل',
+      message: `الفني ${techName}: ${details}.`,
+      targetRoles: ['admin', 'manager'],
+      data: { order_id: order.id, order_number: order.order_number, action: 'repeated_attempts', attempts, technician: techName }
+    });
+  };
+
   const handleDefer = (order: any, reason: string) => {
-    updateStatus(order.id, 'deferred', { technician_note: `تأجيل: ${reason}`, action_date: new Date().toISOString() });
+    const previousNote = String(order.technician_note || '').trim();
+    const nextNote = `${previousNote}${previousNote ? '\n' : ''}تأجيل: ${reason}`;
+    updateStatus(order.id, 'deferred', { technician_note: nextNote, action_date: new Date().toISOString() });
     notifyAdmin("⏰ تأجيل الطلب", order, `السبب: ${reason}`);
+    alertRepeatedAttempts(order, countFollowUpAttempts(nextNote), 'تم تأجيله');
   };
 
   // الرد السريع: العميل مردش. لا يغيّر حالة الأوردر ولا أي أرقام مالية؛ يسجل مرحلة المتابعة فقط ويبلغ الإدارة.
@@ -753,9 +773,12 @@ export default function TechnicianPortal() {
     try {
       const existing = parseTechnicianFollowUp(order.admin_notes);
       const adminNotes = `${removeTechnicianFollowUpMarker(order.admin_notes)}${buildTechnicianFollowUpMarker({ ...existing, stage: 'blocked', blocker: 'العميل مردش', nextAction: 'إعادة الاتصال بالعميل', owner: existing.owner || techName })}`.trim();
-      const { error } = await supabase.rpc('tech_update_order', { p_order_id: order.id, p_patch: { admin_notes: adminNotes } });
+      const previousNote = String(order.technician_note || '').trim();
+      const nextNote = `${previousNote}${previousNote ? '\n' : ''}العميل مردش`;
+      const { error } = await supabase.rpc('tech_update_order', { p_order_id: order.id, p_patch: { admin_notes: adminNotes, technician_note: nextNote } });
       if (error) throw error;
       await notifyAdmin('📵 العميل مردش', order, 'الفني سجّل أن العميل لم يرد');
+      alertRepeatedAttempts(order, countFollowUpAttempts(nextNote), 'العميل لم يرد');
       await fetchData();
       addNotification({ type: 'success', title: '✅ تم التسجيل', message: 'تم تسجيل أن العميل لم يرد وإبلاغ الإدارة.', duration: 3000 });
     } catch (error) {

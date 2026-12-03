@@ -319,6 +319,7 @@ const invoiceService = {
 
 // ==================== دوال الواتساب المحلية ====================
 const ADMIN_PHONE = '201558625259';
+const GOOGLE_REVIEW_URL = 'https://www.google.com/maps/place/Service+guide+Montaza+2/data=!4m2!3m1!1s0x14f5db723bebbd65:0xd4108ebedaac095e';
 const formatPhoneForWhatsApp = (phone: string) => {
   if (!phone) return '';
   let cleaned = phone.toString().replace(/[^\d]/g, '');
@@ -499,6 +500,7 @@ export default function ProtectedOrders() {
   const [loading, setLoading] = useState(true);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
   const [showAllPriority, setShowAllPriority] = useState(false);
+  const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts'>('orders');
   const [showOrderModal, setShowOrderModal] = useState(false);
@@ -3412,6 +3414,28 @@ ${trackingUrl}
     }).sort((a, b) => a.priority - b.priority || getOrderActivityTime(a.order) - getOrderActivityTime(b.order));
   }, [dateFilteredOrders]);
 
+  // للمراجعة: أوردرات مفتوحة بلا أي حركة منذ 30 يومًا أو أكثر. عرض فقط، لا يتم أي إلغاء تلقائي.
+  const reviewQueue = useMemo(() => {
+    const seen = new Set<string>();
+    const limit = 30 * 24 * 60 * 60 * 1000;
+    return [...orders, ...archivedOrders]
+      .filter((order: any) => {
+        const key = String(order.id);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        if (order.deleted_at || order.is_deleted) return false;
+        if (['completed', 'cancelled', 'canceled', 'inspected', 'returned'].includes(String(order.status || '').toLowerCase())) return false;
+        const activity = getOrderActivityTime(order);
+        return activity > 0 && Date.now() - activity >= limit;
+      })
+      .map((order: any) => ({
+        order,
+        days: Math.floor((Date.now() - getOrderActivityTime(order)) / 86400000),
+        hasMoney: Boolean(order.is_paid) || Number(order.deposit_amount || 0) > 0 || Boolean(order.invoice_approved) || Boolean(order.parts_used && order.parts_used !== 'لا توجد'),
+      }))
+      .sort((a: any, b: any) => b.days - a.days);
+  }, [orders, archivedOrders]);
+
   const dailyTaskQueue = useMemo(() => [
     { key: 'unassigned' as const, label: 'تعيين الفنيين', count: commandCenterStats.unassigned, hint: 'أوردرات بلا فني', className: 'border-amber-400/20 bg-amber-500/5 hover:bg-amber-500/15', badgeClass: 'bg-amber-500/20 text-amber-300' },
     { key: 'delayed' as const, label: 'متابعة المتأخرات', count: commandCenterStats.delayed, hint: 'تحتاج إجراء أو تحديث', className: 'border-red-400/20 bg-red-500/5 hover:bg-red-500/15', badgeClass: 'bg-red-500/20 text-red-300' },
@@ -4085,6 +4109,10 @@ ${trackingUrl}
 		        {/* تبويب الأوردرات */}
 		        {activeTab === 'orders' && (
                   <div className="space-y-3 sm:space-y-4">
+                {!showDeleted && !searchTerm && !filterTechnician && reviewQueue.length > 0 && <section className="rounded-[1.5rem] border border-slate-600/40 bg-slate-950/45 p-4" aria-label="أوردرات للمراجعة">
+                  <button type="button" onClick={() => setShowReviewQueue((value) => !value)} className="flex w-full items-center justify-between gap-3 text-right"><span><span className="block text-sm font-black text-white">للمراجعة</span><span className="mt-1 block text-[10px] font-bold text-slate-400">أوردرات مفتوحة بلا حركة منذ 30 يومًا أو أكثر، للعرض فقط</span></span><span className="shrink-0 rounded-full bg-slate-700 px-3 py-1 text-sm font-black text-slate-100">{reviewQueue.length}</span></button>
+                  {showReviewQueue && <div className="mt-3 grid gap-2 md:grid-cols-2">{reviewQueue.map(({ order, days, hasMoney }: any) => <div key={`review-${order.id}`} className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2"><div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-black text-white">{String(order.customer_name || '').trim() || 'عميل'}</span><span className="shrink-0 text-[10px] font-black text-rose-300">{days} يوم</span></div><div className="mt-1 text-[10px] font-bold text-slate-400">#{order.order_number} · {order.technician && order.technician !== '-' ? order.technician : 'بدون فني'} · {order.status}{hasMoney ? ' · فيه معاملة مالية' : ''}</div></div>)}</div>}
+                </section>}
 	              {/* مطلوب الآن — مثبّت أعلى تبويب الأوردرات مباشرة */}
                 {!showDeleted && !searchTerm && !filterTechnician && managerPriorityQueue.length > 0 && <section className="rounded-[1.5rem] border border-orange-400/30 bg-slate-950/45 p-4 shadow-lg" aria-label="مطلوب الآن للمدير">
                   <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"><div><h3 className="flex items-center gap-2 text-sm font-black text-white"><AlertCircle size={17} className="text-orange-300" /> مطلوب الآن</h3><p className="mt-1 text-[10px] font-bold text-slate-500">الأرشيف منفصل؛ هذه القائمة تعرض الأوردرات المفتوحة فقط مرتبة حسب الأولوية.</p></div><span className="rounded-full bg-orange-500/15 px-3 py-1 text-[10px] font-black text-orange-200">{managerPriorityQueue.length} أوردر</span></div>
@@ -4930,7 +4958,7 @@ ${trackingUrl}
 		                                  onClick={(e) => {
 		                                    e.stopPropagation();
 		                                    const invoiceUrl = `${window.location.origin}/invoice?token=${order.public_token}`;
-		                                    const message = `شكراً لتعاملك مع مركز الصيانة أ/ ${order.customer_name} ✨\n\nتم إتمام صيانة جهازك (${order.device_type}) بنجاح.\n\n📄 رابط الفاتورة والضمان الرقمي الخاص بك:\n${invoiceUrl}\n\nنرجو منك تقييم الخدمة من خلال الرابط بأسفل الفاتورة لضمان تقديم أفضل جودة دائماً. 🌹`;
+		                                    const message = `شكراً لتعاملك مع مركز الصيانة أ/ ${order.customer_name} ✨\n\nتم إتمام صيانة جهازك (${order.device_type}) بنجاح.\n\n📄 رابط الفاتورة والضمان الرقمي الخاص بك:\n${invoiceUrl}\n\nلو الخدمة عجبتك، تقييمك على خرائط جوجل يفيدنا جدًا:\n${GOOGLE_REVIEW_URL}\n\nشكرًا لثقتك في Maintenance Guide. 🌹`;
 		                                    sendWhatsApp(order.phone, message);
 		                                  }} 
 		                                  className="w-9 h-9 bg-emerald-500/20 text-emerald-500 rounded-lg border border-emerald-500/20 flex items-center justify-center active:scale-90 transition-all" 
