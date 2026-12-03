@@ -319,7 +319,7 @@ const invoiceService = {
 
 // ==================== دوال الواتساب المحلية ====================
 const ADMIN_PHONE = '201558625259';
-const GOOGLE_REVIEW_URL = 'https://www.google.com/maps/place/Service+guide+Montaza+2/data=!4m2!3m1!1s0x14f5db723bebbd65:0xd4108ebedaac095e';
+const GOOGLE_REVIEW_URL = 'https://www.google.com/maps/place/Maintenance+Guide/@31.2446596,29.9691632,17z/data=!3m1!4b1!4m6!3m5!1s0x14f5db723bebbd65:0xd4108ebedaac095e!8m2!3d31.2446596!4d29.9691632!16s%2Fg%2F11sc_zt403';
 const formatPhoneForWhatsApp = (phone: string) => {
   if (!phone) return '';
   let cleaned = phone.toString().replace(/[^\d]/g, '');
