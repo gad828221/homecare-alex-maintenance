@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Bell, CheckCircle2, Smartphone } from 'lucide-react';
+import { syncOneSignalIdentity } from '../utils/oneSignalIdentity';
+import { readAuthSession } from '../utils/authSession';
 
 export default function IOSPushEnablePrompt() {
   const [isIOS, setIsIOS] = useState(false);
@@ -40,6 +42,11 @@ export default function IOSPushEnablePrompt() {
         if (permission !== 'granted') throw new Error('لم يتم السماح بالإشعارات');
       }
       await win.OneSignal.User.PushSubscription.optIn();
+      // Re-link this device to the signed-in staff identity and role tag right after opting in.
+      try {
+        const { user: savedUser, role: savedRole } = readAuthSession();
+        if (savedUser) { win.OneSignalReady = true; syncOneSignalIdentity(savedUser, savedRole || savedUser.role); }
+      } catch { /* identity sync is best-effort */ }
       await refresh();
       setMessage('تم تفعيل إشعارات مدير العمليات');
     } catch (error) {
