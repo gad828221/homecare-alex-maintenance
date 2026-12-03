@@ -1686,7 +1686,7 @@ export default function TechnicianPortal() {
                   <div className="mt-2 grid grid-cols-4 gap-1.5">
                     <button type="button" onClick={() => { void openSettleModal(order); }} className="h-9 rounded-lg bg-emerald-600 text-[10px] font-black text-white active:scale-95">تم</button>
                     <button type="button" onClick={() => openActionModal(order, 'defer')} className="h-9 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[10px] font-black text-amber-300 active:scale-95">مؤجل</button>
-                    <button type="button" disabled={isSavingFollowUp} onClick={() => { void markCustomerNoAnswer(order); }} className="h-9 rounded-lg bg-slate-700 text-[10px] font-black text-slate-100 disabled:opacity-50 active:scale-95">مردش</button>
+                    <button type="button" disabled={isSavingFollowUp} onClick={() => { void markCustomerNoAnswer(order); }} className="h-9 rounded-lg bg-slate-500/15 border border-slate-500/40 text-[10px] font-black text-slate-300 disabled:opacity-50 active:scale-95">مردش</button>
                     <button type="button" onClick={() => openActionModal(order, 'cancel')} className="h-9 rounded-lg bg-rose-600/20 border border-rose-500/40 text-[10px] font-black text-rose-300 active:scale-95">ملغي</button>
                   </div>
                 </div>
