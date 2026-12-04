@@ -17,32 +17,74 @@ export type ApplianceServiceData = {
   problems: string[];
   details: string;
   faqs: { question: string; answer: string }[];
+  content?: {
+    heading: string;
+    intro: string;
+    faults: { title: string; text: string }[];
+    checksHeading: string;
+    checks: string[];
+    checksOutro: string;
+    areasHeading: string;
+    areas: string;
+  };
 };
 
 export const applianceServices: Record<string, ApplianceServiceData> = {
   refrigerator: {
     slug: "refrigerator-service",
-    title: "صيانة ثلاجات بالإسكندرية",
+    title: "فني صيانة ثلاجات بالإسكندرية | وصول سريع",
     shortTitle: "صيانة الثلاجات",
-    description: "احجز فني ثلاجات بالإسكندرية لإصلاح ضعف التبريد وتسريب المياه وأعطال الديب فريزر في المنزل. فحص واضح وتأكيد للتكلفة قبل الإصلاح.",
+    description: "احجز فني ثلاجات بالإسكندرية لإصلاح ضعف التبريد وتسريب الميه والديب فريزر في بيتك. فحص واضح وتكلفة معروفة قبل الإصلاح.",
     keywords: "صيانة ثلاجات الإسكندرية, فني ثلاجات, تصليح ثلاجة في المنزل, صيانة ديب فريزر, ضعف تبريد الثلاجة",
     image: "/images/services/refrigerator-repair-pro.webp",
     icon: Wrench,
     problems: ["الثلاجة لا تبرد أو التبريد ضعيف", "تسريب مياه أو تراكم ثلج", "الثلاجة تصدر صوتًا مرتفعًا", "الديب فريزر لا يجمد بشكل جيد"],
     details: "نفحص دورة التبريد والثرموستات والمروحة والضاغط ونحدد سبب العطل قبل اعتماد الإصلاح.",
-    faqs: [{ question: "هل يصل فني الثلاجات إلى المنزل؟", answer: "نعم، نحدد الموعد والمنطقة ثم يصل الفني إلى منزلك داخل الإسكندرية لفحص العطل." }, { question: "هل أعرف التكلفة قبل الإصلاح؟", answer: "يتم شرح سبب العطل والتكلفة المتوقعة قبل بدء الإصلاح." }],
+    faqs: [{ question: "هل يصل فني الثلاجات إلى المنزل؟", answer: "نعم، نحدد الموعد والمنطقة ثم يصل الفني إلى منزلك داخل الإسكندرية لفحص العطل." }, { question: "هل أعرف التكلفة قبل الإصلاح؟", answer: "يتم شرح سبب العطل والتكلفة المتوقعة قبل بدء الإصلاح." }, { question: "الثلاجة شغالة بس مش بتبرد، هل لازم فني؟", answer: "ابدأ بالتأكد من الثرموستات وإن الباب بيقفل كويس وإن في مسافة تهوية ورا الثلاجة. لو ده كله تمام والتبريد لسه ضعيف، يبقى الأفضل تحجز فحص عشان العطل مايكبرش." }, { question: "ينفع أستنى لو الثلاجة بتعمل ميه تحتها؟", answer: "الأفضل متستناش كتير. الميه غالبًا من مجرى تصريف الديفروست، وممكن تتلف الأرضية وتأثر على التبريد. احجز فحص وهنوضحلك السبب." }, { question: "الفريزر بيعمل تلج كتير، ده طبيعي؟", answer: "التلج الظاهر على حيطان الفريزر في الثلاجات النوفروست مش طبيعي، وغالبًا سببه الديفروست أو الباب مش بيقفل محكم. الفني بيفحص السبب قبل أي إصلاح." }],
+    content: {
+      heading: "إزاي نتعامل مع أعطال الثلاجة في البيوت",
+      intro: "الثلاجة شغالة 24 ساعة، وفي صيف الإسكندرية والرطوبة العالية بيزيد الحمل عليها. لو لاحظت إن التبريد ضعف أو ظهر صوت جديد أو ميه تحتها، الأحسن تفحصها بدري قبل ما العطل يكبر ويضيع الأكل.",
+      faults: [
+        { title: "ضعف التبريد", text: "سببه ممكن يكون الثرموستات أو مروحة الفريزر أو كاوتشة الباب أو تراب على الكويلات، وأحيانًا الضاغط أو دائرة التبريد." },
+        { title: "تلج متجمع في الفريزر", text: "غالبًا مشكلة في نظام الديفروست، أو الباب مش بيقفل محكم." },
+        { title: "ميه تحت الثلاجة", text: "ممكن مجرى تصريف الديفروست يكون مسدود فالميه ترجع جوه الثلاجة أو تنزل تحتها." },
+        { title: "صوت عالي أو طقطقة", text: "المروحة ممكن تكون لاقية تلج أو الضاغط بيحاول يشتغل ويفصل." },
+        { title: "الديب فريزر مش بيجمد", text: "بنفحص الثرموستات ومستوى التبريد وحالة الباب والتهوية." },
+      ],
+      checksHeading: "الفني بيفحص إيه في الزيارة؟",
+      checks: ["حالة الباب والكاوتشة وهل بيقفل محكم", "الثرموستات ودرجة الحرارة جوه الثلاجة والفريزر", "مروحة التبريد وهل بتلف بحرية", "الكويلات والتهوية ورا الثلاجة", "مجرى التصريف ونظام الديفروست", "الضاغط وصوت التشغيل"],
+      checksOutro: "بعد الفحص بنشرحلك سبب العطل والتكلفة المتوقعة، وبتوافق قبل ما نبدأ الإصلاح.",
+      areasHeading: "المناطق اللي بنزورها",
+      areas: "بنوصل لبيوت في سموحة وسيدي جابر وسيدي بشر ولوران وسان ستيفانو والمنتزه والعجمي ومحطة الرمل وغيرها. لو منطقتك مش مذكورة كلمنا ونتأكد.",
+    },
   },
   washing: {
     slug: "washing-machine-service",
-    title: "صيانة غسالات بالإسكندرية",
+    title: "فني صيانة غسالات بالإسكندرية | حجز سريع",
     shortTitle: "صيانة الغسالات",
-    description: "احجز فني غسالات بالإسكندرية لإصلاح الغسالة الأوتوماتيك أو فوق الأوتوماتيك في المنزل. فحص العطل وتأكيد التكلفة قبل بدء الإصلاح.",
+    description: "احجز فني غسالات بالإسكندرية لإصلاح الغسالة الأوتوماتيك وفوق الأوتوماتيك في بيتك. فحص العطل وتكلفة معروفة قبل الإصلاح.",
     keywords: "صيانة غسالات الإسكندرية, تصليح غسالات في المنزل, فني غسالات, صيانة غسالة أوتوماتيك, إصلاح غسالة لا تعصر",
     image: "/images/services/washing-machine-repair-pro.webp",
     icon: Wrench,
     problems: ["الغسالة لا تعمل أو لا تسحب المياه", "الغسالة لا تعصر أو تهتز", "تسريب مياه من الغسالة", "الغسالة تصدر صوتًا غير طبيعي"],
     details: "نراجع دورة التشغيل والطلمبة والحساسات والسير واللوحة حسب نوع الغسالة والماركة.",
-    faqs: [{ question: "هل تصلحون الغسالات الأوتوماتيك؟", answer: "نعم، نفحص الغسالات الأوتوماتيك وفوق الأوتوماتيك ونحدد سبب العطل قبل الإصلاح." }, { question: "هل يمكن حجز موعد مناسب؟", answer: "نراجع بياناتك ونتواصل معك لتأكيد المنطقة والموعد المناسب للزيارة." }],
+    faqs: [{ question: "هل تصلحون الغسالات الأوتوماتيك؟", answer: "نعم، نفحص الغسالات الأوتوماتيك وفوق الأوتوماتيك ونحدد سبب العطل قبل الإصلاح." }, { question: "هل يمكن حجز موعد مناسب؟", answer: "نراجع بياناتك ونتواصل معك لتأكيد المنطقة والموعد المناسب للزيارة." }, { question: "الغسالة بتفصل في نص البرنامج، إيه السبب؟", answer: "ممكن يكون السبب مشكلة في سحب الميه أو الصرف أو قفل الباب أو الحساسات أو اللوحة. الفني بيحدد السبب بالفحص قبل الإصلاح." }, { question: "الغسالة بتهتز جامد وقت العصر، أعمل إيه؟", answer: "اتأكد إن الغسالة على أرض مستوية وإن الحمولة متوزعة. لو الاهتزاز مستمر، ممكن تكون الرجول أو المساعدات أو الرولمان محتاجة فحص." }, { question: "الغسالة بتسرب ميه، أوقفها؟", answer: "أوقف الغسالة وافصل الكهرباء وأقفل المحبس، وبعدها احجز فحص. التسريب ممكن يكون من الخراطيم أو الطلمبة أو جوان الباب." }],
+    content: {
+      heading: "إزاي نتعامل مع أعطال الغسالة في البيوت",
+      intro: "الغسالة بتشتغل بالميه والكهرباء والحركة، فأعطالها بتختلف من غسالة لغسالة. اللي بنعمله إننا نحدد العطل بالفحص الأول، وبعدها نشرحلك الإصلاح المطلوب قبل ما نبدأ.",
+      faults: [
+        { title: "مش بتسحب أو مش بتصرف الميه", text: "غالبًا فلتر الطلمبة أو خرطوم الصرف أو الطلمبة نفسها." },
+        { title: "مش بتعصر أو بتهتز", text: "ممكن السير أو الموتور أو الحمولة غير متوازنة، حسب نوع الغسالة." },
+        { title: "تسريب ميه", text: "من الخراطيم أو جوان الباب أو الطلمبة، وبنحدد مكان التسريب بالفحص." },
+        { title: "صوت غير طبيعي", text: "الرولمان أو حاجة عالقة في الطبلة أو رجول الغسالة." },
+        { title: "بتقف في نص البرنامج", text: "ممكن حساس مستوى الميه أو قفل الباب أو اللوحة." },
+      ],
+      checksHeading: "الفني بيفحص إيه في الزيارة؟",
+      checks: ["فلتر الطلمبة وخرطوم الصرف", "الطلمبة وحساس مستوى الميه", "قفل الباب والجوان", "السير والموتور في الغسالات اللي فيها سير", "لوحة التحكم ورسائل الخطأ", "الرجول وتوازن الغسالة"],
+      checksOutro: "بعد الفحص بنشرحلك سبب العطل والتكلفة المتوقعة، وبتوافق قبل ما نبدأ الإصلاح.",
+      areasHeading: "المناطق اللي بنزورها",
+      areas: "بنوصل لبيوت في سموحة وسيدي جابر وسيدي بشر ولوران وسان ستيفانو والمنتزه والعجمي ومحطة الرمل وغيرها. لو منطقتك مش مذكورة كلمنا ونتأكد.",
+    },
   },
   airConditioner: {
     slug: "air-conditioner-service",
@@ -130,6 +172,25 @@ export default function ApplianceService({ service }: { service: ApplianceServic
         </section>
 
         <section className="bg-slate-50 py-20"><div className="container mx-auto px-4"><div className="mx-auto mb-14 max-w-3xl text-center"><h2 className="mb-5 text-4xl font-black text-slate-900">أعطال {service.shortTitle.replace("صيانة ", "")} التي نعالجها</h2><p className="text-lg font-bold leading-relaxed text-slate-600">{service.details}</p></div><div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">{service.problems.map((problem) => <div key={problem} className="rounded-3xl bg-white p-7 text-right shadow-lg shadow-slate-200/50"><CheckCircle className="mb-5 h-9 w-9 text-orange-600" /><h3 className="text-lg font-black leading-relaxed text-slate-900">{problem}</h3></div>)}</div></div></section>
+
+        {service.content && (
+          <section className="bg-white py-16" aria-labelledby="service-content-heading">
+            <div className="container mx-auto max-w-4xl px-4 text-right">
+              <h2 id="service-content-heading" className="mb-5 text-3xl font-black text-slate-900">{service.content.heading}</h2>
+              <p className="mb-8 text-lg font-bold leading-relaxed text-slate-600">{service.content.intro}</p>
+              <ul className="mb-10 grid gap-4 md:grid-cols-2">
+                {service.content.faults.map((fault) => <li key={fault.title} className="rounded-2xl bg-slate-50 p-5"><h3 className="mb-2 text-lg font-black text-slate-900">{fault.title}</h3><p className="font-bold leading-relaxed text-slate-600">{fault.text}</p></li>)}
+              </ul>
+              <h2 className="mb-4 text-3xl font-black text-slate-900">{service.content.checksHeading}</h2>
+              <ul className="mb-4 space-y-3">
+                {service.content.checks.map((check) => <li key={check} className="flex items-start gap-3 font-bold leading-relaxed text-slate-700"><CheckCircle className="mt-1 h-5 w-5 shrink-0 text-orange-600" />{check}</li>)}
+              </ul>
+              <p className="mb-10 text-lg font-bold leading-relaxed text-slate-600">{service.content.checksOutro}</p>
+              <h2 className="mb-4 text-3xl font-black text-slate-900">{service.content.areasHeading}</h2>
+              <p className="text-lg font-bold leading-relaxed text-slate-600">{service.content.areas} صفحات المناطق: <a href="/montaza-service" className="font-black text-orange-700 underline underline-offset-4">صيانة في المنتزه</a> و<a href="/sidi-bishr-service" className="font-black text-orange-700 underline underline-offset-4">صيانة في سيدي بشر</a>، وكل المناطق في <a href="/service-areas" className="font-black text-orange-700 underline underline-offset-4">صفحة مناطق الخدمة</a>.</p>
+            </div>
+          </section>
+        )}
 
         <section className="bg-white py-20"><div className="container mx-auto px-4"><div className="grid gap-8 md:grid-cols-3"><div className="rounded-3xl border border-slate-100 p-8 text-center shadow-lg"><Clock className="mx-auto mb-4 h-10 w-10 text-orange-600" /><h3 className="mb-2 text-xl font-black">حجز سريع</h3><p className="font-bold text-slate-600">نراجع بياناتك ونتواصل لتأكيد الموعد.</p></div><div className="rounded-3xl border border-slate-100 p-8 text-center shadow-lg"><ShieldCheck className="mx-auto mb-4 h-10 w-10 text-orange-600" /><h3 className="mb-2 text-xl font-black">ضمان على الخدمة</h3><p className="font-bold text-slate-600">نوضح تفاصيل الضمان قبل بدء الإصلاح.</p></div><div className="rounded-3xl border border-slate-100 p-8 text-center shadow-lg"><Wrench className="mx-auto mb-4 h-10 w-10 text-orange-600" /><h3 className="mb-2 text-xl font-black">فني متخصص</h3><p className="font-bold text-slate-600">فحص مناسب لنوع الجهاز والعطل والماركة.</p></div></div></div></section>
         <section className="bg-slate-50 py-16"><div className="container mx-auto px-4"><div className="mx-auto max-w-3xl"><h2 className="mb-8 text-center text-3xl font-black text-slate-900">أسئلة شائعة عن {service.shortTitle}</h2><div className="space-y-4">{service.faqs.map((faq) => <details key={faq.question} className="rounded-2xl bg-white p-5 shadow-sm"><summary className="cursor-pointer text-lg font-black text-slate-900">{faq.question}</summary><p className="mt-3 leading-8 font-bold text-slate-600">{faq.answer}</p></details>)}</div></div></div></section>
