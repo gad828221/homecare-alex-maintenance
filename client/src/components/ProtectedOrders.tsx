@@ -506,6 +506,8 @@ export default function ProtectedOrders() {
   const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads'>('orders');
+  // أسماء العميل والفني لكل تقييم (للمدير فقط، بدون أرقام هواتف)
+  const [feedbackOrders, setFeedbackOrders] = useState<Record<string, { customer_name?: string; technician?: string }>>({});
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [formStep, setFormStep] = useState(1);
   const DEVICE_ICONS: Record<string, string> = {
@@ -999,6 +1001,28 @@ export default function ProtectedOrders() {
       fetchNotifications();
     }
   }, [userRole, activeTab]);
+
+  // شاشة التقييمات: نجيب اسم العميل والفني من الأوردر المرتبط بالتقييم (بدون أي بيانات اتصال).
+  useEffect(() => {
+    if (activeTab !== 'feedback') return;
+    const numbers = notifications
+      .filter((notification: any) => notification.action === 'تقييم عميل')
+      .map((notification: any) => (String(notification.details || '').match(/الأوردر\s+([^:]+):/) || [])[1]?.trim())
+      .filter(Boolean) as string[];
+    const missing = Array.from(new Set(numbers)).filter(number => !feedbackOrders[number]).slice(0, 50);
+    if (!missing.length) return;
+    let cancelled = false;
+    (async () => {
+      const { data } = await supabase.from('orders').select('order_number,customer_name,technician').in('order_number', missing);
+      if (cancelled || !Array.isArray(data)) return;
+      setFeedbackOrders(previous => {
+        const next = { ...previous };
+        data.forEach((order: any) => { if (order?.order_number) next[String(order.order_number)] = order; });
+        return next;
+      });
+    })();
+    return () => { cancelled = true; };
+  }, [activeTab, notifications, feedbackOrders]);
 
   const canEditDelete = () => {
     const role = userRole?.toLowerCase() || '';
@@ -5664,6 +5688,12 @@ ${trackingUrl}
                             <span className="text-xs text-slate-500">{new Date(notification.created_at).toLocaleString('ar-EG')}</span>
                           </div>
                           {orderValue && <div className="text-xs text-orange-400 mt-2">رقم الأوردر: {orderValue}</div>}
+                          {orderValue && (
+                            <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-bold">
+                              <span className="rounded-full bg-slate-800 px-3 py-1 text-slate-200">العميل: {feedbackOrders[orderValue]?.customer_name || 'غير معروف'}</span>
+                              <span className="rounded-full bg-slate-800 px-3 py-1 text-orange-300">الفني: {feedbackOrders[orderValue]?.technician || 'غير محدد'}</span>
+                            </div>
+                          )}
                           <div className="mt-3 rounded-xl bg-slate-800/70 border border-slate-700/70 p-3">
                             <p className="text-[10px] text-slate-500 mb-1">تعليق العميل</p>
                             <p className="text-slate-200 leading-7 break-words">{commentValue || 'لم يكتب العميل تعليقاً نصياً.'}</p>
