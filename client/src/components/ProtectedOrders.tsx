@@ -2331,6 +2331,11 @@ export default function ProtectedOrders() {
     const order = [...orders, ...archivedOrders].find(o => o.id === id);
     if (!order) return;
     const oldStatus = order.status;
+    const closingTechnician = String((extraData as any)?.technician ?? order.technician ?? '').trim();
+    if (['completed', 'inspected'].includes(newStatus) && !closingTechnician) {
+      showToast('⚠️ اختر الفني أولاً قبل إغلاق الأوردر. لم يتم إغلاق الأوردر.', 'error');
+      return;
+    }
     try {
       if (['completed', 'inspected'].includes(oldStatus) && !['completed', 'inspected'].includes(newStatus) && order.profit_added_to_cash) await deleteOrderProfitFromCash(order);
       await fetchAPI(`orders?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: newStatus, ...extraData }) });
@@ -2679,6 +2684,11 @@ ${trackingUrl}
     const adminNotesWithSource = `${baseNotes}${additionalPhonesMarker}${buildFollowUpMarker(followUpForm)}`.trim();
     const orderToSave: any = { ...formData, device_type: finalDevice, brand: finalBrand, admin_notes: adminNotesWithSource, order_number: editingOrder ? editingOrder.order_number : `MG-${Date.now()}` };
     try {
+      if (editingOrder && ['completed', 'inspected'].includes(String(orderToSave.status)) && !String(orderToSave.technician || '').trim()) {
+        showToast('⚠️ اختر الفني أولاً قبل إغلاق الأوردر. لم يتم الحفظ.', 'error');
+        setIsSubmitting(false);
+        return;
+      }
       if (editingOrder) {
         const oldOrder = [...orders, ...archivedOrders].find(o => o.id === editingOrder.id);
         if (oldOrder?.status === 'completed' && oldOrder?.is_paid && oldOrder?.profit_added_to_cash) await deleteOrderProfitFromCash(oldOrder);

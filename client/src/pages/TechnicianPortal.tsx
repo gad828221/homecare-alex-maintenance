@@ -1095,6 +1095,16 @@ export default function TechnicianPortal() {
     }
     */
 
+    if (!String(selectedOrder.technician || '').trim()) {
+      addNotification({
+        type: 'error',
+        title: '⚠️ الأوردر غير مسند لفني',
+        message: 'لا يمكن إغلاق الأوردر قبل تحديد الفني. تواصل مع الإدارة لتحديد الفني ثم أعد التصفية.',
+        duration: 0
+      });
+      return;
+    }
+
     if (!companyTransferConfirmed) {
       addNotification({
         type: 'error',

@@ -110,6 +110,10 @@ function InvoicePageNew() {
 
   const saveManagerChanges = async () => {
     if (!invoice || !canManagerEdit) return;
+    if (['completed', 'inspected'].includes(String(managerForm.status)) && !managerForm.technician.trim()) {
+      alert('⚠️ اختر الفني أولاً قبل إغلاق الأوردر. لم يتم الحفظ.');
+      return;
+    }
     setManagerSaving(true);
     try {
       const numericOrNull = (value: string | number) => value === '' ? null : Math.max(0, Number(value) || 0);
