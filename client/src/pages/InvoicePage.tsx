@@ -110,8 +110,8 @@ function InvoicePageNew() {
 
   const saveManagerChanges = async () => {
     if (!invoice || !canManagerEdit) return;
-    if (['completed', 'inspected'].includes(String(managerForm.status)) && !managerForm.technician.trim()) {
-      alert('⚠️ اختر الفني أولاً قبل إغلاق الأوردر. لم يتم الحفظ.');
+    if (['completed', 'inspected'].includes(String(managerForm.status)) && !managerForm.technician.trim() && !['completed', 'inspected'].includes(String(invoice?.status || ''))) {
+      alert('⚠️ اكتب اسم الفني في خانة الفني أولاً قبل إغلاق الأوردر. لم يتم الحفظ.');
       return;
     }
     setManagerSaving(true);
