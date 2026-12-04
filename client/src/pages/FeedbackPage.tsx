@@ -29,23 +29,26 @@ export default function FeedbackPage() {
     setSubmitting(true);
     try {
       const details = `⭐ تقييم العميل للأوردر ${orderNumber.trim()}: ${rating}/5${comment.trim() ? ` | التعليق: ${comment.trim()}` : ""}`;
-      const response = await fetch(`${supabaseUrl}/rest/v1/notifications`, {
+      const response = await fetch(`${supabaseUrl}/rest/v1/rpc/submit_customer_feedback`, {
         method: "POST",
         headers: {
           apikey: supabaseKey,
           Authorization: `Bearer ${supabaseKey}`,
-          "Content-Type": "application/json",
-          Prefer: "return=minimal"
+          "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          action: "تقييم عميل",
-          details,
-          user_name: "العميل",
-          created_at: new Date().toISOString()
+          p_order_number: orderNumber.trim(),
+          p_rating: rating,
+          p_comment: comment.trim()
         })
       });
 
       if (!response.ok) throw new Error("feedback-submit-failed");
+      const guardResult = await response.json().catch(() => null);
+      if (guardResult && guardResult.status === "duplicate") {
+        setError("تم إرسال تقييم لهذا الأوردر بالفعل. شكراً لك — لا يمكن إرسال تقييم آخر لنفس الأوردر.");
+        return;
+      }
       await sendExternalPush({
         event: 'customer_feedback',
         title: '⭐ تقييم عميل جديد',
