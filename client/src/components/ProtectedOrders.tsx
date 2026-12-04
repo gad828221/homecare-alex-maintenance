@@ -5676,10 +5676,9 @@ ${trackingUrl}
                     {feedbackItems.map((notification) => {
                       const details = notification.details || '';
                       const ratingMatch = details.match(/(\d+)\/5/);
-                      const orderMatch = details.match(/الأوردر\s+([^:]+):/);
+                      const orderValue = (details.match(/(?:لأوردر|الأوردر)\s*[:#]?\s*([^:|]+)/) || details.match(/(MG-[A-Za-z0-9-]+)/) || [])[1]?.trim() || '';
                       const commentMatch = details.match(/التعليق:\s*([\s\S]*)$/);
                       const ratingValue = ratingMatch?.[1] || '-';
-                      const orderValue = orderMatch?.[1]?.trim() || '';
                       const commentValue = commentMatch?.[1]?.trim() || '';
                       return (
                         <div key={notification.id} className="bg-slate-900 rounded-2xl border border-slate-800 p-4">
