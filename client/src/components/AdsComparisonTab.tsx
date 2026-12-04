@@ -60,7 +60,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     setLoading(true); setError(''); setMsg('');
     const [statsRes, ordersRes, inqRes] = await Promise.all([
       supabase.from('ad_daily_stats').select('day,phone_clicks,whatsapp_clicks,calls,updated_by,updated_at').eq('day', day).maybeSingle(),
-      supabase.from('orders').select('id,order_number,admin_notes,notes,created_by_role,created_at,status').gte('created_at', range.startISO).lt('created_at', range.endISO),
+      supabase.from('orders').select('id,order_number,admin_notes,created_at,status').gte('created_at', range.startISO).lt('created_at', range.endISO),
       supabase.from('inquiries').select('id,received_at,source,kind,follow_up').gte('received_at', range.startISO).lt('received_at', range.endISO),
     ]);
     if (statsRes.error) setError(isMissingTable(statsRes.error.message) ? 'جدول أرقام الإعلانات لم يُفعّل بعد في قاعدة البيانات.' : statsRes.error.message);
