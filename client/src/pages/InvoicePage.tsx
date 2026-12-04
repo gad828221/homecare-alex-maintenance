@@ -128,14 +128,21 @@ function InvoicePageNew() {
       };
       // Manager-only edit (gated by canManagerEdit): must carry the staff
       // session post-flip; public reads use the token RPC above.
-      const response = await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${invoice.id}`, {
+      // Token links (public RPC) do not return the numeric id, so match on the token instead.
+      const urlToken = new URLSearchParams(window.location.search).get('token') || '';
+      const rowFilter = invoice.id ? `id=eq.${encodeURIComponent(String(invoice.id))}` : (urlToken ? `public_token=eq.${encodeURIComponent(urlToken)}` : '');
+      if (!rowFilter) throw new Error('missing order identifier');
+      const response = await fetch(`${supabaseUrl}/rest/v1/orders?${rowFilter}`, {
         method: 'PATCH',
         headers: {
-          ...(await authedHeaders())
+          ...(await authedHeaders()),
+          Prefer: 'return=representation'
         },
         body: JSON.stringify(updatedFields)
       });
       if (!response.ok) throw new Error(await response.text());
+      const savedRows = await response.json().catch(() => null);
+      if (Array.isArray(savedRows) && savedRows.length === 0) throw new Error('no row updated');
       setInvoice({ ...invoice, ...updatedFields });
       setIsManagerEditing(false);
       alert('✅ تم حفظ تعديلات المدير على الضمان والتتبع');
