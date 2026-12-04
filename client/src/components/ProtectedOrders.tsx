@@ -1715,23 +1715,22 @@ export default function ProtectedOrders() {
         incomeByDate.set(entryDate, (incomeByDate.get(entryDate) || 0) + (Number(entry.amount) || 0));
       });
 
-      // توزيع واحد تراكمي: إجمالي المستحق للشركاء من كل الدخل المؤهل حتى تاريخ التوزيع،
-      // ناقص كل ما وُزّع فعلًا لهذه الأيام. الناتج قيد واحد لكل شريك بدل قيد لكل يوم.
-      const incomeDates = Array.from(incomeByDate.keys());
-      const isCountedDistribution = (entry: any) => {
-        if (entry.type !== 'profit_distribution') return false;
-        const description = String(entry.description || '');
-        if (description.includes(CUMULATIVE_DISTRIBUTION_MARKER)) return true;
-        return incomeDates.some((sourceDate) => {
+      // توزيع واحد تراكمي: المستحق المتبقي لكل يوم دخل (بنفس قاعدة المطابقة القديمة، ولا تُخصم الأيام المبالغ فيها من غيرها)
+      // يُجمع في رصيد واحد، ثم يُخصم منه ما وُزّع سابقًا بقيود «توزيع تراكمي». الناتج قيد واحد لكل شريك.
+      const isCumulativeEntry = (entry: any) => entry.type === 'profit_distribution' && String(entry.description || '').includes(CUMULATIVE_DISTRIBUTION_MARKER);
+      const dayPendingTotal = Array.from(incomeByDate.entries()).reduce((sum, [sourceDate, dayIncome]) => {
+        const distributed = ledgerEntries.filter((entry: any) => {
+          if (entry.type !== 'profit_distribution' || isCumulativeEntry(entry)) return false;
+          const description = String(entry.description || '');
           const isForSourceDay = description.includes(`أرباح يوم ${sourceDate}`) || description.includes(`عن يوم ${sourceDate}`);
           const isLegacyDistributionForSourceDay = normalizeLedgerDate(entry.date) === sourceDate && !description.includes('ترحيل عن يوم');
           return isForSourceDay || isLegacyDistributionForSourceDay;
-        });
-      };
-      const totalIncome = Array.from(incomeByDate.values()).reduce((sum, value) => sum + value, 0);
-      const shouldDistributeTotal = Number(((totalIncome * totalPartnerShares) / 100).toFixed(2));
-      const alreadyDistributed = ledgerEntries.filter(isCountedDistribution).reduce((sum: number, entry: any) => sum + (Number(entry.amount) || 0), 0);
-      const totalPending = Number((shouldDistributeTotal - alreadyDistributed).toFixed(2));
+        }).reduce((acc: number, entry: any) => acc + (Number(entry.amount) || 0), 0);
+        const dayPending = Number((((dayIncome * totalPartnerShares) / 100) - distributed).toFixed(2));
+        return dayPending > 0.009 ? sum + dayPending : sum;
+      }, 0);
+      const cumulativeAlreadyPaid = ledgerEntries.filter(isCumulativeEntry).reduce((sum: number, entry: any) => sum + (Number(entry.amount) || 0), 0);
+      const totalPending = Number((dayPendingTotal - cumulativeAlreadyPaid).toFixed(2));
       if (totalPending <= 0.009) {
         alert(`تم توزيع كل الأرباح المستحقة حتى ${targetDate} بالفعل، ولا يوجد توزيع مكرر.`);
         return;
