@@ -1394,6 +1394,26 @@ export default function ProtectedOrders() {
     return { status: 'active', text: 'ساري', color: 'emerald' };
   };
 
+  // تواريخ الضمان: البداية من تاريخ الفاتورة/الإكمال، والنهاية محسوبة من فترة الضمان.
+  const getWarrantyDates = (order: any) => {
+    if (!order.invoice_approved || !order.warranty_period || order.status !== 'completed') return null;
+    if (order.warranty_period === 'بدون ضمان') return null;
+    const dateSource = order.invoice_date || order.completed_at || order.created_at || order.date;
+    const start = parseOrderDate(dateSource);
+    if (!start) return null;
+    let months = 6;
+    if (order.warranty_period?.includes('سنة')) {
+      const match = order.warranty_period.match(/(\d+)/);
+      months = match ? parseInt(match[1]) * 12 : 12;
+    } else if (order.warranty_period?.includes('شهر')) {
+      const match = order.warranty_period.match(/(\d+)/);
+      if (match) months = parseInt(match[1]);
+    }
+    const end = new Date(start);
+    end.setMonth(end.getMonth() + months);
+    const fmt = (value: Date) => new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(value);
+    return { startText: fmt(start), endText: fmt(end) };
+  };
   const sendDailyReportToApp = async () => {
     const today = new Date().toISOString().split('T')[0];
     const todayOrders = orders.filter(o => (o.created_at || o.date).includes(today));
@@ -4691,6 +4711,7 @@ ${trackingUrl}
 	                                <ShieldCheck size={8} /> {getWarrantyStatus(order).text}
 	                              </div>
 	                            )}
+	                            {(() => { const wd = getWarrantyDates(order); return wd ? <span className="text-[7px] font-bold text-slate-400">بداية الضمان: {wd.startText} · ينتهي: {wd.endText}</span> : null; })()}
 	                          </div>
 	                        </div>
 	                        
