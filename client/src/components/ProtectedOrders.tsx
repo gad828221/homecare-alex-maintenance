@@ -1007,7 +1007,7 @@ export default function ProtectedOrders() {
     if (activeTab !== 'feedback') return;
     const numbers = notifications
       .filter((notification: any) => notification.action === 'تقييم عميل')
-      .map((notification: any) => (String(notification.details || '').match(/الأوردر\s+([^:]+):/) || [])[1]?.trim())
+      .map((notification: any) => (String(notification.details || '').match(/(?:لأوردر|الأوردر)\s*[:#]?\s*([^:|]+)/) || String(notification.details || '').match(/(MG-[A-Za-z0-9-]+)/) || [])[1]?.trim())
       .filter(Boolean) as string[];
     const missing = Array.from(new Set(numbers)).filter(number => !feedbackOrders[number]).slice(0, 50);
     if (!missing.length) return;
