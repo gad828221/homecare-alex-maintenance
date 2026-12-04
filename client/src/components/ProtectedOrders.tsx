@@ -1,4 +1,6 @@
 import ContractsAdmin from './ContractsAdmin';
+import InquiriesTab from './InquiriesTab';
+import AdsComparisonTab from './AdsComparisonTab';
 import { HeadTitle } from "./SEO";
 import React, { useState, useEffect, useMemo, useRef, useCallback, useDeferredValue } from 'react';
 import {
@@ -8,7 +10,7 @@ import {
   Copy, Check, Trash, Bell,   DollarSign,
   Download, X, Printer, UserPlus, UserMinus, LogOut, Send, Play, LogIn,
   RotateCcw, Clock, MapPin, Star, Cpu, ShieldCheck, Wrench, UserCircle, Wallet,
-  ClipboardList, FileCheck, Camera, Navigation, ExternalLink, Pin, PinOff, History, MessageCircle, Sun, Moon, Archive, BarChart3
+  ClipboardList, FileCheck, Camera, Navigation, ExternalLink, Pin, PinOff, History, MessageCircle, Sun, Moon, Archive, BarChart3, Megaphone, Inbox
 } from "lucide-react";
 import { supabase } from '../lib/supabaseClient';
 import { authedHeaders } from '../lib/authedFetch';
@@ -503,7 +505,7 @@ export default function ProtectedOrders() {
   const [showAllPriority, setShowAllPriority] = useState(false);
   const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads'>('orders');
   const [showOrderModal, setShowOrderModal] = useState(false);
   const [formStep, setFormStep] = useState(1);
   const DEVICE_ICONS: Record<string, string> = {
@@ -4099,6 +4101,8 @@ ${trackingUrl}
           { id: 'invoicesReview', label: 'الفواتير', icon: <Printer size={16} />, color: 'orange', hide: userRole === 'viewer' },
           { id: 'cash', label: 'الخزنة', icon: <Wallet size={16} />, color: 'emerald' },
           { id: 'contracts', label: 'العقود', icon: <FileCheck size={16} />, color: 'orange', hide: userRole !== 'admin' && userRole !== 'manager' },
+          { id: 'inquiries', label: 'الاستفسارات', icon: <Inbox size={16} />, color: 'orange', hide: userRole !== 'admin' && userRole !== 'manager' },
+          { id: 'ads', label: 'إعلانات جوجل', icon: <Megaphone size={16} />, color: 'orange', hide: userRole !== 'admin' },
           { id: 'partners', label: 'الشركاء', icon: <Users size={16} />, color: 'orange', hide: userRole === 'viewer' },
           { id: 'notifications', label: `الإشعارات${notifViewCounts.actionUnread > 0 ? ` (${notifViewCounts.actionUnread})` : ''}`, icon: <Bell size={16} />, color: 'blue' },
           { id: 'systemHealth', label: 'صحة النظام', icon: <ShieldCheck size={16} />, color: 'emerald', hide: userRole !== 'admin' },
@@ -5505,6 +5509,8 @@ ${trackingUrl}
         )}
 
         {activeTab === 'contracts' && (userRole === 'admin' || userRole === 'manager') && <ContractsAdmin technicians={technicians} userRole={userRole} />}
+        {activeTab === 'inquiries' && (userRole === 'admin' || userRole === 'manager') && <InquiriesTab />}
+        {activeTab === 'ads' && userRole === 'admin' && <AdsComparisonTab userRole={userRole} />}
         {activeTab === 'partners' && userRole !== 'viewer' && (
           <div className="space-y-4">
             <div className="flex justify-end">{canManagePartners && <button onClick={()=>{setEditingPartner(null); setPartnerForm({name:'',share_percentage:0,phone:'',is_active:true}); setShowPartnerModal(true);}} className="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><UserPlus size={16}/> إضافة شريك</button>}</div>
@@ -6294,7 +6300,7 @@ ${trackingUrl}
   );
 }
 
-const MG_NAV_SHORT: Record<string, string> = { orders: 'الأوردرات', archived: 'الأرشيف', technicians: 'الفنيين', reports: 'التقارير', repeatCustomers: 'المتكررون', invoicesReview: 'الفواتير', cash: 'الخزنة', partners: 'الشركاء', notifications: 'الإشعارات', systemHealth: 'الصحة', feedback: 'التقييمات', permissions: 'الصلاحيات', analytics: 'إحصائيات', performance: 'الأداء' };
+const MG_NAV_SHORT: Record<string, string> = { orders: 'الأوردرات', archived: 'الأرشيف', technicians: 'الفنيين', reports: 'التقارير', repeatCustomers: 'المتكررون', invoicesReview: 'الفواتير', cash: 'الخزنة', partners: 'الشركاء', notifications: 'الإشعارات', systemHealth: 'الصحة', feedback: 'التقييمات', permissions: 'الصلاحيات', analytics: 'إحصائيات', performance: 'الأداء', contracts: 'العقود', inquiries: 'الاستفسارات', ads: 'الإعلانات' };
 
 type Stats = { total: number; pending: number; active: number; collection: number };
 type Props = {
