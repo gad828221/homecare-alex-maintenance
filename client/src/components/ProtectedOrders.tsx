@@ -318,7 +318,7 @@ const invoiceService = {
 };
 
 // ==================== دوال الواتساب المحلية ====================
-const invoiceHref = (order: any) => order?.public_token ? `/invoice?token=${order.public_token}` : `/invoice?id=${encodeURIComponent(String(order?.id))}`;
+const invoiceHref = (order: any) => `/invoice?id=${encodeURIComponent(String(order?.id))}`; // staff open: full row incl. id (needed by manager save)
 const ADMIN_PHONE = '201558625259';
 const formatPhoneForWhatsApp = (phone: string) => {
   if (!phone) return '';
