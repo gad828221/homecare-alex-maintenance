@@ -713,6 +713,8 @@ export default function ProtectedOrders() {
   const highExpenseAlertIdsRef = useRef<Set<number>>(new Set());
 
   const [showSettleModal, setShowSettleModal] = useState(false);
+  const [closeTechPicker, setCloseTechPicker] = useState<{ id: number; newStatus: string; extraData: any } | null>(null);
+  const [closeTechChoice, setCloseTechChoice] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [showReturnModal, setShowReturnModal] = useState(false);
   const [selectedOrderForReturn, setSelectedOrderForReturn] = useState<any>(null);
@@ -2326,11 +2328,36 @@ export default function ProtectedOrders() {
     openWhatsApp(order.phone, message);
   };
 
+  const confirmCloseTechPicker = async () => {
+    if (!closeTechPicker) return;
+    const techName = closeTechChoice.trim();
+    if (!techName) return showToast('اختر الفني أولاً', 'error');
+    const order = [...orders, ...archivedOrders].find(o => o.id === closeTechPicker.id);
+    if (!order) { setCloseTechPicker(null); return; }
+    const pending = closeTechPicker;
+    // نصيب الفني يُحسب من نسبة ملفه الشخصي (بدل 50% الافتراضية) إلا لو كان ربح الأوردر دخل الخزنة بالفعل.
+    const moneyBase = { total_amount: order.total_amount, parts_cost: order.parts_cost, transport_cost: order.transport_cost, ...pending.extraData };
+    const recalculated = (order.profit_added_to_cash || !(parseFloat(String(moneyBase.total_amount)) > 0)) ? {} : (() => {
+      const calc = calculateSettlementAmounts(moneyBase, techName);
+      return { net_amount: calc.net_amount, technician_share: calc.technician_share, company_share: calc.company_share };
+    })();
+    setCloseTechPicker(null);
+    setCloseTechChoice('');
+    await updateOrderStatus(pending.id, pending.newStatus, { ...pending.extraData, ...recalculated, technician: techName });
+  };
+
   const updateOrderStatus = async (id: number, newStatus: string, extraData = {}) => {
     if (!canEditDelete()) return showToast("ليس لديك صلاحية", "error");
     const order = [...orders, ...archivedOrders].find(o => o.id === id);
     if (!order) return;
     const oldStatus = order.status;
+    const closingTechnician = String((extraData as any)?.technician ?? order.technician ?? '').trim();
+    if (['completed', 'inspected'].includes(newStatus) && !closingTechnician) {
+      // لا يُغلق الأوردر بدون فني: نفتح نافذة اختيار الفني ونكمل الإغلاق بعد الاختيار فقط.
+      setCloseTechChoice('');
+      setCloseTechPicker({ id, newStatus, extraData });
+      return;
+    }
     try {
       if (['completed', 'inspected'].includes(oldStatus) && !['completed', 'inspected'].includes(newStatus) && order.profit_added_to_cash) await deleteOrderProfitFromCash(order);
       await fetchAPI(`orders?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: newStatus, ...extraData }) });
@@ -2679,6 +2706,12 @@ ${trackingUrl}
     const adminNotesWithSource = `${baseNotes}${additionalPhonesMarker}${buildFollowUpMarker(followUpForm)}`.trim();
     const orderToSave: any = { ...formData, device_type: finalDevice, brand: finalBrand, admin_notes: adminNotesWithSource, order_number: editingOrder ? editingOrder.order_number : `MG-${Date.now()}` };
     try {
+      if (editingOrder && ['completed', 'inspected'].includes(String(orderToSave.status)) && !String(orderToSave.technician || '').trim()
+        && !['completed', 'inspected'].includes(String([...orders, ...archivedOrders].find(o => o.id === editingOrder.id)?.status || ''))) {
+        showToast('⚠️ اختر الفني من خانة الفني أولاً قبل إغلاق الأوردر. لم يتم الحفظ.', 'error');
+        setIsSubmitting(false);
+        return;
+      }
       if (editingOrder) {
         const oldOrder = [...orders, ...archivedOrders].find(o => o.id === editingOrder.id);
         if (oldOrder?.status === 'completed' && oldOrder?.is_paid && oldOrder?.profit_added_to_cash) await deleteOrderProfitFromCash(oldOrder);
@@ -6176,6 +6209,24 @@ ${trackingUrl}
         </div>
       )}
 
+      {closeTechPicker && canEditDelete() && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4" dir="rtl">
+          <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md border border-orange-500/30">
+            <h3 className="text-xl font-bold text-white mb-2">اختر الفني</h3>
+            <p className="text-sm text-slate-400 mb-4">لا يمكن إغلاق الأوردر بدون فني. اختر الفني ليكتمل الإغلاق ويُحسب نصيبه من نسبته.</p>
+            <select value={closeTechChoice} onChange={(e) => setCloseTechChoice(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500">
+              <option value="">— اختر الفني —</option>
+              {technicians.filter((t: any) => t.is_active !== false && String(t.name || '').trim()).map((t: any) => (
+                <option key={t.id} value={t.name}>{t.name} ({t.profit_percentage ?? 50}%)</option>
+              ))}
+            </select>
+            <div className="flex gap-3 mt-5">
+              <button type="button" onClick={confirmCloseTechPicker} disabled={!closeTechChoice} className="flex-1 bg-orange-600 disabled:opacity-40 text-white font-black py-3 rounded-xl">تأكيد وإغلاق الأوردر</button>
+              <button type="button" onClick={() => { setCloseTechPicker(null); setCloseTechChoice(''); }} className="flex-1 bg-slate-800 text-slate-300 font-bold py-3 rounded-xl">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      )}
       {showSettleModal && selectedOrder && canEditDelete() && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
