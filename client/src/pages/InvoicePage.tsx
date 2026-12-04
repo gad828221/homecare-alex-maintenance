@@ -128,7 +128,7 @@ function InvoicePageNew() {
       };
       // Manager-only edit (gated by canManagerEdit): must carry the staff
       // session post-flip; public reads use the token RPC above.
-      const response = await fetch(`${supabaseUrl}/rest/v1/orders?id=eq.${invoice.id}`, {
+      const response = await fetch(`${supabaseUrl}/rest/v1/orders?${invoice.id ? `id=eq.${encodeURIComponent(String(invoice.id))}` : `public_token=eq.${encodeURIComponent(String(new URLSearchParams(window.location.search).get('token') || ''))}`}`, {
         method: 'PATCH',
         headers: {
           ...(await authedHeaders())
