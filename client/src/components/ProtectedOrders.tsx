@@ -1755,7 +1755,7 @@ export default function ProtectedOrders() {
         if (entry.type !== 'income' || !entryDate || entryDate < profitDistributionTrackingStartDate || entryDate > normalizedTargetDate) return false;
         // دخل الأوردر فقط قابل للتوزيع، أما الأيام السابقة لبداية السجل الحالي فهي مغلقة ضمن التوزيعات السابقة.
         const description = String(entry.description || '');
-        return description.includes('أرباح شركة من أوردر') || description.includes('ربح أوردر') || description.includes(DISTRIBUTABLE_MANUAL_INCOME_MARKER);
+        return description.includes('أرباح شركة من أوردر') || description.includes('ربح أوردر') || description.includes('أرباح شركة من عقد') || description.includes(DISTRIBUTABLE_MANUAL_INCOME_MARKER);
       }).forEach((entry: any) => {
         const entryDate = normalizeLedgerDate(entry.date);
         incomeByDate.set(entryDate, (incomeByDate.get(entryDate) || 0) + (Number(entry.amount) || 0));
