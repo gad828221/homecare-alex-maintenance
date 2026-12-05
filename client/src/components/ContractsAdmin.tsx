@@ -38,7 +38,7 @@ export default function ContractsAdmin({ technicians, userRole }: Props) {
     setMsg(e ? `تعذر الحذف: ${e.message}` : 'تم حذف البيانات التجريبية'); setSelected(null); load();
   };
 
-  if (selected) return <ContractDetail contract={selected} technicians={technicians} onBack={() => { setSelected(null); load(); }} />;
+  if (selected) return <ContractDetail contract={selected} technicians={technicians} userRole={userRole} onBack={() => { setSelected(null); load(); }} />;
 
   return (
     <div className="space-y-4" dir="rtl">
@@ -129,7 +129,7 @@ function NewContractForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function ContractDetail({ contract, technicians, onBack }: { contract: any; technicians: any[]; onBack: () => void }) {
+function ContractDetail({ contract, technicians, userRole, onBack }: { contract: any; technicians: any[]; userRole?: string | null; onBack: () => void }) {
   const [units, setUnits] = useState<any[]>([]);
   const [visits, setVisits] = useState<any[]>([]);
   const [vunits, setVunits] = useState<Record<string, any[]>>({});
@@ -194,7 +194,7 @@ function ContractDetail({ contract, technicians, onBack }: { contract: any; tech
         </div>
         {err && <p className="text-sm text-rose-300 mt-2">{err}</p>}
       </div>
-      <ContractInvoices contract={contract} />
+      <ContractInvoices contract={contract} userRole={userRole} />
       <div className={box}>
         <h3 className="font-bold text-white mb-2">سجل الزيارات ({visits.length})</h3>
         <div className="space-y-2">
@@ -243,7 +243,7 @@ const visitWaUrl = (contract: any, v: any) => {
 };
 const invoiceUrl = (token: string) => `${window.location.origin}/invoice?c=${token}`;
 
-function ContractInvoices({ contract }: { contract: any }) {
+function ContractInvoices({ contract, userRole }: { contract: any; userRole?: string | null }) {
   const [list, setList] = useState<any[]>([]);
   const [from, setFrom] = useState(monthStart());
   const [to, setTo] = useState(monthEnd());
@@ -283,6 +283,8 @@ function ContractInvoices({ contract }: { contract: any }) {
   const invoiceToken = (id: any) => `[ci:${id}]`;
   const togglePaid = async (i: any) => {
     if (busy) return;
+    // قيد الخزنة يتكتب فقط عند اعتماد التحصيل ومن حساب مدير/أدمن
+    if (userRole !== 'admin' && userRole !== 'manager') { setErr('اعتماد التحصيل للمدير فقط'); return; }
     const total = Number(i.total) || 0;
     const rawCost = Number(String(techCost[i.id] ?? i.technician_cost ?? 0).replace(',', '.')) || 0;
     const techCostValue = Math.max(0, Math.round(rawCost * 100) / 100);
