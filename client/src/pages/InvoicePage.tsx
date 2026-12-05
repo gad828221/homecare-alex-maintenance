@@ -64,6 +64,10 @@ function InvoicePageNew() {
           const { data, error: selErr } = await supabase.from('orders').select('*').eq('id', orderId).limit(1);
           if (selErr) throw selErr;
           row = data?.[0] ?? null;
+          // الموظف فتح بـ ?id=: نبدّل عنوان الصفحة لرابط العميل الآمن (?token=) حتى لو انتسخ من شريط العنوان يفتح عند العميل.
+          if (row?.public_token) {
+            try { window.history.replaceState(null, '', `${window.location.pathname}?token=${encodeURIComponent(String(row.public_token))}`); } catch { /* غير حرج */ }
+          }
         }
         const data = row ? [row] : [];
         if (data && data.length > 0) {
