@@ -135,6 +135,7 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
   const [vunits, setVunits] = useState<Record<string, any[]>>({});
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [techId, setTechId] = useState('');
+  const [picked, setPicked] = useState<string[] | null>(null); // null = كل الوحدات
   const [newUnit, setNewUnit] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState('');
@@ -152,12 +153,16 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
   const addVisit = async () => {
     setErr('');
     if (!techId) return setErr('اختر الفني');
+    const activeIds = units.filter(u => u.active !== false).map(u => u.id);
+    const chosen = picked === null ? activeIds : picked.filter(id => activeIds.includes(id));
+    if (chosen.length === 0) return setErr('اختر وحدة واحدة على الأقل');
+    const unitIds = chosen.length === activeIds.length ? null : chosen; // الكل = null (زي الزيارات القديمة)
     const tech = technicians.find(t => String(t.id) === techId);
-    const { error: e } = await supabase.from('contracts_visits').insert({ contract_id: contract.id, scheduled_date: date, technician_id: Number(techId) });
+    const { error: e } = await supabase.from('contracts_visits').insert({ contract_id: contract.id, scheduled_date: date, technician_id: Number(techId), unit_ids: unitIds });
     if (e) return setErr(e.message);
     // إشعار للفني بالتعيين (نفس نمط الأوردرات، غير عاجل)
     try { await supabase.from('notifications').insert({ action: 'contract_visit_assigned', details: `زيارة عقد جديدة: ${contract.customer_name} - ${contract.title}\nالتاريخ: ${date}\nالفني: ${tech?.name || ''}`, user_name: tech?.name || '', created_at: new Date().toISOString() }); } catch { /* غير حرج */ }
-    load();
+    setPicked(null); load();
   };
   const addUnit = async () => {
     const [label, hp, location] = newUnit.split(/[,،]/).map(s => s.trim()); if (!label) return;
@@ -169,6 +174,17 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
   const techName = (id: any) => technicians.find(t => t.id === id)?.name || '-';
   const unitLabel = (id: string) => units.find(u => u.id === id)?.label || '-';
   const tpl: any[] = contract.checklist_template || [];
+  // عدد زيارات كل وحدة في الشهر الحالي (المطلوب مرتين)
+  const monthKey = new Date().toISOString().slice(0, 7);
+  const monthCount: Record<string, number> = {};
+  visits.filter(v => v.status === 'done' && String(v.completed_at || v.scheduled_date || '').slice(0, 7) === monthKey)
+    .forEach(v => (vunits[v.id] || []).forEach((vu: any) => { monthCount[vu.unit_id] = (monthCount[vu.unit_id] || 0) + 1; }));
+  const isPicked = (id: string) => picked === null ? true : picked.includes(id);
+  const togglePick = (id: string) => {
+    const activeIds = units.filter(u => u.active !== false).map(u => u.id);
+    const cur = picked === null ? activeIds : picked;
+    setPicked(cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id]);
+  };
 
   return (
     <div className="space-y-4" dir="rtl">
@@ -182,7 +198,7 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
       </div>
       <div className={box}>
         <h3 className="font-bold text-white mb-2">الوحدات ({units.length})</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-sm text-slate-200">{units.map(u => <div key={u.id}>• {u.label}{u.capacity_hp ? ` · ${u.capacity_hp} حصان` : ''}{u.location ? ` · ${u.location}` : ''}</div>)}</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-sm text-slate-200">{units.map(u => <div key={u.id}>• {u.label}{u.capacity_hp ? ` · ${u.capacity_hp} حصان` : ''}{u.location ? ` · ${u.location}` : ''} <span className={(monthCount[u.id] || 0) >= 2 ? 'text-emerald-300 text-xs' : 'text-amber-300 text-xs'}>· زيارات الشهر {monthCount[u.id] || 0}/2</span></div>)}</div>
         <div className="flex gap-2 mt-3"><input className={input} placeholder="وحدة جديدة: الاسم، الحصان، المكان" value={newUnit} onChange={e => setNewUnit(e.target.value)} /><button onClick={addUnit} className={`${btn} bg-slate-800 text-white`}>إضافة</button></div>
       </div>
       <div className={box}>
@@ -191,6 +207,13 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
           <input type="date" className={`${input} !w-auto`} value={date} onChange={e => setDate(e.target.value)} />
           <select className={`${input} !w-auto`} value={techId} onChange={e => setTechId(e.target.value)}><option value="">اختر الفني</option>{technicians.filter(t => t.is_active !== false).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
           <button onClick={addVisit} className={`${btn} bg-orange-600 text-white`}>تعيين الزيارة</button>
+        </div>
+        <p className="text-xs text-slate-400 mt-3 mb-1">وحدات الزيارة ({picked === null ? units.filter(u => u.active !== false).length : picked.length} من {units.filter(u => u.active !== false).length})</p>
+        <div className="flex gap-3 mb-1 text-xs"><button className="text-orange-300" onClick={() => setPicked(null)}>تحديد الكل</button><button className="text-orange-300" onClick={() => setPicked([])}>إلغاء الكل</button></div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-1 text-sm text-slate-200">
+          {units.filter(u => u.active !== false).map(u => (
+            <label key={u.id} className="flex items-center gap-2"><input type="checkbox" checked={isPicked(u.id)} onChange={() => togglePick(u.id)} />{u.label}{u.location ? ` · ${u.location}` : ''}<span className="text-xs text-slate-400">({monthCount[u.id] || 0}/2)</span></label>
+          ))}
         </div>
         {err && <p className="text-sm text-rose-300 mt-2">{err}</p>}
       </div>
