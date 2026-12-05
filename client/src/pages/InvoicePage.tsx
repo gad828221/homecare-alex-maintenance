@@ -8,6 +8,7 @@ const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS
 import { authedHeaders } from '../lib/authedFetch';
 import { supabase } from '../lib/supabaseClient';
 import ContractInvoicePublic from './ContractInvoicePublic';
+import ContractVisitPublic from './ContractVisitPublic';
 
 function InvoicePageNew() {
   const [invoice, setInvoice] = useState<any>(null);
@@ -584,8 +585,11 @@ function InvoicePageNew() {
   );
 }
 
-// /invoice?c=<token> يفتح فاتورة عقد الصيانة للعميل، وغير ذلك تبقى فاتورة الأوردر كما هي.
+// /invoice?v=<token> يفتح صفحة زيارة عقد للعميل (تأكيد وتقييم). /invoice?c=<token> يفتح فاتورة عقد الصيانة للعميل، وغير ذلك تبقى فاتورة الأوردر كما هي.
 export default function InvoiceRouter() {
-  const contractToken = new URLSearchParams(window.location.search).get('c');
+  const qs = new URLSearchParams(window.location.search);
+  const contractToken = qs.get('c');
+  const visitToken = qs.get('v');
+  if (visitToken) return <ContractVisitPublic token={visitToken} />;
   return contractToken ? <ContractInvoicePublic token={contractToken} /> : <InvoicePageNew />;
 }

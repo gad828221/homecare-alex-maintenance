@@ -206,6 +206,11 @@ function ContractDetail({ contract, technicians, onBack }: { contract: any; tech
               </div>
               {v.status === 'done' && <>
                 <p className="text-xs text-slate-300 mt-1">تمت: {fmt(v.completed_at)} · استقبله: {v.onsite_person || '-'}</p>
+                <p className="text-xs mt-1 text-slate-300">{v.customer_confirmed_at ? <span className="text-emerald-300">العميل أكد{v.customer_rating ? ` · التقييم ${v.customer_rating}/5` : ''}{v.customer_comment ? ` · ${v.customer_comment}` : ''}</span> : 'العميل لم يؤكد بعد'}</p>
+                {v.public_token && !v.token_revoked_at && <div className="flex flex-wrap gap-3 mt-1 text-xs">
+                  <a className="text-emerald-300 font-bold" target="_blank" rel="noreferrer" href={visitWaUrl(contract, v)}>إرسال للعميل على واتساب</a>
+                  <button className="text-orange-300" onClick={() => { const u = visitUrl(v.public_token); navigator.clipboard?.writeText(u).catch(() => window.prompt('انسخ الرابط', u)); }}>نسخ الرابط</button>
+                </div>}
                 <button className="text-xs text-orange-300 mt-1" onClick={() => setOpen(open === v.id ? null : v.id)}>{open === v.id ? 'إخفاء التفاصيل' : 'عرض التفاصيل'}</button>
                 {open === v.id && <div className="mt-2 space-y-2 text-xs text-slate-200">
                   {v.internal_note && <p>ملاحظة الفني: {v.internal_note}</p>}
@@ -229,6 +234,12 @@ function ContractDetail({ contract, technicians, onBack }: { contract: any; tech
 // فواتير العقد: رابط خاص لكل فاتورة (ليس رابطاً دائماً)، يمكن إلغاؤه. العميل يرى النتيجة العامة فقط.
 const monthStart = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).toLocaleDateString('en-CA'); };
 const monthEnd = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() + 1, 0).toLocaleDateString('en-CA'); };
+const visitUrl = (token: string) => `${window.location.origin}/invoice?v=${token}`;
+const visitWaUrl = (contract: any, v: any) => {
+  const phone = String(contract.phone || '').replace(/\D/g, '').replace(/^0/, '');
+  const text = `أهلاً ${contract.customer_name}\nتمت زيارة الصيانة بتاريخ ${v.scheduled_date}.\nتفاصيل الزيارة وتأكيدها وتقييمها من هنا:\n${visitUrl(v.public_token)}\nشكراً لثقتكم، صيانة جايد.`;
+  return `https://wa.me/${phone.startsWith('20') ? phone : '20' + phone}?text=${encodeURIComponent(text)}`;
+};
 const invoiceUrl = (token: string) => `${window.location.origin}/invoice?c=${token}`;
 
 function ContractInvoices({ contract }: { contract: any }) {
