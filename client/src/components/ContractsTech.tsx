@@ -54,10 +54,15 @@ function VisitForm({ visit, techName, onDone }: { visit: any; techName: string; 
 
   const setItem = (uid: string, k: string, v: ItemState) => setState(p => ({ ...p, [uid]: { ...(p[uid] || {}), [k]: v } }));
   const total = tpl.reduce((n, s) => n + s.items.length, 0);
+  // لمسة واحدة: كل بنود الوحدة "تم" (يمكن تغيير أي بند بعدها إلى "مشكلة")
+  const setAllOk = (uid: string) => setState(p => {
+    const all: Record<string, ItemState> = {};
+    tpl.forEach(s => s.items.forEach(i => { all[itemKey(s.section, i)] = 'ok'; }));
+    return { ...p, [uid]: all };
+  });
 
   const submit = async () => {
     setErr('');
-    if (!onsite.trim()) return setErr('اكتب اسم من استقبلك في الموقع');
     const units = (visit.units || []).map((u: any) => {
       const ck = state[u.unit_id] || {};
       if (Object.keys(ck).length < total) return null;
@@ -66,10 +71,10 @@ function VisitForm({ visit, techName, onDone }: { visit: any; techName: string; 
     if (units.some((x: any) => !x)) return setErr('أكمل بنود كل الوحدات (تم / مشكلة / لا ينطبق)');
     if (!window.confirm('تأكيد إنهاء الزيارة؟ لا يمكن تعديلها بعد ذلك.')) return;
     setSaving(true);
-    const { error } = await supabase.rpc('tech_submit_contract_visit', { p_visit: visit.visit_id, p_onsite: onsite.trim(), p_units: units, p_note: note.trim() || null });
+    const { error } = await supabase.rpc('tech_submit_contract_visit', { p_visit: visit.visit_id, p_onsite: onsite.trim() || null, p_units: units, p_note: note.trim() || null });
     if (error) { setSaving(false); return setErr(error.message); }
     // إشعار فوري للمدير (غير عاجل) عبر نفس خدمة الإشعارات؛ الإشعار المسجل في السجل يتم داخل الدالة
-    void sendExternalPush({ event: 'system_alert', title: '✅ زيارة عقد تمت', message: `${visit.customer}\nالفني: ${techName}\nاستقبله: ${onsite.trim()}`, targetRoles: ['admin', 'manager'] });
+    void sendExternalPush({ event: 'system_alert', title: '✅ زيارة عقد تمت', message: `${visit.customer}\nالفني: ${techName}\nاستقبله: ${onsite.trim() || '-'}`, targetRoles: ['admin', 'manager'] });
     setSaving(false); onDone();
   };
 
@@ -77,7 +82,10 @@ function VisitForm({ visit, techName, onDone }: { visit: any; techName: string; 
     <div className="mt-3 space-y-4">
       {(visit.units || []).map((u: any) => (
         <div key={u.unit_id} className="rounded-lg border border-slate-700 p-3">
-          <b className="text-white text-sm">{u.label}{u.hp ? ` · ${u.hp} حصان` : ''}{u.location ? ` · ${u.location}` : ''}</b>
+          <div className="flex items-center justify-between gap-2">
+            <b className="text-white text-sm">{u.label}{u.hp ? ` · ${u.hp} حصان` : ''}{u.location ? ` · ${u.location}` : ''}</b>
+            <button type="button" onClick={() => setAllOk(u.unit_id)} className="shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-black text-white">كل البنود تمام ✓</button>
+          </div>
           {tpl.map(s => (
             <div key={s.section} className="mt-2">
               <p className="text-xs font-black text-orange-300">{s.section}</p>
@@ -100,7 +108,7 @@ function VisitForm({ visit, techName, onDone }: { visit: any; techName: string; 
           <input className={`${input} mt-2`} placeholder="ملاحظة على الوحدة (اختياري)" value={notes[u.unit_id] || ''} onChange={e => setNotes(p => ({ ...p, [u.unit_id]: e.target.value }))} />
         </div>
       ))}
-      <input className={input} placeholder="اسم من استقبلني في الموقع *" value={onsite} onChange={e => setOnsite(e.target.value)} />
+      <input className={input} placeholder="اسم من استقبلني في الموقع (اختياري)" value={onsite} onChange={e => setOnsite(e.target.value)} />
       <textarea className={input} rows={2} placeholder="ملاحظات عامة للزيارة" value={note} onChange={e => setNote(e.target.value)} />
       {err && <p className="text-sm text-rose-300">{err}</p>}
       <button disabled={saving} onClick={submit} className="w-full rounded-lg bg-emerald-600 py-3 text-sm font-black text-white">{saving ? 'جاري الحفظ...' : 'تم إنهاء الزيارة'}</button>
