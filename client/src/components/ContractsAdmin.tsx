@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
+import { authedFetch } from '../lib/authedFetch';
 import { DEFAULT_CONTRACT_CHECKLIST, checklistToText, textToChecklist, itemKey } from '../utils/contractChecklist';
 
 // تبويب "عقود الصيانة": منفصل تماماً عن الأوردرات والخزنة. يقرأ ويكتب جداول contracts_* فقط.
@@ -249,6 +250,8 @@ function ContractInvoices({ contract }: { contract: any }) {
   const [linesText, setLinesText] = useState('');
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState('');
+  const [techCost, setTechCost] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState('');
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('contracts_invoices').select('*').eq('contract_id', contract.id).order('created_at', { ascending: false });
@@ -258,12 +261,15 @@ function ContractInvoices({ contract }: { contract: any }) {
 
   const create = async () => {
     setErr('');
-    const lines = linesText.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    // سطر يبدأ بـ # = عنوان قسم (بدون مبلغ). باقي السطور بنود عادية (الوصف، المبلغ).
+    const lines: any[] = linesText.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      if (l.startsWith('#')) return { section: l.replace(/^#+\s*/, '') };
       const [description, amt] = l.split(/[,،]/).map(x => x.trim());
       return { description, amount: parseFloat(String(amt || '').replace(',', '.')) };
     });
-    if (!lines.length || lines.some(l => !l.description || !Number.isFinite(l.amount))) return setErr('اكتب كل بند في سطر: الوصف، المبلغ');
-    const total = lines.reduce((a, l) => a + l.amount, 0);
+    const isSection = (l: any) => typeof l.section === 'string';
+    if (!lines.length || lines.some(l => !isSection(l) && (!l.description || !Number.isFinite(l.amount)))) return setErr('اكتب كل بند في سطر: الوصف، المبلغ (وسطر يبدأ بـ # عنوان قسم)');
+    const total = lines.reduce((a, l) => a + (Number.isFinite(l.amount) ? l.amount : 0), 0);
     const { error: e } = await supabase.from('contracts_invoices').insert({ contract_id: contract.id, period_from: from, period_to: to, lines, total });
     if (e) return setErr(e.message);
     setLinesText(''); load();
@@ -272,7 +278,45 @@ function ContractInvoices({ contract }: { contract: any }) {
     if (!window.confirm('إلغاء رابط الفاتورة؟ العميل لن يستطيع فتحه بعد ذلك.')) return;
     await supabase.from('contracts_invoices').update({ token_revoked_at: new Date().toISOString() }).eq('id', id); load();
   };
-  const togglePaid = async (i: any) => { await supabase.from('contracts_invoices').update({ paid: !i.paid }).eq('id', i.id); load(); };
+  // قيد الخزنة لفاتورة العقد: نصيب/مصاريف الفني مبلغ يدوي اختياري، والباقي حصة الشركة.
+  // القيد يتسجل مرة واحدة لكل فاتورة (بعلامة [ci:ID])، ويتشال لو التحصيل اتشال.
+  const invoiceToken = (id: any) => `[ci:${id}]`;
+  const togglePaid = async (i: any) => {
+    if (busy) return;
+    const total = Number(i.total) || 0;
+    const rawCost = Number(String(techCost[i.id] ?? i.technician_cost ?? 0).replace(',', '.')) || 0;
+    const techCostValue = Math.max(0, Math.round(rawCost * 100) / 100);
+    const companyShare = Math.round((total - techCostValue) * 100) / 100;
+    if (!i.paid) {
+      if (techCostValue > total) { setErr('نصيب الفني أكبر من إجمالي الفاتورة، عدّله الأول'); return; }
+      const ok = window.confirm(`تأكيد تحصيل فاتورة ${total.toLocaleString('ar-EG')} ج.م؟\n\n` +
+        `نصيب/مصاريف الفني: ${techCostValue.toLocaleString('ar-EG')} ج.م\n` +
+        `حصة الشركة اللي هتدخل الخزنة: ${companyShare.toLocaleString('ar-EG')} ج.م`);
+      if (!ok) return;
+    } else if (!window.confirm('إلغاء التحصيل؟ هيتشال قيد الخزنة المرتبط بالفاتورة.')) return;
+    setBusy(i.id); setErr('');
+    try {
+      const token = invoiceToken(i.id);
+      const existing: any[] = await authedFetch(`cash_ledger?select=id&description=ilike.*${encodeURIComponent(token)}*`);
+      if (i.paid) {
+        for (const row of existing || []) await authedFetch(`cash_ledger?id=eq.${row.id}`, { method: 'DELETE' });
+        const { error } = await supabase.from('contracts_invoices').update({ paid: false }).eq('id', i.id);
+        if (error) throw error;
+      } else {
+        if (companyShare > 0 && !existing?.length) {
+          const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+          const desc = `أرباح شركة من عقد ${contract.customer_name} (${i.period_from} ← ${i.period_to})` +
+            (techCostValue > 0 ? ` · نصيب الفني ${techCostValue} ج.م` : '') + ` ${token}`;
+          await authedFetch('cash_ledger', { method: 'POST', body: JSON.stringify({ type: 'income', amount: companyShare, description: desc, date: today }) });
+        }
+        const { error } = await supabase.from('contracts_invoices').update({ paid: true, technician_cost: techCostValue, company_share: companyShare }).eq('id', i.id);
+        if (error) throw error;
+      }
+      load();
+    } catch (e: any) {
+      setErr(`تعذر تحديث التحصيل: ${e?.message || 'خطأ غير معروف'}`);
+    } finally { setBusy(''); }
+  };
   const copy = async (i: any) => {
     try { await navigator.clipboard.writeText(invoiceUrl(i.public_token)); setCopied(i.id); setTimeout(() => setCopied(''), 2000); } catch { window.prompt('انسخ الرابط', invoiceUrl(i.public_token)); }
   };
@@ -285,7 +329,7 @@ function ContractInvoices({ contract }: { contract: any }) {
         <input type="date" className={`${input} !w-auto`} value={from} onChange={e => setFrom(e.target.value)} />
         <input type="date" className={`${input} !w-auto`} value={to} onChange={e => setTo(e.target.value)} />
       </div>
-      <textarea className={input} rows={3} placeholder={'سطر لكل بند: الوصف، المبلغ\nمثال: صيانة شهرية - 24 وحدة، 3000'} value={linesText} onChange={e => setLinesText(e.target.value)} />
+      <textarea className={input} rows={3} placeholder={'سطر لكل بند: الوصف، المبلغ\nسطر يبدأ بـ # = عنوان قسم\nمثال:\n# الاشتراك الشهري\nصيانة شهرية - 25 وحدة، 7000\n# صيانات خارج العقد\nتغيير مواسير وحدة، 1500'} value={linesText} onChange={e => setLinesText(e.target.value)} />
       <button onClick={create} className={`${btn} bg-orange-600 text-white mt-2`}>إنشاء فاتورة ورابط</button>
       {err && <p className="text-sm text-rose-300 mt-2">{err}</p>}
       <div className="mt-3 space-y-2">
@@ -296,7 +340,11 @@ function ContractInvoices({ contract }: { contract: any }) {
               <div className="flex justify-between gap-2"><span>{i.period_from} ← {i.period_to}</span><span className="font-bold">{Number(i.total || 0).toLocaleString('ar-EG')} ج.م</span></div>
               <div className="flex flex-wrap gap-3 mt-1 text-xs">
                 <span className={revoked ? 'text-rose-300' : 'text-emerald-300'}>{revoked ? 'الرابط ملغي' : 'الرابط شغال'}</span>
-                <button className="text-orange-300" onClick={() => togglePaid(i)}>{i.paid ? 'مدفوعة (اضغط للتغيير)' : 'غير مدفوعة (اضغط للتغيير)'}</button>
+                <button className="text-orange-300" onClick={() => togglePaid(i)} disabled={!!busy}>{busy === i.id ? 'جاري التنفيذ...' : (i.paid ? 'مدفوعة (اضغط للتراجع)' : 'غير مدفوعة (اضغط للتحصيل)')}</button>
+                {!i.paid && (
+                  <input inputMode="decimal" className="bg-slate-950 border border-slate-700 text-white rounded px-2 py-1 text-xs w-32" placeholder="نصيب/مصاريف الفني" value={techCost[i.id] ?? (i.technician_cost ? String(i.technician_cost) : '')} onChange={e => setTechCost(p => ({ ...p, [i.id]: e.target.value }))} />
+                )}
+                {i.paid && <span className="text-slate-400">نصيب الفني: {Number(i.technician_cost || 0).toLocaleString('ar-EG')} ج.م · دخل الخزنة: {Number(i.company_share ?? (Number(i.total || 0) - Number(i.technician_cost || 0))).toLocaleString('ar-EG')} ج.م</span>}
                 {!revoked && <button className="text-orange-300" onClick={() => copy(i)}>{copied === i.id ? 'تم النسخ' : 'نسخ الرابط'}</button>}
                 {!revoked && <button className="text-rose-300" onClick={() => revoke(i.id)}>إلغاء الرابط</button>}
                 {i.last_viewed_at && <span className="text-slate-400">آخر فتح: {fmt(i.last_viewed_at)}</span>}
