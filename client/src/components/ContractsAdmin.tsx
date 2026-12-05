@@ -247,12 +247,15 @@ function ContractInvoices({ contract }: { contract: any }) {
 
   const create = async () => {
     setErr('');
-    const lines = linesText.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    // سطر يبدأ بـ # = عنوان قسم (بدون مبلغ). باقي السطور بنود عادية (الوصف، المبلغ).
+    const lines: any[] = linesText.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+      if (l.startsWith('#')) return { section: l.replace(/^#+\s*/, '') };
       const [description, amt] = l.split(/[,،]/).map(x => x.trim());
       return { description, amount: parseFloat(String(amt || '').replace(',', '.')) };
     });
-    if (!lines.length || lines.some(l => !l.description || !Number.isFinite(l.amount))) return setErr('اكتب كل بند في سطر: الوصف، المبلغ');
-    const total = lines.reduce((a, l) => a + l.amount, 0);
+    const isSection = (l: any) => typeof l.section === 'string';
+    if (!lines.length || lines.some(l => !isSection(l) && (!l.description || !Number.isFinite(l.amount)))) return setErr('اكتب كل بند في سطر: الوصف، المبلغ (وسطر يبدأ بـ # عنوان قسم)');
+    const total = lines.reduce((a, l) => a + (Number.isFinite(l.amount) ? l.amount : 0), 0);
     const { error: e } = await supabase.from('contracts_invoices').insert({ contract_id: contract.id, period_from: from, period_to: to, lines, total });
     if (e) return setErr(e.message);
     setLinesText(''); load();
@@ -274,7 +277,7 @@ function ContractInvoices({ contract }: { contract: any }) {
         <input type="date" className={`${input} !w-auto`} value={from} onChange={e => setFrom(e.target.value)} />
         <input type="date" className={`${input} !w-auto`} value={to} onChange={e => setTo(e.target.value)} />
       </div>
-      <textarea className={input} rows={3} placeholder={'سطر لكل بند: الوصف، المبلغ\nمثال: صيانة شهرية - 24 وحدة، 3000'} value={linesText} onChange={e => setLinesText(e.target.value)} />
+      <textarea className={input} rows={3} placeholder={'سطر لكل بند: الوصف، المبلغ\nسطر يبدأ بـ # = عنوان قسم\nمثال:\n# الاشتراك الشهري\nصيانة شهرية - 25 وحدة، 7000\n# صيانات خارج العقد\nتغيير مواسير وحدة، 1500'} value={linesText} onChange={e => setLinesText(e.target.value)} />
       <button onClick={create} className={`${btn} bg-orange-600 text-white mt-2`}>إنشاء فاتورة ورابط</button>
       {err && <p className="text-sm text-rose-300 mt-2">{err}</p>}
       <div className="mt-3 space-y-2">

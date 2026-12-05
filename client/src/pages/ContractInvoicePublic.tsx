@@ -46,9 +46,13 @@ export default function ContractInvoicePublic({ token }: { token: string }) {
         <div className={card}>
           <h2 className="font-black mb-2">البنود</h2>
           {lines.length === 0 ? <p className="text-sm text-stone-500">-</p> : lines.map((l, i) => (
-            <div key={i} className="flex justify-between gap-2 text-sm py-1 border-b border-stone-100 last:border-0">
-              <span>{l.description}</span><span className="font-bold">{money(l.amount)}</span>
-            </div>
+            l.section ? (
+              <p key={i} className={`text-sm font-black text-stone-900 border-b-2 border-orange-300 pb-1 ${i === 0 ? 'mb-1' : 'mt-4 mb-1'}`}>{l.section}</p>
+            ) : (
+              <div key={i} className="flex justify-between gap-2 text-sm py-1 border-b border-stone-100 last:border-0">
+                <span>{l.description}</span><span className="font-bold">{money(l.amount)}</span>
+              </div>
+            )
           ))}
           <div className="flex justify-between mt-3 pt-2 border-t border-stone-300 font-black">
             <span>الإجمالي</span><span>{money(data.total)}</span>
