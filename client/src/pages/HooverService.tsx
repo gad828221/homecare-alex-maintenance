@@ -163,6 +163,10 @@ export default function HooverService() {
                 ))}
               </div>
 
+              <p className="text-lg font-bold text-slate-700 mb-10 leading-relaxed">
+                عايز تعرف أكتر عن <a href="/washing-machine-service" className="text-orange-600 underline decoration-2 underline-offset-4 hover:text-orange-700">صيانة غسالات هوفر</a>؟ صفحة الخدمة فيها الأعطال الشائعة اللي بنقابلها وإزاي تحجز زيارة.
+              </p>
+
               <div className="bg-red-600 p-10 rounded-[2.5rem] text-white shadow-2xl shadow-red-900/20">
                 <h4 className="text-3xl font-black mb-4">تواصل مباشر مع الفني</h4>
                 <p className="font-bold opacity-90 mb-8 text-lg">تحدث مع مهندس الصيانة الآن واعرف تكلفة الإصلاح التقريبية مجاناً.</p>

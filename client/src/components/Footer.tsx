@@ -147,6 +147,13 @@ export default function Footer() {
 
         {/* Divider */}
         <div className="border-t border-slate-700 pt-12">
+          <nav aria-label="خدمات الأجهزة" className="text-center text-sm text-gray-300 mb-8">
+            <p className="font-semibold text-orange-400 mb-3">خدمات الأجهزة</p>
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
+              <a href="/refrigerator-service" className="hover:text-orange-400 underline underline-offset-4">صيانة الثلاجات</a>
+              <a href="/washing-machine-service" className="hover:text-orange-400 underline underline-offset-4">صيانة الغسالات</a>
+            </div>
+          </nav>
           <nav aria-label="أدلة مفيدة" className="text-center text-sm text-gray-300 mb-8">
             <p className="font-semibold text-orange-400 mb-3">أدلة مفيدة</p>
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
