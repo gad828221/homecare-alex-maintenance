@@ -111,6 +111,9 @@ export default function SamsungService() {
               </Card>
             ))}
           </div>
+          <p className="text-lg font-bold text-slate-700 mt-12 text-center leading-relaxed">
+            عايز تعرف أكتر عن <a href="/refrigerator-service" className="text-orange-600 underline decoration-2 underline-offset-4 hover:text-orange-700">صيانة ثلاجات سامسونج</a>؟ صفحة الخدمة فيها الأعطال الشائعة اللي بنقابلها وإزاي تحجز زيارة.
+          </p>
         </div>
       </section>
 

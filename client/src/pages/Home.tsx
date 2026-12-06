@@ -61,7 +61,7 @@ const deviceChooser = [
 
 const serviceCards = [
   {
-    title: "الغسالات",
+    title: "صيانة الغسالات بالإسكندرية",
     href: "/washing-machine-service",
     description: "أعطال الغسيل والعصر والصرف، نحدد المشكلة ونوضح الحل.",
     img: "/images/redesign/repair.webp",
@@ -73,7 +73,7 @@ const serviceCards = [
     eager: false,
   },
   {
-    title: "الثلاجات والديب فريزر",
+    title: "صيانة الثلاجات بالإسكندرية",
     href: "/refrigerator-service",
     description: "مشاكل التبريد والتجميد ومتابعة أداء الجهاز.",
     img: "/images/redesign/fridge.webp",
