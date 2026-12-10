@@ -21,7 +21,24 @@ export interface AreaPageData {
 
 export default function AreaPage({ data }: { data: AreaPageData }) {
   const url = `https://www.maintenanceguide.life/${data.slug}`;
+  const services = Object.values(applianceServices).map((service) => ({
+    "@type": "Service",
+    name: `${service.shortTitle} في ${data.name}`,
+    serviceType: service.shortTitle,
+    provider: { "@id": "https://www.maintenanceguide.life/#business" },
+    areaServed: [
+      { "@type": "Place", name: data.name },
+      { "@type": "City", name: "Alexandria" },
+      { "@type": "Place", name: "North Coast, Egypt" },
+    ],
+    url: `https://www.maintenanceguide.life/${service.slug}`,
+    mainEntityOfPage: url,
+  }));
   const schemas = [
+    {
+      "@context": "https://schema.org",
+      "@graph": services,
+    },
     {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
@@ -54,7 +71,7 @@ export default function AreaPage({ data }: { data: AreaPageData }) {
           <div className="container mx-auto px-4">
             <h2 className="mb-6 text-center text-3xl font-black text-slate-900">المناطق اللي بنزورها في {data.name}</h2>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{data.neighborhoods.map((n) => <div key={n} className="flex items-center gap-2 rounded-2xl bg-white p-4 font-black text-slate-800 shadow-sm"><CheckCircle className="h-5 w-5 shrink-0 text-orange-600" />{n}</div>)}</div>
-            <p className="mx-auto mt-6 max-w-3xl text-center text-lg font-bold leading-relaxed text-slate-600">لو منطقتك مش في القائمة، كلمنا وهنتأكد من إمكانية إرسال الفني.</p>
+            <p className="mx-auto mt-6 max-w-3xl text-center text-lg font-bold leading-relaxed text-slate-600">بنغطي كل مناطق الإسكندرية والساحل الشمالي. اتصل على 01278885772 لتنسيق الزيارة حسب منطقتك ونوع الجهاز.</p>
           </div>
         </section>
         <section className="bg-white py-16">
@@ -72,7 +89,7 @@ export default function AreaPage({ data }: { data: AreaPageData }) {
         </section>
         <section className="bg-white py-16">
           <div className="container mx-auto max-w-4xl px-4 text-right">
-            <h2 className="mb-6 text-3xl font-black text-slate-900">أسئلة شائعة</h2>
+            <h2 className="mb-6 text-3xl font-black text-slate-900">أسئلة شائعة عن الخدمة في {data.name}</h2>
             {data.faqs.map((f) => <div key={f.q} className="mb-5"><h3 className="mb-2 text-xl font-black text-slate-900">{f.q}</h3><p className="text-lg font-bold leading-relaxed text-slate-600">{f.a}</p></div>)}
             <a href="tel:01278885772" className="mt-4 inline-flex items-center gap-3 rounded-2xl bg-orange-600 px-8 py-5 text-lg font-black text-white shadow-xl hover:bg-orange-700"><Phone className="h-6 w-6" /> اتصل واحجز موعدك</a>
           </div>
