@@ -17,7 +17,7 @@ const WHATSAPP_MSG = `أهلًا، أنا جاي من موقع Maintenance Guide
 const WHATSAPP_URL = `https://wa.me/201558625259?text=${encodeURIComponent(WHATSAPP_MSG)}`;
 
 const PUBLIC_PATHS = new Set([
-  '/', '/login', '/invoice', '/pickup-receipt', '/feedback', '/track',
+  '/', '/privacy', '/login', '/invoice', '/pickup-receipt', '/feedback', '/track',
   '/samsung-service', '/lg-service', '/sharp-service',
   '/toshiba-service', '/zanussi-service', '/unionaire-service',
   '/fresh-service', '/white-whale-service', '/ariston-service',
@@ -26,6 +26,7 @@ const PUBLIC_PATHS = new Set([
   '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling'
 ]);
 
+const Privacy = lazy(() => import("./pages/Privacy"));
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/LoginPage"));
 const TechPortal = lazy(() => import("./pages/TechnicianPortal"));
@@ -73,6 +74,7 @@ function Router() {
     <Suspense fallback={<LoadingFallback />}>
       <Switch>
         <Route path="/" component={Home} />
+        <Route path="/privacy" component={Privacy} />
         <Route path="/samsung-service" component={SamsungService} />
         <Route path="/lg-service" component={LGService} />
         <Route path="/sharp-service" component={SharpService} />
