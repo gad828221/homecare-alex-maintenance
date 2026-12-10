@@ -55,6 +55,23 @@ export function buildUserData(input: UserDataInput): Record<string, unknown> | u
 }
 
 
+function readBookingFieldsFromDom(): Record<string, unknown> | undefined {
+  try {
+    if (typeof document === 'undefined') return undefined;
+    const valueOf = (name: string): string | undefined => {
+      const element = document.querySelector('input[name="' + name + '"]') as HTMLInputElement | null;
+      return element && typeof element.value === 'string' ? element.value : undefined;
+    };
+    return buildUserData({
+      name: valueOf('customer_name'),
+      phone: valueOf('phone'),
+      address: valueOf('address'),
+    });
+  } catch {
+    return undefined;
+  }
+}
+
 export function trackPhoneClick(): void {
   if (typeof window === 'undefined') return;
   const trackingWindow = window as TrackingWindow;
@@ -107,10 +124,11 @@ export function trackBookingConversion(
   };
   trackingWindow.dataLayer = trackingWindow.dataLayer || [];
   trackingWindow.dataLayer.push(event);
+  const effectiveUserData = userData || readBookingFieldsFromDom();
   if (typeof trackingWindow.gtag === 'function') {
-    if (userData) {
+    if (effectiveUserData) {
       try {
-        trackingWindow.gtag('set', 'user_data', userData);
+        trackingWindow.gtag('set', 'user_data', effectiveUserData);
       } catch {
         // لا نوقف التحويل أو إرسال الطلب أبدًا
       }
