@@ -143,7 +143,7 @@ export default function ApplianceService({ service }: { service: ApplianceServic
     "@type": "Service",
     name: service.shortTitle + " بالإسكندرية",
     serviceType: "Appliance Repair Service",
-    provider: { "@type": "LocalBusiness", name: "Maintenance Guide", telephone: "+201278885772" },
+    provider: { "@id": "https://www.maintenanceguide.life/#business" },
     areaServed: { "@type": "City", name: "Alexandria" },
     description: service.description,
     url: `https://www.maintenanceguide.life/${service.slug}`,
