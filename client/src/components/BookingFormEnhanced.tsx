@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { sendExternalPush } from "../utils/pushNotifications";
-import { buildUserData, trackBookingConversion } from "../utils/adTracking";
+import { trackBookingConversion } from "../utils/adTracking";
 import { DEVICE_TYPES, BRAND_OPTIONS } from "../constants/catalog";
 
 const supabaseUrl = 'https://hjrnfsdvrrwgyppqhwml.supabase.co';
@@ -94,11 +94,6 @@ export default function BookingFormEnhanced() {
             brand: finalBrand,
             transaction_id: orderNumber,
           },
-          buildUserData({
-            name: formData.customer_name,
-            phone: formData.phone,
-            address: formData.address,
-          }),
         );
         
         const publicOrderMessage = `عميل جديد: ${formData.customer_name}\nالجهاز: ${finalDeviceType}\nالعنوان: ${formData.address}\nرقم الأوردر: ${orderNumber}`;
