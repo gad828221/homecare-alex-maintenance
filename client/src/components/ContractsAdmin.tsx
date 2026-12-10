@@ -266,6 +266,21 @@ const visitWaUrl = (contract: any, v: any) => {
 };
 const invoiceUrl = (token: string) => `${window.location.origin}/invoice?c=${token}`;
 
+// رقم واتساب دولي من رقم العقد المحلي (01149025440 ← 201149025440)
+const waNumber = (phone?: string | null) => {
+  const d = String(phone || '').replace(/\D/g, '').replace(/^00/, '');
+  if (!d) return '';
+  if (d.startsWith('20')) return d;
+  return d.startsWith('0') ? '20' + d.slice(1) : '20' + d;
+};
+// رسالة واتساب جاهزة لفاتورة العقد. بتتبعت يدوياً من البرنامج، مفيش أي إرسال أوتوماتيك.
+const invoiceWaText = (contract: any, i: any) => {
+  const total = Number(i.total || 0).toLocaleString('en-US');
+  const period = `${i.period_from || ''} ← ${i.period_to || ''}`;
+  return `أهلاً ${contract.customer_name}\nفاتورة عقد ${contract.title}\nالفترة: ${period}\nالإجمالي: ${total} ج.م\nتفاصيل الفاتورة من هنا:\n${invoiceUrl(i.public_token)}\nشكراً لثقتكم، Maintenance Guide.`;
+};
+const invoiceWaHref = (contract: any, i: any) => `https://wa.me/${waNumber(contract.phone)}?text=${encodeURIComponent(invoiceWaText(contract, i))}`;
+
 function ContractInvoices({ contract, userRole }: { contract: any; userRole?: string | null }) {
   const [list, setList] = useState<any[]>([]);
   const [from, setFrom] = useState(monthStart());
@@ -275,6 +290,8 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
   const [copied, setCopied] = useState('');
   const [techCost, setTechCost] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState('');
+  const [copiedMsg, setCopiedMsg] = useState('');
+  const waPhone = waNumber(contract.phone);
 
   const load = useCallback(async () => {
     const { data } = await supabase.from('contracts_invoices').select('*').eq('contract_id', contract.id).order('created_at', { ascending: false });
@@ -342,6 +359,11 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
       setErr(`تعذر تحديث التحصيل: ${e?.message || 'خطأ غير معروف'}`);
     } finally { setBusy(''); }
   };
+  // نسخ نص رسالة الواتساب (نفس الرسالة اللي زر «إرسال واتساب» بيفتحها)
+  const copyMsg = async (i: any) => {
+    const text = invoiceWaText(contract, i);
+    try { await navigator.clipboard.writeText(text); setCopiedMsg(i.id); setTimeout(() => setCopiedMsg(''), 2000); } catch { window.prompt('انسخ الرسالة', text); }
+  };
   const copy = async (i: any) => {
     try { await navigator.clipboard.writeText(invoiceUrl(i.public_token)); setCopied(i.id); setTimeout(() => setCopied(''), 2000); } catch { window.prompt('انسخ الرابط', invoiceUrl(i.public_token)); }
   };
@@ -371,6 +393,11 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
                 )}
                 {i.paid && <span className="text-slate-400">نصيب الفني: {Number(i.technician_cost || 0).toLocaleString('ar-EG')} ج.م · دخل الخزنة: {Number(i.company_share ?? (Number(i.total || 0) - Number(i.technician_cost || 0))).toLocaleString('ar-EG')} ج.م</span>}
                 {!revoked && <button className="text-orange-300" onClick={() => copy(i)}>{copied === i.id ? 'تم النسخ' : 'نسخ الرابط'}</button>}
+                {!revoked && (waPhone
+                  ? <a className="text-emerald-300 font-bold" target="_blank" rel="noreferrer" href={invoiceWaHref(contract, i)}>إرسال واتساب</a>
+                  : <button type="button" disabled title="رقم تليفون العميل غير مسجل — أضفه من بيانات العقد أولاً" className="text-slate-500 cursor-not-allowed">إرسال واتساب</button>)}
+                {!revoked && <button className="text-orange-300" onClick={() => copyMsg(i)}>{copiedMsg === i.id ? 'تم نسخ الرسالة' : 'نسخ الرسالة'}</button>}
+                {!revoked && !waPhone && <span className="text-amber-300">رقم تليفون العميل غير مسجل، الزر معطّل — أضف الرقم من بيانات العقد</span>}
                 {!revoked && <button className="text-rose-300" onClick={() => revoke(i.id)}>إلغاء الرابط</button>}
                 {i.last_viewed_at && <span className="text-slate-400">آخر فتح: {fmt(i.last_viewed_at)}</span>}
               </div>
