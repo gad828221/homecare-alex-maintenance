@@ -135,60 +135,98 @@
       }
     </style>
 
-    <!-- Structured Data (JSON-LD) for Local Business -->
+    <!-- Structured Data (JSON-LD): organization, unified 24-hour intake, and physical branches -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "LocalBusiness",
-      "name": "Maintenance Guide - مركز صيانة أجهزة منزلية",
-      "image": "https://www.maintenanceguide.life/logo.png",
-      "@id": "https://www.maintenanceguide.life/#business",
-      "url": "https://www.maintenanceguide.life/",
-      "telephone": "+201278885772",
-      "priceRange": "$$",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "6 شارع عزيز كحيل، متفرع من محمد باشا سعيد، سان ستيفانو",
-        "addressLocality": "الإسكندرية",
-        "addressRegion": "الإسكندرية",
-        "postalCode": "21532",
-        "addressCountry": "EG"
-      },
-      "geo": {
-        "@type": "GeoCoordinates",
-        "latitude": 31.2446596,
-        "longitude": 29.9691632
-      },
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "telephone": "+201278885772",
-        "contactType": "customer service",
-        "areaServed": "Alexandria, Egypt",
-        "availableLanguage": "ar",
-        "hoursAvailable": {
-          "@type": "OpeningHoursSpecification",
-          "dayOfWeek": [
-            "Monday",
-            "Tuesday",
-            "Wednesday",
-            "Thursday",
-            "Friday",
-            "Saturday",
-            "Sunday"
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://www.maintenanceguide.life/#business",
+          "name": "Maintenance Guide",
+          "url": "https://www.maintenanceguide.life/",
+          "logo": "https://www.maintenanceguide.life/logo.png",
+          "telephone": "+201278885772",
+          "contactPoint": {
+            "@type": "ContactPoint",
+            "telephone": "+201278885772",
+            "contactType": "customer service and 24-hour order intake",
+            "areaServed": ["Alexandria, Egypt", "North Coast, Egypt"],
+            "availableLanguage": "ar",
+            "hoursAvailable": {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+              "opens": "00:00",
+              "closes": "23:59"
+            }
+          },
+          "areaServed": [
+            { "@type": "City", "name": "Alexandria", "addressCountry": "EG" },
+            { "@type": "Place", "name": "North Coast, Egypt" }
           ],
-          "opens": "00:00",
-          "closes": "23:59"
+          "sameAs": [
+            "https://wa.me/201558625259",
+            "https://www.facebook.com/Maintenance.Guide",
+            "https://www.instagram.com/maintenanceguide",
+            "https://www.tiktok.com/@maintenance.guide",
+            "https://www.youtube.com/@maintenance-guide"
+          ]
+        },
+        {
+          "@type": "LocalBusiness",
+          "@id": "https://www.maintenanceguide.life/#branch-san-stefano",
+          "name": "Maintenance Guide - San Stefano",
+          "parentOrganization": { "@id": "https://www.maintenanceguide.life/#business" },
+          "url": "https://www.maintenanceguide.life/",
+          "image": "https://www.maintenanceguide.life/logo.png",
+          "telephone": "+201278885772",
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "6 شارع عزيز كحيل، متفرع من شارع محمد باشا سعيد، سان ستيفانو",
+            "addressLocality": "الإسكندرية",
+            "addressRegion": "الإسكندرية",
+            "postalCode": "21532",
+            "addressCountry": "EG"
+          },
+          "geo": { "@type": "GeoCoordinates", "latitude": 31.2446596, "longitude": 29.9691632 },
+          "areaServed": ["Alexandria, Egypt", "North Coast, Egypt"],
+          "openingHoursSpecification": [{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "09:00", "closes": "23:59"
+          }]
+        },
+        {
+          "@type": "LocalBusiness",
+          "@id": "https://www.maintenanceguide.life/#branch-mandara",
+          "name": "Maintenance Guide - فرع المندرة",
+          "parentOrganization": { "@id": "https://www.maintenanceguide.life/#business" },
+          "telephone": "+201278885772",
+          "address": { "@type": "PostalAddress", "streetAddress": "شارع ٤٥ بحري", "addressLocality": "المندرة، الإسكندرية", "addressCountry": "EG" },
+          "geo": { "@type": "GeoCoordinates", "latitude": 31.271558, "longitude": 29.999853 },
+          "areaServed": ["Alexandria, Egypt", "North Coast, Egypt"],
+          "openingHoursSpecification": [{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "09:00", "closes": "23:59"
+          }]
+        },
+        {
+          "@type": "LocalBusiness",
+          "@id": "https://www.maintenanceguide.life/#branch-sidi-bishr",
+          "name": "Maintenance Guide - فرع سيدي بشر",
+          "parentOrganization": { "@id": "https://www.maintenanceguide.life/#business" },
+          "telephone": "+201278885772",
+          "address": { "@type": "PostalAddress", "streetAddress": "شارع العاشر من رمضان", "addressLocality": "سيدي بشر، الإسكندرية", "addressCountry": "EG" },
+          "geo": { "@type": "GeoCoordinates", "latitude": 31.259232, "longitude": 30.002422 },
+          "areaServed": ["Alexandria, Egypt", "North Coast, Egypt"],
+          "openingHoursSpecification": [{
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "09:00", "closes": "23:59"
+          }]
         }
-      },
-      "sameAs": [
-        "https://wa.me/201558625259",
-        "https://www.facebook.com/Maintenance.Guide",
-        "https://www.instagram.com/maintenanceguide",
-        "https://www.tiktok.com/@maintenance.guide",
-        "https://www.youtube.com/@maintenance-guide"
-      ],
-      "hasMap": "https://www.google.com/maps/place/Maintenance+Guide/@31.2446596,29.9691632,17z/data=!3m1!4b1!4m6!3m5!1s0x14f5db723bebbd65:0xd4108ebedaac095e!8m2!3d31.2446596!4d29.9691632!16s%2Fg%2F11sc_zt403",
-      "areaServed": "Alexandria, Egypt"
+      ]
     }
     </script>
 
@@ -199,4 +237,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
