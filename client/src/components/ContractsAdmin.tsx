@@ -394,8 +394,8 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
                 {i.paid && <span className="text-slate-400">نصيب الفني: {Number(i.technician_cost || 0).toLocaleString('ar-EG')} ج.م · دخل الخزنة: {Number(i.company_share ?? (Number(i.total || 0) - Number(i.technician_cost || 0))).toLocaleString('ar-EG')} ج.م</span>}
                 {!revoked && <button className="text-orange-300" onClick={() => copy(i)}>{copied === i.id ? 'تم النسخ' : 'نسخ الرابط'}</button>}
                 {!revoked && (waPhone
-                  ? <a className="text-emerald-300 font-bold" target="_blank" rel="noreferrer" href={invoiceWaHref(contract, i)}>إرسال واتساب</a>
-                  : <button type="button" disabled title="رقم تليفون العميل غير مسجل — أضفه من بيانات العقد أولاً" className="text-slate-500 cursor-not-allowed">إرسال واتساب</button>)}
+                  ? <a className="rounded-md bg-orange-600 text-white px-2 py-0.5 font-bold hover:bg-orange-500" target="_blank" rel="noreferrer" href={invoiceWaHref(contract, i)}>إرسال واتساب</a>
+                  : <button type="button" disabled title="رقم تليفون العميل غير مسجل — أضفه من بيانات العقد أولاً" className="rounded-md bg-slate-800 text-slate-500 px-2 py-0.5 font-bold cursor-not-allowed">إرسال واتساب</button>)}
                 {!revoked && <button className="text-orange-300" onClick={() => copyMsg(i)}>{copiedMsg === i.id ? 'تم نسخ الرسالة' : 'نسخ الرسالة'}</button>}
                 {!revoked && !waPhone && <span className="text-amber-300">رقم تليفون العميل غير مسجل، الزر معطّل — أضف الرقم من بيانات العقد</span>}
                 {!revoked && <button className="text-rose-300" onClick={() => revoke(i.id)}>إلغاء الرابط</button>}
