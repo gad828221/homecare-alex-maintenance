@@ -164,6 +164,7 @@ export default function Footer() {
             </div>
           </nav>
           <div className="text-center text-gray-400 text-sm mb-8">
+            <a href="/privacy" className="mb-3 inline-block font-semibold text-gray-200 underline underline-offset-4 hover:text-orange-400">الخصوصية</a>
             <p>&copy; 2026 Maintenance Guide - جميع الحقوق محفوظة</p>
           </div>
 
