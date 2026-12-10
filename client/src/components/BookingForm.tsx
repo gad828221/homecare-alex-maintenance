@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { sendExternalPush } from "../utils/pushNotifications";
-import { trackBookingConversion, trackBookingStart } from "../utils/adTracking";
+import { buildUserData, trackBookingConversion, trackBookingStart } from "../utils/adTracking";
 import { DEVICE_TYPES, BRAND_OPTIONS } from "../constants/catalog";
 import { createClient } from '@supabase/supabase-js';
 
@@ -134,11 +134,18 @@ export default function BookingForm({ defaultService, title, description }: Book
         setOrderNumber(newOrderNumber);
         setSubmitMessage("تم استلام طلبك بنجاح، وسيتواصل معك فريق استقبال الطلبات لتأكيد الموعد.");
         setStep(4);
-        trackBookingConversion({
-          device_type: finalDeviceType,
-          brand: finalBrand,
-          transaction_id: newOrderNumber,
-        });
+        trackBookingConversion(
+          {
+            device_type: finalDeviceType,
+            brand: finalBrand,
+            transaction_id: newOrderNumber,
+          },
+          buildUserData({
+            name: formData.customer_name,
+            phone: formData.phone,
+            address: formData.address,
+          }),
+        );
 
         const publicOrderMessage = `عميل جديد: ${formData.customer_name}\nالجهاز: ${finalDeviceType}\nالعنوان: ${formData.address}\nرقم الأوردر: ${newOrderNumber}`;
         // استهداف مباشر للاشتراكات الإدارية الحالية؛ لا نعتمد على وسوم الدور القديمة.
