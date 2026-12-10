@@ -352,6 +352,8 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
   const [copied, setCopied] = useState('');
   const [techCost, setTechCost] = useState<Record<string, string>>({});
   const [includeSub, setIncludeSub] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [createdMsg, setCreatedMsg] = useState('');
   const [busy, setBusy] = useState('');
   const [copiedMsg, setCopiedMsg] = useState('');
   const waPhone = waNumber(contract.phone);
@@ -384,11 +386,24 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
     lines.push(...extra);
     if (!lines.some(l => !isSection(l))) return setErr('مفيش بنود: فعّل بند الاشتراك أو اكتب بند إضافي');
     const total = lines.reduce((a, l) => a + (Number.isFinite(l.amount) ? l.amount : 0), 0);
-    const { data: lastNo } = await supabase.from('contracts_invoices').select('invoice_no').not('invoice_no', 'is', null).order('invoice_no', { ascending: false }).limit(1);
-    const nextNo = Number((lastNo && lastNo[0] && lastNo[0].invoice_no) || 0) + 1;
-    const { error: e } = await supabase.from('contracts_invoices').insert({ contract_id: contract.id, period_from: from, period_to: to, lines, total, invoice_no: nextNo });
-    if (e) return setErr(e.message);
-    setLinesText(''); load();
+    // فاتورة واحدة لكل عقد في نفس الفترة: فاتورة ديسمبر ٥٠٠٠ موجودة بالفعل ومينفعش تتكرر
+    const { data: dup } = await supabase.from('contracts_invoices').select('id,invoice_no').eq('contract_id', contract.id).eq('period_from', from).eq('period_to', to).limit(1);
+    if (dup && dup.length) return setErr(`فيه فاتورة بالفعل لنفس الفترة${dup[0].invoice_no ? ` (رقم ${dup[0].invoice_no})` : ''} — راجع الفاتورة الموجودة بدل ما تعمل واحدة تانية.`);
+    setCreating(true); setCreatedMsg('');
+    try {
+      // رقم الفاتورة بيتولد من الداتابيز نفسها (default nextval + unique index)، مش من الشاشة
+      const { data: row, error: e } = await supabase.from('contracts_invoices')
+        .insert({ contract_id: contract.id, period_from: from, period_to: to, lines, total })
+        .select('id,invoice_no').single();
+      if (e) {
+        if (String((e as any).code) === '23505') setErr('مش مسموح بفاتورتين لنفس العقد في نفس الفترة، أو رقم فاتورة مكرر — راجع الفواتير الموجودة.');
+        else setErr(e.message);
+        return;
+      }
+      setLinesText('');
+      if (row && row.invoice_no) setCreatedMsg(`تم إنشاء الفاتورة رقم ${row.invoice_no}`);
+      load();
+    } finally { setCreating(false); }
   };
   const revoke = async (id: string) => {
     if (!window.confirm('إلغاء رابط الفاتورة؟ العميل لن يستطيع فتحه بعد ذلك.')) return;
@@ -455,7 +470,8 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
       {subValue > 0 && <label className="flex items-center gap-2 text-xs text-slate-200 mb-2"><input type="checkbox" checked={includeSub} onChange={e => setIncludeSub(e.target.checked)} />تضمين بند الاشتراك: {subLine} — {subValue.toLocaleString('ar-EG')} ج.م</label>}
       {subValue <= 0 && <p className="text-xs text-amber-300 mb-2">قيمة الشهر مش محددة في العقد — اضغط «تعديل بيانات العقد» واكتبها عشان بند الاشتراك يتولّد أوتوماتيك.</p>}
       <textarea className={input} rows={3} placeholder={'بنود إضافية (اختياري): سطر لكل بند الوصف، المبلغ\nسطر يبدأ بـ # = عنوان قسم\nمثال:\n# صيانات خارج العقد\nتغيير مواسير وحدة، 1500'} value={linesText} onChange={e => setLinesText(e.target.value)} />
-      <button onClick={create} className={`${btn} bg-orange-600 text-white mt-2`}>إنشاء فاتورة ورابط</button>
+      <button onClick={create} disabled={creating} className={`${btn} bg-orange-600 text-white mt-2 disabled:opacity-60`}>{creating ? 'جاري الإنشاء...' : 'إنشاء فاتورة ورابط'}</button>
+      {createdMsg && <p className="text-xs font-bold text-emerald-300 mt-2">{createdMsg}</p>}
       {err && <p className="text-sm text-rose-300 mt-2">{err}</p>}
       <div className="mt-3 space-y-2">
         {list.map(i => {
@@ -485,4 +501,4 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
       </div>
     </div>
   );
-    }
+}
