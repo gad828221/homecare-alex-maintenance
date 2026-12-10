@@ -9,12 +9,17 @@ const money = (n: any) => `${Number(n || 0).toLocaleString('ar-EG')} ج.م`;
 export default function ContractInvoicePublic({ token }: { token: string }) {
   const [data, setData] = useState<any>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'none'>('loading');
+  const [invoiceNo, setInvoiceNo] = useState<number | null>(null);
 
   useEffect(() => {
     let alive = true;
     supabase.rpc('get_public_contract_invoice', { p_token: token }).then(({ data: d, error }) => {
       if (!alive) return;
       if (error || !d) setState('none'); else { setData(d); setState('ok'); }
+    });
+    // رقم الفاتورة المتسلسل من دالة منفصلة (إضافية، مش بتلمس الدالة القديمة)
+    supabase.rpc('get_contract_invoice_no', { p_token: token }).then(({ data: n }) => {
+      if (alive) setInvoiceNo(typeof n === 'number' ? n : null);
     });
     return () => { alive = false; };
   }, [token]);
@@ -40,6 +45,7 @@ export default function ContractInvoicePublic({ token }: { token: string }) {
           <h1 className="font-black text-xl mt-1">فاتورة عقد الصيانة</h1>
           <p className="text-sm mt-2">{data.customer}</p>
           <p className="text-sm text-stone-600">{data.contract}</p>
+          {invoiceNo != null && <p className="text-xs font-bold text-stone-700 mt-1">فاتورة رقم {invoiceNo}</p>}
           <p className="text-xs text-stone-500 mt-1">الفترة: {fmtDate(data.period_from)} إلى {fmtDate(data.period_to)}</p>
         </div>
 

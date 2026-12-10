@@ -9,6 +9,7 @@ const box = 'bg-slate-900 rounded-xl p-4 border border-slate-800';
 const input = 'w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-3 py-2 text-sm';
 const btn = 'rounded-lg px-4 py-2 text-sm font-bold';
 const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString('ar-EG', { dateStyle: 'medium', timeStyle: 'short' }) : '-');
+const todayCairo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 type Props = { technicians: any[]; userRole?: string | null };
 
@@ -38,7 +39,13 @@ export default function ContractsAdmin({ technicians, userRole }: Props) {
     setMsg(e ? `تعذر الحذف: ${e.message}` : 'تم حذف البيانات التجريبية'); setSelected(null); load();
   };
 
-  if (selected) return <ContractDetail contract={selected} technicians={technicians} userRole={userRole} onBack={() => { setSelected(null); load(); }} />;
+  // إعادة قراءة العقد بعد أي تعديل على بياناته، عشان الشاشة والفاتورة ياخدوا القيم الجديدة
+  const refreshSelected = async (id: string) => {
+    const { data } = await supabase.from('contracts_contracts').select('*, contracts_units(id), contracts_visits(id,status,scheduled_date)').eq('id', id).single();
+    if (data) setSelected(data);
+    load();
+  };
+  if (selected) return <ContractDetail contract={selected} technicians={technicians} userRole={userRole} onBack={() => { setSelected(null); load(); }} onSaved={() => refreshSelected(selected.id)} />;
 
   return (
     <div className="space-y-4" dir="rtl">
@@ -63,6 +70,7 @@ export default function ContractsAdmin({ technicians, userRole }: Props) {
                 <span className="text-xs px-2 py-1 rounded-full bg-orange-500/20 text-orange-300">{c.status === 'active' ? 'ساري' : c.status}</span></div>
               <p className="text-sm text-slate-300 mt-1">{c.title}</p>
               <p className="text-xs text-slate-400 mt-2">{(c.contracts_units || []).length} وحدة · {visits.filter((v: any) => v.status === 'done').length} زيارة تمت · {visits.filter((v: any) => v.status === 'scheduled').length} مجدولة</p>
+              {c.next_visit_date && <p className={`text-xs font-bold mt-1 ${String(c.next_visit_date).slice(0, 10) <= todayCairo() ? 'text-rose-300' : 'text-slate-300'}`}>الزيارة الشهرية: {String(c.next_visit_date).slice(0, 10)}{String(c.next_visit_date).slice(0, 10) <= todayCairo() ? ' · مستحقة' : ''}</p>}
               <p className="text-xs font-bold text-orange-300 mt-2">{(() => { const nv = visits.filter((v: any) => v.status === 'scheduled').sort((x: any, y: any) => String(x.scheduled_date).localeCompare(String(y.scheduled_date)))[0]; return nv ? `الزيارة القادمة: ${String(nv.scheduled_date).slice(0, 10)} ← افتح العقد للتفاصيل` : 'افتح العقد ← تعيين زيارة فني'; })()}</p>
             </button>
           );
@@ -129,7 +137,7 @@ function NewContractForm({ onDone }: { onDone: () => void }) {
   );
 }
 
-function ContractDetail({ contract, technicians, userRole, onBack }: { contract: any; technicians: any[]; userRole?: string | null; onBack: () => void }) {
+function ContractDetail({ contract, technicians, userRole, onBack, onSaved }: { contract: any; technicians: any[]; userRole?: string | null; onBack: () => void; onSaved?: () => void }) {
   const [units, setUnits] = useState<any[]>([]);
   const [visits, setVisits] = useState<any[]>([]);
   const [vunits, setVunits] = useState<Record<string, any[]>>({});
@@ -139,6 +147,27 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
   const [newUnit, setNewUnit] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState('');
+  // تعديل بيانات العقد: الاسم والتليفون والعنوان وقيمة الشهر وعدد الزيارات والزيارة القادمة
+  const [editing, setEditing] = useState(false);
+  const [ef, setEf] = useState({ customer_name: contract.customer_name || '', phone: contract.phone || '', address: contract.address || '', monthly_value: contract.monthly_value != null ? String(contract.monthly_value) : '', visits_per_month: contract.visits_per_month != null ? String(contract.visits_per_month) : '', next_visit_date: contract.next_visit_date || '' });
+  const setE = (k: string, v: string) => setEf(p => ({ ...p, [k]: v }));
+  const saveEdit = async () => {
+    setErr('');
+    if (!ef.customer_name.trim()) return setErr('اسم العميل مطلوب');
+    const digits = String(ef.phone).replace(/\D/g, '');
+    if (ef.phone.trim() && (digits.length < 8 || digits.length > 13)) return setErr('رقم التليفون غير صحيح');
+    const mv = ef.monthly_value.trim() === '' ? null : Number(String(ef.monthly_value).replace(',', '.'));
+    if (mv !== null && !Number.isFinite(mv)) return setErr('قيمة الشهر لازم تكون رقم');
+    const vpm = ef.visits_per_month.trim() === '' ? null : parseInt(ef.visits_per_month, 10);
+    if (vpm !== null && (!Number.isFinite(vpm) || vpm < 1 || vpm > 10)) return setErr('عدد الزيارات من 1 إلى 10');
+    const { error: e } = await supabase.from('contracts_contracts').update({
+      customer_name: ef.customer_name.trim(), phone: ef.phone.trim() || null, address: ef.address.trim() || null,
+      monthly_value: mv, visits_per_month: vpm, next_visit_date: ef.next_visit_date || null,
+    }).eq('id', contract.id);
+    if (e) return setErr(e.message);
+    setEditing(false);
+    onSaved?.();
+  };
 
   const load = useCallback(async () => {
     const [u, v] = await Promise.all([
@@ -179,6 +208,14 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
   const monthCount: Record<string, number> = {};
   visits.filter(v => v.status === 'done' && String(v.completed_at || v.scheduled_date || '').slice(0, 7) === monthKey)
     .forEach(v => (vunits[v.id] || []).forEach((vu: any) => { monthCount[vu.unit_id] = (monthCount[vu.unit_id] || 0) + 1; }));
+  // «زيارة الشهر»: تملّي التاريخ والوحدات وآخر فني فقط — الإنشاء لسه محتاج ضغطة «تعيين الزيارة»
+  const fillMonthVisit = () => {
+    const lastTech = visits.find(v => v.technician_id)?.technician_id;
+    setDate(todayCairo());
+    setPicked(null);
+    if (lastTech) setTechId(String(lastTech));
+    setErr('');
+  };
   const isPicked = (id: string) => picked === null ? true : picked.includes(id);
   const togglePick = (id: string) => {
     const activeIds = units.filter(u => u.active !== false).map(u => u.id);
@@ -190,9 +227,29 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
     <div className="space-y-4" dir="rtl">
       <button onClick={onBack} className={`${btn} bg-slate-800 text-slate-200`}>← رجوع</button>
       <div className={box}>
-        <h2 className="text-lg font-black text-white">{contract.customer_name}</h2>
-        <p className="text-sm text-slate-300">{contract.title}</p>
-        <p className="text-xs text-slate-400 mt-1">{contract.phone || 'بدون تليفون'} · {contract.address || 'بدون عنوان'}</p>
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-black text-white">{contract.customer_name}</h2>
+            <p className="text-sm text-slate-300">{contract.title}</p>
+            <p className="text-xs text-slate-400 mt-1">{contract.phone || 'بدون تليفون'} · {contract.address || 'بدون عنوان'}</p>
+            <p className="text-xs text-slate-300 mt-1">قيمة الشهر: <b>{contract.monthly_value != null ? `${Number(contract.monthly_value).toLocaleString('ar-EG')} ج.م` : 'غير محددة'}</b> · الزيارات: <b>{contract.visits_per_month != null ? contract.visits_per_month : '—'}</b> في الشهر</p>
+            <p className={`text-xs mt-1 ${contract.next_visit_date && String(contract.next_visit_date).slice(0, 10) <= todayCairo() ? 'text-rose-300 font-bold' : 'text-slate-300'}`}>الزيارة القادمة: {contract.next_visit_date ? String(contract.next_visit_date).slice(0, 10) : 'غير محددة'}{contract.next_visit_date && String(contract.next_visit_date).slice(0, 10) <= todayCairo() ? ' · مستحقة' : ''}</p>
+          </div>
+          <button type="button" onClick={() => setEditing(v => !v)} className={`${btn} bg-slate-800 text-orange-200`}>{editing ? 'إغلاق التعديل' : 'تعديل بيانات العقد'}</button>
+        </div>
+        {editing && <div className="mt-3 space-y-2 rounded-lg border border-slate-700 p-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <input className={input} placeholder="اسم العميل *" value={ef.customer_name} onChange={e => setE('customer_name', e.target.value)} />
+            <input className={input} inputMode="tel" placeholder="التليفون (بيستخدمه زر الواتساب)" value={ef.phone} onChange={e => setE('phone', e.target.value)} />
+            <input className={input} placeholder="العنوان / الموقع" value={ef.address} onChange={e => setE('address', e.target.value)} />
+            <input className={input} inputMode="decimal" placeholder="قيمة الشهر (ج.م)" value={ef.monthly_value} onChange={e => setE('monthly_value', e.target.value)} />
+            <input className={input} inputMode="numeric" placeholder="عدد الزيارات في الشهر" value={ef.visits_per_month} onChange={e => setE('visits_per_month', e.target.value)} />
+            <input type="date" className={input} value={ef.next_visit_date} onChange={e => setE('next_visit_date', e.target.value)} />
+          </div>
+          <p className="text-[11px] text-slate-400">«الزيارة القادمة» بتظهر في «مطلوب الآن» في اللوحة لما يحين تاريخها.</p>
+          <button type="button" onClick={saveEdit} className={`${btn} bg-orange-600 text-white`}>حفظ بيانات العقد</button>
+        </div>}
+        {err && editing && <p className="text-sm text-rose-300 mt-2">{err}</p>}
         {contract.details && <p className="text-sm text-slate-300 mt-2 whitespace-pre-line">{contract.details}</p>}
         {contract.internal_notes && <p className="text-xs text-amber-300 mt-2">ملاحظة داخلية: {contract.internal_notes}</p>}
       </div>
@@ -202,7 +259,11 @@ function ContractDetail({ contract, technicians, userRole, onBack }: { contract:
         <div className="flex gap-2 mt-3"><input className={input} placeholder="وحدة جديدة: الاسم، الحصان، المكان" value={newUnit} onChange={e => setNewUnit(e.target.value)} /><button onClick={addUnit} className={`${btn} bg-slate-800 text-white`}>إضافة</button></div>
       </div>
       <div className={box}>
-        <h3 className="font-bold text-white mb-2">زيارة جديدة</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <h3 className="font-bold text-white">زيارة جديدة</h3>
+          <button type="button" onClick={fillMonthVisit} className={`${btn} bg-slate-800 text-orange-200`}>زيارة الشهر</button>
+        </div>
+        <p className="text-[11px] text-slate-400 mb-2">«زيارة الشهر» بتملّي التاريخ النهاردة وكل الوحدات النشطة وآخر فني — راجعها واضغط «تعيين الزيارة» عشان تتسجل.</p>
         <div className="flex flex-wrap gap-2">
           <input type="date" className={`${input} !w-auto`} value={date} onChange={e => setDate(e.target.value)} />
           <select className={`${input} !w-auto`} value={techId} onChange={e => setTechId(e.target.value)}><option value="">اختر الفني</option>{technicians.filter(t => t.is_active !== false).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</select>
@@ -277,7 +338,8 @@ const waNumber = (phone?: string | null) => {
 const invoiceWaText = (contract: any, i: any) => {
   const total = Number(i.total || 0).toLocaleString('en-US');
   const period = `${i.period_from || ''} ← ${i.period_to || ''}`;
-  return `أهلاً ${contract.customer_name}\nفاتورة عقد ${contract.title}\nالفترة: ${period}\nالإجمالي: ${total} ج.م\nتفاصيل الفاتورة من هنا:\n${invoiceUrl(i.public_token)}\nشكراً لثقتكم، Maintenance Guide.`;
+  const no = i.invoice_no ? `فاتورة رقم ${i.invoice_no}\n` : '';
+  return `أهلاً ${contract.customer_name}\n${no}فاتورة عقد ${contract.title}\nالفترة: ${period}\nالإجمالي: ${total} ج.م\nتفاصيل الفاتورة من هنا:\n${invoiceUrl(i.public_token)}\nشكراً لثقتكم، Maintenance Guide.`;
 };
 const invoiceWaHref = (contract: any, i: any) => `https://wa.me/${waNumber(contract.phone)}?text=${encodeURIComponent(invoiceWaText(contract, i))}`;
 
@@ -289,6 +351,7 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
   const [err, setErr] = useState('');
   const [copied, setCopied] = useState('');
   const [techCost, setTechCost] = useState<Record<string, string>>({});
+  const [includeSub, setIncludeSub] = useState(true);
   const [busy, setBusy] = useState('');
   const [copiedMsg, setCopiedMsg] = useState('');
   const waPhone = waNumber(contract.phone);
@@ -299,18 +362,31 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
   }, [contract.id]);
   useEffect(() => { load(); }, [load]);
 
+  // بند الاشتراك بيتولّد من بيانات العقد (قيمة الشهر + عدد الزيارات)، والزيارات الإضافية بتتكتب بإيد.
+  const subValue = Number(contract.monthly_value || 0);
+  const unitCount = (contract.contracts_units || []).length;
+  const subLine = subValue > 0 ? `صيانة دورية - ${unitCount || 'كل'} وحدة، ${Number(contract.visits_per_month || 2)} زيارة` : '';
   const create = async () => {
     setErr('');
-    // سطر يبدأ بـ # = عنوان قسم (بدون مبلغ). باقي السطور بنود عادية (الوصف، المبلغ).
-    const lines: any[] = linesText.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+    const lines: any[] = [];
+    if (includeSub && subValue > 0) {
+      lines.push({ section: 'الاشتراك الشهري' });
+      lines.push({ description: subLine, amount: subValue });
+    }
+    const isSection = (l: any) => typeof l.section === 'string';
+    // سطر يبدأ بـ # = عنوان قسم (بدون مبلغ). باقي السطور بنود إضافية (الوصف، المبلغ).
+    const extra: any[] = linesText.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
       if (l.startsWith('#')) return { section: l.replace(/^#+\s*/, '') };
       const [description, amt] = l.split(/[,،]/).map(x => x.trim());
       return { description, amount: parseFloat(String(amt || '').replace(',', '.')) };
     });
-    const isSection = (l: any) => typeof l.section === 'string';
-    if (!lines.length || lines.some(l => !isSection(l) && (!l.description || !Number.isFinite(l.amount)))) return setErr('اكتب كل بند في سطر: الوصف، المبلغ (وسطر يبدأ بـ # عنوان قسم)');
+    if (extra.some(l => !isSection(l) && (!l.description || !Number.isFinite(l.amount)))) return setErr('اكتب كل بند في سطر: الوصف، المبلغ (وسطر يبدأ بـ # عنوان قسم)');
+    lines.push(...extra);
+    if (!lines.some(l => !isSection(l))) return setErr('مفيش بنود: فعّل بند الاشتراك أو اكتب بند إضافي');
     const total = lines.reduce((a, l) => a + (Number.isFinite(l.amount) ? l.amount : 0), 0);
-    const { error: e } = await supabase.from('contracts_invoices').insert({ contract_id: contract.id, period_from: from, period_to: to, lines, total });
+    const { data: lastNo } = await supabase.from('contracts_invoices').select('invoice_no').not('invoice_no', 'is', null).order('invoice_no', { ascending: false }).limit(1);
+    const nextNo = Number((lastNo && lastNo[0] && lastNo[0].invoice_no) || 0) + 1;
+    const { error: e } = await supabase.from('contracts_invoices').insert({ contract_id: contract.id, period_from: from, period_to: to, lines, total, invoice_no: nextNo });
     if (e) return setErr(e.message);
     setLinesText(''); load();
   };
@@ -376,7 +452,9 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
         <input type="date" className={`${input} !w-auto`} value={from} onChange={e => setFrom(e.target.value)} />
         <input type="date" className={`${input} !w-auto`} value={to} onChange={e => setTo(e.target.value)} />
       </div>
-      <textarea className={input} rows={3} placeholder={'سطر لكل بند: الوصف، المبلغ\nسطر يبدأ بـ # = عنوان قسم\nمثال:\n# الاشتراك الشهري\nصيانة شهرية - 25 وحدة، 7000\n# صيانات خارج العقد\nتغيير مواسير وحدة، 1500'} value={linesText} onChange={e => setLinesText(e.target.value)} />
+      {subValue > 0 && <label className="flex items-center gap-2 text-xs text-slate-200 mb-2"><input type="checkbox" checked={includeSub} onChange={e => setIncludeSub(e.target.checked)} />تضمين بند الاشتراك: {subLine} — {subValue.toLocaleString('ar-EG')} ج.م</label>}
+      {subValue <= 0 && <p className="text-xs text-amber-300 mb-2">قيمة الشهر مش محددة في العقد — اضغط «تعديل بيانات العقد» واكتبها عشان بند الاشتراك يتولّد أوتوماتيك.</p>}
+      <textarea className={input} rows={3} placeholder={'بنود إضافية (اختياري): سطر لكل بند الوصف، المبلغ\nسطر يبدأ بـ # = عنوان قسم\nمثال:\n# صيانات خارج العقد\nتغيير مواسير وحدة، 1500'} value={linesText} onChange={e => setLinesText(e.target.value)} />
       <button onClick={create} className={`${btn} bg-orange-600 text-white mt-2`}>إنشاء فاتورة ورابط</button>
       {err && <p className="text-sm text-rose-300 mt-2">{err}</p>}
       <div className="mt-3 space-y-2">
@@ -384,7 +462,7 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
           const revoked = !!i.token_revoked_at;
           return (
             <div key={i.id} className="rounded-lg border border-slate-800 p-2 text-sm">
-              <div className="flex justify-between gap-2"><span>{i.period_from} ← {i.period_to}</span><span className="font-bold">{Number(i.total || 0).toLocaleString('ar-EG')} ج.م</span></div>
+              <div className="flex justify-between gap-2"><span>{i.invoice_no ? `فاتورة #${i.invoice_no} · ` : ''}{i.period_from} ← {i.period_to}</span><span className="font-bold">{Number(i.total || 0).toLocaleString('ar-EG')} ج.م</span></div>
               <div className="flex flex-wrap gap-3 mt-1 text-xs">
                 <span className={revoked ? 'text-rose-300' : 'text-emerald-300'}>{revoked ? 'الرابط ملغي' : 'الرابط شغال'}</span>
                 <button className="text-orange-300" onClick={() => togglePaid(i)} disabled={!!busy}>{busy === i.id ? 'جاري التنفيذ...' : (i.paid ? 'مدفوعة (اضغط للتراجع)' : 'غير مدفوعة (اضغط للتحصيل)')}</button>
@@ -407,4 +485,4 @@ function ContractInvoices({ contract, userRole }: { contract: any; userRole?: st
       </div>
     </div>
   );
-}
+    }
