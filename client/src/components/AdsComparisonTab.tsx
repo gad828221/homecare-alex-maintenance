@@ -2,139 +2,271 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
 import { cairoDayRange } from './InquiriesTab';
 
-// تبويب "إعلانات جوجل": مقارنة أرقام لوحة جوجل اليدوية بما سُجّل فعلياً عندنا.
-// مدير النظام فقط — القراءة والكتابة على ad_daily_stats محمية بـ RLS.
+// تبويب «إعلانات جوجل»: نقرات جوجل بالساعة (٨ ص → ١٢ م) مقابل الأوردرات المسجلة في البرنامج.
+// كل أرقام جوجل توصل أوتوماتيك من سكربت جوجل إلى /api/ads-ingest — مفيش إدخال يدوي في الصفحة.
+// الجداول: ads_clicks_hourly / ads_conversions_daily / ads_daily_notes / ads_ingest_log (قراءة فقط، RLS).
+// ممنوع منعًا باتًا أي تعديل على الحملات أو الميزانية أو المزايدة أو إعدادات الدفع من هنا.
+
 const box = 'bg-slate-900 rounded-xl p-4 border border-slate-800';
-const input = 'w-full rounded-lg bg-slate-950 border border-slate-700 text-white px-3 py-2 text-sm';
+const thCls = 'px-2 py-2 text-right text-[11px] font-black text-slate-400 whitespace-nowrap';
+const tdCls = 'px-2 py-2 text-sm font-bold text-slate-200 whitespace-nowrap';
 const btn = 'rounded-lg px-4 py-2 text-sm font-bold';
 
-const KIND_LABEL: Record<string, string> = {
-  inquiry: 'استفسار', competitor: 'منافس', wrong_number: 'رقم خطأ', existing_customer: 'عميل قديم', other: 'أخرى',
+const WINDOW_START = 8;
+const WINDOW_END = 24;
+
+const CATEGORIES = [
+  { id: 'washer', label: 'غسالات', devices: ['غسال'] },
+  { id: 'fridge', label: 'ثلاجات', devices: ['تلاج', 'ثلاج'] },
+  { id: 'heater', label: 'سخانات', devices: ['سخان'] },
+  { id: 'stove', label: 'بوتاجازات', devices: ['بوتاجاز', 'بوتجاز'] },
+];
+const OTHER_LABEL = 'غير مصنّف';
+const CATEGORY_LABEL: Record<string, string> = {
+  washer: 'غسالات', fridge: 'ثلاجات', heater: 'سخانات', stove: 'بوتاجازات', other: OTHER_LABEL,
 };
+const ORDERED_CATEGORIES = ['washer', 'fridge', 'heater', 'stove', 'other'];
 
 const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const shiftDay = (day: string, delta: number) => {
   const [y, m, d] = day.split('-').map(Number);
-  const t = new Date(Date.UTC(y, m - 1, d + delta));
-  return t.toISOString().slice(0, 10);
+  return new Date(Date.UTC(y, m - 1, d + delta)).toISOString().slice(0, 10);
 };
-const isMissingTable = (message: string) => /relation|does not exist|schema cache/i.test(message);
-const num = (v: string) => (v.trim() === '' ? null : Math.max(0, Math.floor(Number(v))));
-const fmtNum = (v: number | null | undefined) => (v === null || v === undefined ? '—' : String(v));
+const isMissingTable = (message: string) => /relation|does not exist|schema cache/i.test(message || '');
+const n0 = (v: unknown) => {
+  const parsed = Number(v);
+  return Number.isFinite(parsed) ? parsed : 0;
+};
+const fmt = (v: unknown, digits = 0) => {
+  const parsed = Number(v);
+  if (!Number.isFinite(parsed)) return '—';
+  return parsed.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+};
+const money = (v: unknown) => (Number.isFinite(Number(v)) ? `${fmt(Number(v), 2)} ج.م` : '—');
+const dayLabel = (day: string) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Intl.DateTimeFormat('ar-EG', { timeZone: 'UTC', weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })
+    .format(new Date(Date.UTC(y, m - 1, d, 12)));
+};
+const shortDay = (day: string) => {
+  const [, m, d] = day.split('-');
+  return `${d}/${m}`;
+};
+const hourLabel = (hour: number) => {
+  const suffix = hour < 12 ? 'ص' : 'م';
+  const hh = hour % 12 === 0 ? 12 : hour % 12;
+  return `${hh} ${suffix}`;
+};
+const cairoHour = (iso?: string | null) => {
+  if (!iso) return -1;
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', hour12: false }).formatToParts(new Date(iso));
+  return Number(parts.find(p => p.type === 'hour')?.value || -1) % 24;
+};
+const clockOf = (iso?: string | null) => iso
+  ? new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso))
+  : '—';
+const stampOf = (iso?: string | null) => iso
+  ? new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hour12: true }).format(new Date(iso))
+  : '—';
 
-// نفس منطق قراءة مصدر الأوردر المستخدم في لوحة الأوردرات.
-const orderSource = (order: any) => {
-  const notes = [order?.admin_notes, order?.notes].map(v => String(v || '')).filter(Boolean);
-  for (const n of notes) {
-    const m = n.match(/(?:مصدر التسجيل|سجل بواسطة|مسجل بواسطة)\s*:\s*([^\]\n]+)/i);
-    if (m) return m[1].trim();
+const normalize = (value: unknown) => String(value || '').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
+const deviceCategory = (device?: string | null) => {
+  const text = normalize(device);
+  if (!text) return 'other';
+  if (text.includes('اطباق') || text.includes('صحون')) return 'other';
+  for (const category of CATEGORIES) {
+    if (category.devices.some(word => text.includes(word))) return category.id;
   }
-  if (order?.created_by_role === 'customer') return 'عميل';
-  if (order?.created_by_role === 'admin') return 'مدير النظام';
-  if (order?.created_by_role === 'manager') return 'مدير العمليات';
-  return 'غير محفوظ';
+  return 'other';
 };
-const isWebsiteOrder = (order: any) => {
-  const src = orderSource(order);
-  return src.includes('عميل') || String(order?.order_number || '').startsWith('MG-');
-};
+
+// بطاقات أرقام جوجل القديمة (نقرات الاتصال / واتساب / المكالمات) بقت أوتوماتيك من إجراءات التحويل.
+const CONVERSION_CARDS = [
+  { id: 'call_clicks', label: 'نقرات الاتصال', test: (name: string) => /واتس|whatsapp/i.test(name) === false && /اتصال|click.?to.?call/i.test(name) },
+  { id: 'whatsapp', label: 'نقرات واتساب', test: (name: string) => /واتس|whatsapp/i.test(name) },
+  { id: 'calls', label: 'المكالمات', test: (name: string) => /واتس|whatsapp|اتصال/i.test(name) === false && /مكالم|هاتف|phone|call/i.test(name) },
+];
+
+type Note = { kind: 'warn' | 'info' | 'good'; text: string };
 
 export default function AdsComparisonTab({ userRole }: { userRole?: string | null }) {
-  const isAdmin = userRole === 'admin';
+  const canSee = userRole === 'admin' || userRole === 'manager';
   const [day, setDay] = useState(cairoToday());
-  const [phone, setPhone] = useState('');
-  const [whatsapp, setWhatsapp] = useState('');
-  const [calls, setCalls] = useState('');
-  const [saved, setSaved] = useState<{ phone_clicks: number | null; whatsapp_clicks: number | null; calls: number | null; updated_by?: string } | null>(null);
-  const [orders, setOrders] = useState<any[]>([]);
-  const [inquiries, setInquiries] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
-  const [copied, setCopied] = useState(false);
+  const [tablesReady, setTablesReady] = useState(true);
+  const [hourly, setHourly] = useState<any[]>([]);
+  const [weekHourly, setWeekHourly] = useState<any[]>([]);
+  const [conversions, setConversions] = useState<any[]>([]);
+  const [googleNotes, setGoogleNotes] = useState<any[]>([]);
+  const [lastRun, setLastRun] = useState<any>(null);
+  const [orders, setOrders] = useState<any[]>([]);
+  const [weekOrders, setWeekOrders] = useState<any[]>([]);
 
   const range = useMemo(() => cairoDayRange(day), [day]);
+  const weekStart = useMemo(() => shiftDay(day, -6), [day]);
+  const weekRange = useMemo(() => cairoDayRange(weekStart), [weekStart]);
 
   const load = useCallback(async () => {
-    setLoading(true); setError(''); setMsg('');
-    const [statsRes, ordersRes, inqRes] = await Promise.all([
-      supabase.from('ad_daily_stats').select('day,phone_clicks,whatsapp_clicks,calls,updated_by,updated_at').eq('day', day).maybeSingle(),
-      supabase.from('orders').select('id,order_number,admin_notes,created_at,status').gte('created_at', range.startISO).lt('created_at', range.endISO),
-      supabase.from('inquiries').select('id,received_at,source,kind,follow_up').gte('received_at', range.startISO).lt('received_at', range.endISO),
+    setLoading(true);
+    setError('');
+    const [hourlyRes, weekRes, convRes, notesRes, logRes, ordersRes, weekOrdersRes] = await Promise.all([
+      supabase.from('ads_clicks_hourly').select('day,hour,category,clicks,impressions,cost').eq('day', day),
+      supabase.from('ads_clicks_hourly').select('day,category,clicks,impressions,cost').gte('day', weekStart).lte('day', day),
+      supabase.from('ads_conversions_daily').select('action_name,conversions').eq('day', day),
+      supabase.from('ads_daily_notes').select('note').eq('day', day),
+      supabase.from('ads_ingest_log').select('created_at,day_to,rows_written,source').order('created_at', { ascending: false }).limit(1),
+      supabase.from('orders').select('id,order_number,customer_name,device_type,created_at,status')
+        .gte('created_at', range.startISO).lt('created_at', range.endISO).order('created_at', { ascending: true }),
+      supabase.from('orders').select('id,device_type,created_at')
+        .gte('created_at', weekRange.startISO).lt('created_at', range.endISO),
     ]);
-    if (statsRes.error) setError(isMissingTable(statsRes.error.message) ? 'جدول أرقام الإعلانات لم يُفعّل بعد في قاعدة البيانات.' : statsRes.error.message);
-    if (ordersRes.error) setError(prev => prev || ordersRes.error.message);
-    if (inqRes.error) setError(prev => prev || (isMissingTable(inqRes.error.message) ? 'جدول الاستفسارات لم يُفعّل بعد في قاعدة البيانات.' : inqRes.error.message));
-    const s: any = statsRes.data;
-    setSaved(s ? { phone_clicks: s.phone_clicks, whatsapp_clicks: s.whatsapp_clicks, calls: s.calls, updated_by: s.updated_by } : null);
-    setPhone(s && s.phone_clicks !== null ? String(s.phone_clicks) : '');
-    setWhatsapp(s && s.whatsapp_clicks !== null ? String(s.whatsapp_clicks) : '');
-    setCalls(s && s.calls !== null ? String(s.calls) : '');
+
+    const missing = [hourlyRes.error, convRes.error, notesRes.error, logRes.error].find(e => e && isMissingTable(e.message));
+    setTablesReady(!missing);
+    if (missing) setError('جداول بيانات جوجل لسه مش متفعّلة في قاعدة البيانات.');
+    else if (ordersRes.error) setError(ordersRes.error.message);
+
+    setHourly(Array.isArray(hourlyRes.data) ? hourlyRes.data : []);
+    setWeekHourly(Array.isArray(weekRes.data) ? weekRes.data : []);
+    setConversions(Array.isArray(convRes.data) ? convRes.data : []);
+    setGoogleNotes(Array.isArray(notesRes.data) ? notesRes.data : []);
+    setLastRun(Array.isArray(logRes.data) && logRes.data[0] ? logRes.data[0] : null);
     setOrders(Array.isArray(ordersRes.data) ? ordersRes.data : []);
-    setInquiries(Array.isArray(inqRes.data) ? inqRes.data : []);
+    setWeekOrders(Array.isArray(weekOrdersRes.data) ? weekOrdersRes.data : []);
     setLoading(false);
-  }, [day, range.startISO, range.endISO]);
+  }, [day, weekStart, range.startISO, range.endISO, weekRange.startISO]);
 
-  useEffect(() => { if (isAdmin) void load(); }, [isAdmin, load]);
+  useEffect(() => { if (canSee) void load(); }, [canSee, load]);
 
-  if (!isAdmin) return <div className={box}>هذا القسم لمدير النظام فقط.</div>;
+  const hasGoogle = hourly.length > 0 || conversions.length > 0;
+  const totalClicks = useMemo(() => hourly.reduce((sum, row) => sum + n0(row.clicks), 0), [hourly]);
+  const totalCost = useMemo(() => hourly.reduce((sum, row) => sum + n0(row.cost), 0), [hourly]);
+  const totalImpressions = useMemo(() => hourly.reduce((sum, row) => sum + n0(row.impressions), 0), [hourly]);
 
-  const websiteOrders = orders.filter(isWebsiteOrder);
-  const staffOrders = orders.filter(o => !isWebsiteOrder(o));
-  const inquiriesByKind = inquiries.reduce((acc: Record<string, number>, r: any) => {
-    acc[r.kind] = (acc[r.kind] || 0) + 1;
-    return acc;
-  }, {});
-  const needsFollowUp = inquiries.filter((r: any) => r.follow_up === 'needs_follow_up').length;
+  const clicksByHour = useMemo(() => {
+    const map: Record<number, number> = {};
+    hourly.forEach(row => { const hour = Number(row.hour); map[hour] = (map[hour] || 0) + n0(row.clicks); });
+    return map;
+  }, [hourly]);
 
-  const phoneN = num(phone), whatsappN = num(whatsapp), callsN = num(calls);
-  const incomingTotal = (phoneN || 0) + (whatsappN || 0) + (callsN || 0);
-  const recordedTotal = websiteOrders.length + staffOrders.length + inquiries.length;
-  const diff = incomingTotal - recordedTotal;
+  const categoryStats = useMemo(() => {
+    const map: Record<string, { clicks: number; cost: number; impressions: number }> = {};
+    ORDERED_CATEGORIES.forEach(id => { map[id] = { clicks: 0, cost: 0, impressions: 0 }; });
+    hourly.forEach(row => {
+      const id = ORDERED_CATEGORIES.includes(String(row.category)) ? String(row.category) : 'other';
+      map[id].clicks += n0(row.clicks);
+      map[id].cost += n0(row.cost);
+      map[id].impressions += n0(row.impressions);
+    });
+    return map;
+  }, [hourly]);
 
-  const save = async () => {
-    setSaving(true); setMsg(''); setError('');
-    const { error: e } = await supabase.from('ad_daily_stats').upsert({
-      day,
-      phone_clicks: phoneN,
-      whatsapp_clicks: whatsappN,
-      calls: callsN,
-    }, { onConflict: 'day' });
-    setSaving(false);
-    if (e) { setError(isMissingTable(e.message) ? 'جدول أرقام الإعلانات لم يُفعّل بعد في قاعدة البيانات.' : `تعذر الحفظ: ${e.message}`); return; }
-    setMsg('تم حفظ أرقام جوجل لهذا اليوم');
-    void load();
-  };
+  const ordersByCategory = useMemo(() => {
+    const map: Record<string, number> = {};
+    ORDERED_CATEGORIES.forEach(id => { map[id] = 0; });
+    orders.forEach(order => { const id = deviceCategory(order.device_type); map[id] = (map[id] || 0) + 1; });
+    return map;
+  }, [orders]);
 
-  const statusOf = (value: number | null | undefined) => (value === null || value === undefined ? 'غير مُدخل' : 'مُدخل يدوي');
+  const ordersByHour = useMemo(() => {
+    const map: Record<number, any[]> = {};
+    orders.forEach(order => {
+      const hour = cairoHour(order.created_at);
+      if (hour < 0) return;
+      if (!map[hour]) map[hour] = [];
+      map[hour].push(order);
+    });
+    return map;
+  }, [orders]);
 
-  const reportText = [
-    `تقرير داخلي — ${day}`,
-    `استفسارات: ${inquiries.length} (${Object.entries(inquiriesByKind).map(([k, v]) => `${KIND_LABEL[k] || k}: ${v}`).join(' · ') || 'لا يوجد'})`,
-    `تحتاج متابعة: ${needsFollowUp}`,
-    `جوجل (يدوي): نقرات اتصال ${fmtNum(saved?.phone_clicks ?? phoneN)} · نقرات واتساب ${fmtNum(saved?.whatsapp_clicks ?? whatsappN)} · مكالمات ${fmtNum(saved?.calls ?? callsN)}`,
-    `أوردرات: الموقع ${websiteOrders.length} · الموظفين ${staffOrders.length}`,
-    `فرق للمراجعة: ${diff}`,
-  ].join('\n');
-
-  const copyReport = async () => {
-    try {
-      await navigator.clipboard.writeText(reportText);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setError('تعذر النسخ من المتصفح');
+  const conversionValues = useMemo(() => {
+    const claimed = new Set<string>();
+    const values: Record<string, number | null> = { call_clicks: null, whatsapp: null, calls: null };
+    for (const card of CONVERSION_CARDS) {
+      const hit = conversions.find(row => !claimed.has(row.action_name) && card.test(String(row.action_name)));
+      if (hit) { claimed.add(hit.action_name); values[card.id] = n0(hit.conversions); }
     }
-  };
+    const unmatched = conversions.filter(row => !claimed.has(row.action_name));
+    return { values, unmatched };
+  }, [conversions]);
+
+  const weekRows = useMemo(() => {
+    const days: { day: string; clicks: number; cost: number; orders: number }[] = [];
+    for (let index = 6; index >= 0; index -= 1) {
+      const key = shiftDay(day, -index);
+      const clicks = weekHourly.filter(row => String(row.day) === key).reduce((sum, row) => sum + n0(row.clicks), 0);
+      const cost = weekHourly.filter(row => String(row.day) === key).reduce((sum, row) => sum + n0(row.cost), 0);
+      const dayRange = cairoDayRange(key);
+      const orderCount = weekOrders.filter(order => {
+        const created = String(order.created_at || '');
+        return created >= dayRange.startISO && created < dayRange.endISO;
+      }).length;
+      days.push({ day: key, clicks, cost, orders: orderCount });
+    }
+    return days;
+  }, [day, weekHourly, weekOrders]);
+
+  const weekTotals = useMemo(() => weekRows.reduce(
+    (acc, row) => ({ clicks: acc.clicks + row.clicks, cost: acc.cost + row.cost, orders: acc.orders + row.orders }),
+    { clicks: 0, cost: 0, orders: 0 },
+  ), [weekRows]);
+
+  const notes = useMemo<Note[]>(() => {
+    const list: Note[] = [];
+    if (!tablesReady) return list;
+    if (!hasGoogle) {
+      list.push({ kind: 'warn', text: 'مفيش بيانات من جوجل لسه لهذا اليوم. الأرقام بتوصل أوتوماتيك من الحساب، مش بتتكتب بإيد.' });
+    } else {
+      if (totalClicks === 0) list.push({ kind: 'info', text: 'مفيش نقرات من جوجل في هذا اليوم.' });
+      if (totalClicks > 0) {
+        const cpc = totalCost / totalClicks;
+        const weekCpc = weekTotals.clicks > 0 ? weekTotals.cost / weekTotals.clicks : 0;
+        const diff = weekCpc > 0 ? ((cpc - weekCpc) / weekCpc) * 100 : 0;
+        list.push({
+          kind: cpc > weekCpc * 1.3 ? 'warn' : 'info',
+          text: `تكلفة النقرة ${money(cpc)}${weekCpc > 0 ? ` (متوسط الأسبوع ${money(weekCpc)}${diff > 0 ? ` — أعلى ${fmt(diff)}%` : ''})` : ''}.`,
+        });
+      }
+      const busiest = ORDERED_CATEGORIES
+        .map(id => ({ id, clicks: categoryStats[id].clicks }))
+        .sort((a, b) => b.clicks - a.clicks)[0];
+      if (busiest && busiest.clicks > 0) list.push({ kind: 'info', text: `أكتر فئة جابت نقرات: ${CATEGORY_LABEL[busiest.id]} (${fmt(busiest.clicks)} نقرة).` });
+      ORDERED_CATEGORIES.forEach(id => {
+        const clicks = categoryStats[id].clicks;
+        const orderCount = ordersByCategory[id] || 0;
+        if (clicks >= 3 && orderCount === 0) {
+          list.push({ kind: 'warn', text: `${CATEGORY_LABEL[id]}: ${fmt(clicks)} نقرة من غير أي أوردر مسجل — محتاج مراجعة (كلمة، أو صفحة، أو سعر).` });
+        }
+        if (orderCount > 0 && clicks === 0) {
+          list.push({ kind: 'info', text: `${CATEGORY_LABEL[id]}: فيه ${fmt(orderCount)} أوردر من غير نقرات إعلان في نفس اليوم.` });
+        }
+      });
+      const ordersWithClicks = ORDERED_CATEGORIES.reduce((sum, id) => sum + (categoryStats[id].clicks > 0 ? (ordersByCategory[id] || 0) : 0), 0);
+      if (totalClicks > 0 && ordersWithClicks === 0) list.push({ kind: 'warn', text: 'اليوم فيه نقرات ومفيش أوردر واحد مسجل — راجع المتابعة.' });
+      if (totalCost > 0 && ordersWithClicks > 0) list.push({ kind: 'good', text: `تكلفة الأوردر النهارده ${money(totalCost / ordersWithClicks)}.` });
+    }
+    return list;
+  }, [tablesReady, hasGoogle, totalClicks, totalCost, categoryStats, ordersByCategory, weekTotals]);
+
+  if (!canSee) return <div className={box}>هذا القسم لمدير النظام ومدير العمليات فقط.</div>;
+
+  const hourlyRows = Array.from({ length: WINDOW_END - WINDOW_START }, (_, index) => WINDOW_START + index);
+  const outsideWindow = orders.filter(order => {
+    const hour = cairoHour(order.created_at);
+    return hour >= 0 && (hour < WINDOW_START || hour >= WINDOW_END);
+  });
 
   return (
     <div className="space-y-4" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-black text-white">إعلانات جوجل — مقارنة اليوم</h2>
+        <div>
+          <h2 className="text-lg font-black text-white">إعلانات جوجل — النقرات مقابل الأوردرات</h2>
+          <p className="mt-1 text-xs font-bold text-slate-400">{dayLabel(day)} · نقرات جوجل من {hourLabel(WINDOW_START)} لـ {hourLabel(WINDOW_END - 1)} · الأوردرات من البرنامج</p>
+        </div>
         <div className="flex items-center gap-2">
           <button type="button" onClick={() => setDay(shiftDay(day, -1))} className={`${btn} bg-slate-800 text-slate-200`}>اليوم السابق</button>
-          <input type="date" className={`${input} max-w-[170px]`} value={day} onChange={e => setDay(e.target.value || cairoToday())} />
+          <input type="date" className="max-w-[170px] rounded-lg bg-slate-950 border border-slate-700 text-white px-3 py-2 text-sm" value={day} onChange={event => setDay(event.target.value || cairoToday())} />
           <button type="button" onClick={() => setDay(shiftDay(day, 1))} className={`${btn} bg-slate-800 text-slate-200`}>اليوم التالي</button>
           <button type="button" onClick={() => setDay(cairoToday())} className={`${btn} bg-orange-600 text-white`}>اليوم</button>
         </div>
@@ -142,80 +274,200 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
 
       {loading && <div className={box}>جارٍ التحميل...</div>}
       {error && <div className={`${box} text-rose-300`}>{error}</div>}
-      {msg && <div className={`${box} text-emerald-300`}>{msg}</div>}
+
+      <div className={`${box} flex flex-wrap items-center justify-between gap-2`}>
+        <div className="flex items-center gap-2">
+          <span className={`inline-flex h-2.5 w-2.5 rounded-full ${hasGoogle ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+          <span className="text-sm font-black text-white">
+            {hasGoogle ? 'بيانات جوجل وصلت' : 'مفيش بيانات من جوجل لسه'}
+          </span>
+        </div>
+        <span className="text-xs font-bold text-slate-400">
+          آخر تحديث من جوجل: {lastRun?.created_at ? stampOf(lastRun.created_at) : 'لا يوجد'} · أوردرات اليوم: {fmt(orders.length)}
+        </span>
+      </div>
+
+      {!hasGoogle && tablesReady && !loading && (
+        <div className={`${box} border-amber-500/40 bg-amber-500/10`}>
+          <h3 className="text-sm font-black text-amber-200">مفيش أرقام من جوجل لهذا اليوم</h3>
+          <p className="mt-1 text-xs font-bold text-amber-100/80">
+            الصفحة مش بتعرض أصفار مكان البيانات الناقصة. أرقام النقرات بتيجي أوتوماتيك من حساب جوجل بعد ما يتم ربط الحساب بالسكربت،
+            والأوردرات تحت دي من البرنامج فعلًا.
+          </p>
+        </div>
+      )}
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {CONVERSION_CARDS.map(card => {
+          const value = conversionValues.values[card.id];
+          return (
+            <div key={card.id} className={box}>
+              <p className="text-xs font-bold text-slate-400">{card.label}</p>
+              <p className="mt-1 text-2xl font-black text-white">{value === null ? '—' : fmt(value, Number.isInteger(value) ? 0 : 2)}</p>
+              <p className="mt-1 text-[10px] font-bold text-slate-500">{value === null ? 'مش مقاس في الحساب' : 'تلقائي من جوجل'}</p>
+            </div>
+          );
+        })}
+        <div className={`${box} border-orange-500/40`}>
+          <p className="text-xs font-bold text-slate-400">إجمالي النقرات</p>
+          <p className="mt-1 text-2xl font-black text-orange-300">{hasGoogle ? fmt(totalClicks) : '—'}</p>
+          <p className="mt-1 text-[10px] font-bold text-slate-500">{hasGoogle ? `${fmt(totalImpressions)} ظهور · ${money(totalCost)}` : 'مفيش بيانات'}</p>
+        </div>
+      </div>
+
+      {conversionValues.unmatched.length > 0 && (
+        <div className={`${box} text-xs font-bold text-slate-300`}>
+          إجراءات تحويل تانية في الحساب: {conversionValues.unmatched.map(row => `${row.action_name} (${fmt(row.conversions, 2)})`).join(' · ')}
+        </div>
+      )}
 
       <div className={box}>
-        <h3 className="mb-2 text-sm font-black text-white">أرقام لوحة جوجل (تُكتب يدوياً)</h3>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <label className="block text-xs font-bold text-slate-300">نقرات الاتصال
-            <input className={`${input} mt-1`} inputMode="numeric" value={phone} onChange={e => setPhone(e.target.value.replace(/[^\d]/g, ''))} placeholder="0" />
-          </label>
-          <label className="block text-xs font-bold text-slate-300">نقرات واتساب
-            <input className={`${input} mt-1`} inputMode="numeric" value={whatsapp} onChange={e => setWhatsapp(e.target.value.replace(/[^\d]/g, ''))} placeholder="0" />
-          </label>
-          <label className="block text-xs font-bold text-slate-300">مكالمات
-            <input className={`${input} mt-1`} inputMode="numeric" value={calls} onChange={e => setCalls(e.target.value.replace(/[^\d]/g, ''))} placeholder="0" />
-          </label>
+        <h3 className="mb-2 text-sm font-black text-white">الساعة بالساعة — من {hourLabel(WINDOW_START)} لـ {hourLabel(WINDOW_END - 1)}</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-right">
+            <thead>
+              <tr className="border-b border-slate-800">
+                <th className={thCls}>الساعة</th>
+                <th className={thCls}>نقرات جوجل</th>
+                <th className={thCls}>أوردرات</th>
+                <th className={thCls}>الفرق</th>
+                <th className={thCls}>الأوردرات المسجلة في الساعة</th>
+              </tr>
+            </thead>
+            <tbody>
+              {hourlyRows.map(hour => {
+                const clicks = clicksByHour[hour] || 0;
+                const hourOrders = ordersByHour[hour] || [];
+                const diff = clicks - hourOrders.length;
+                return (
+                  <tr key={hour} className="border-b border-slate-800/60">
+                    <td className={tdCls}>{hourLabel(hour)}</td>
+                    <td className={`${tdCls} ${clicks > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{hasGoogle ? fmt(clicks) : '—'}</td>
+                    <td className={`${tdCls} ${hourOrders.length > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{fmt(hourOrders.length)}</td>
+                    <td className={`${tdCls} ${hasGoogle && diff !== 0 ? 'text-amber-300' : 'text-slate-500'}`}>{hasGoogle ? fmt(diff) : '—'}</td>
+                    <td className="px-2 py-2 text-xs font-bold text-slate-300">
+                      {hourOrders.length === 0 ? <span className="text-slate-600">—</span> : hourOrders.map(order => (
+                        <span key={order.id} className="ml-2 inline-block whitespace-nowrap">
+                          {clockOf(order.created_at)} · {String(order.customer_name || 'عميل').trim() || 'عميل'} · {String(order.device_type || 'جهاز').trim()}
+                        </span>
+                      ))}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-slate-700">
+                <td className={`${tdCls} text-white`}>الإجمالي</td>
+                <td className={`${tdCls} text-orange-300`}>{hasGoogle ? fmt(totalClicks) : '—'}</td>
+                <td className={`${tdCls} text-emerald-300`}>{fmt(orders.length)}</td>
+                <td className={`${tdCls} text-amber-300`}>{hasGoogle ? fmt(totalClicks - orders.length) : '—'}</td>
+                <td className="px-2 py-2 text-xs font-bold text-slate-400">{outsideWindow.length > 0 ? `${outsideWindow.length} أوردر خارج النافذة` : ''}</td>
+              </tr>
+            </tfoot>
+          </table>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <button type="button" onClick={save} disabled={saving} className={`${btn} ${saving ? 'bg-slate-700 text-white' : 'bg-orange-600 text-white'}`}>{saving ? 'جارٍ الحفظ...' : 'حفظ أرقام اليوم'}</button>
-          <span className="text-xs font-bold text-slate-400">آخر حفظ: {saved?.updated_by ? `${saved.updated_by}` : 'لا يوجد'} — الحالة: {statusOf(saved?.phone_clicks)} / {statusOf(saved?.whatsapp_clicks)} / {statusOf(saved?.calls)}</span>
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <div className={box}>
-          <h3 className="mb-2 text-sm font-black text-white">الوارد من جوجل</h3>
-          <ul className="space-y-1 text-sm text-slate-200">
-            <li className="flex justify-between"><span>نقرات الاتصال</span><span className="font-black">{fmtNum(saved?.phone_clicks ?? phoneN)}</span></li>
-            <li className="flex justify-between"><span>نقرات واتساب</span><span className="font-black">{fmtNum(saved?.whatsapp_clicks ?? whatsappN)}</span></li>
-            <li className="flex justify-between"><span>مكالمات</span><span className="font-black">{fmtNum(saved?.calls ?? callsN)}</span></li>
-            <li className="flex justify-between border-t border-slate-800 pt-1"><span>الإجمالي</span><span className="font-black text-orange-300">{incomingTotal}</span></li>
-          </ul>
-        </div>
-        <div className={box}>
-          <h3 className="mb-2 text-sm font-black text-white">المسجّل عندنا (تلقائي)</h3>
-          <ul className="space-y-1 text-sm text-slate-200">
-            <li className="flex justify-between"><span>أوردرات الموقع</span><span className="font-black">{websiteOrders.length}</span></li>
-            <li className="flex justify-between"><span>أوردرات الموظفين</span><span className="font-black">{staffOrders.length}</span></li>
-            <li className="flex justify-between"><span>استفسارات مسجلة</span><span className="font-black">{inquiries.length}</span></li>
-            <li className="flex justify-between border-t border-slate-800 pt-1"><span>الإجمالي</span><span className="font-black text-emerald-300">{recordedTotal}</span></li>
-          </ul>
-        </div>
-      </div>
-
-      <div className={`${box} border-orange-500/40`}>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-black text-white">فرق للمراجعة</h3>
-          <span className={`text-2xl font-black ${diff === 0 ? 'text-emerald-300' : 'text-amber-300'}`}>{diff}</span>
-        </div>
-        <p className="mt-1 text-xs font-bold text-slate-400">الفرق = (نقرات + مكالمات جوجل) − (أوردرات + استفسارات مسجلة). الأرقام اليدوية من لوحة جوجل، والباقي تلقائي من النظام؛ الفرق يساعد على المراجعة فقط وليس حكماً على الحملة.</p>
-      </div>
-
-      <div className={box}>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-black text-white">تقرير آخر اليوم (داخلي)</h3>
-          <button type="button" onClick={copyReport} className={`${btn} bg-slate-800 text-slate-200`}>{copied ? 'تم النسخ' : 'نسخ التقرير'}</button>
-        </div>
-        <pre className="whitespace-pre-wrap rounded-lg bg-slate-950 p-3 text-xs leading-6 text-slate-200">{reportText}</pre>
-        <p className="mt-2 text-[11px] font-bold text-slate-500">حالة كل رقم: أرقام جوجل يدوية ({statusOf(saved?.phone_clicks)} · {statusOf(saved?.whatsapp_clicks)} · {statusOf(saved?.calls)})، والأوردرات والاستفسارات تلقائية من النظام. التقرير للعرض الداخلي فقط ولا يُرسل لأي عميل أو شريك.</p>
       </div>
 
       <div className={box}>
-        <h3 className="mb-2 text-sm font-black text-white">تفصيل الاستفسارات</h3>
-        {inquiries.length === 0 ? <p className="text-xs text-slate-400">لا توجد استفسارات مسجلة في هذا اليوم.</p> : (
-          <div className="flex flex-wrap gap-2">
-            {Object.entries(inquiriesByKind).map(([k, v]) => (
-              <span key={k} className="rounded-full bg-slate-950 px-3 py-1 text-xs font-black text-slate-200">{KIND_LABEL[k] || k}: {v}</span>
-            ))}
-            {inquiries.some((r: any) => r.source === 'google_ads') && (
-              <span className="rounded-full bg-orange-500/20 px-3 py-1 text-xs font-black text-orange-300">من جوجل: {inquiries.filter((r: any) => r.source === 'google_ads').length}</span>
-            )}
-            {inquiries.some((r: any) => r.source === 'website') && (
-              <span className="rounded-full bg-slate-800 px-3 py-1 text-xs font-black text-slate-300">من الموقع: {inquiries.filter((r: any) => r.source === 'website').length}</span>
-            )}
-          </div>
-        )}
+        <h3 className="mb-2 text-sm font-black text-white">الفئات — نقرات جوجل مقابل أوردرات البرنامج</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-right">
+            <thead>
+              <tr className="border-b border-slate-800">
+                <th className={thCls}>الفئة</th>
+                <th className={thCls}>نقرات جوجل</th>
+                <th className={thCls}>أوردرات</th>
+                <th className={thCls}>التكلفة</th>
+                <th className={thCls}>تكلفة النقرة</th>
+                <th className={thCls}>تكلفة الأوردر</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ORDERED_CATEGORIES.map(id => {
+                const stats = categoryStats[id];
+                const orderCount = ordersByCategory[id] || 0;
+                const show = hasGoogle || orderCount > 0 || id !== 'other';
+                if (!show) return null;
+                const cpc = stats.clicks > 0 ? stats.cost / stats.clicks : null;
+                const cpo = orderCount > 0 ? stats.cost / orderCount : null;
+                return (
+                  <tr key={id} className="border-b border-slate-800/60">
+                    <td className={`${tdCls} ${id === 'other' ? 'text-slate-400' : 'text-white'}`}>{CATEGORY_LABEL[id]}</td>
+                    <td className={`${tdCls} ${stats.clicks > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{hasGoogle ? fmt(stats.clicks) : '—'}</td>
+                    <td className={`${tdCls} ${orderCount > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{fmt(orderCount)}</td>
+                    <td className={tdCls}>{hasGoogle ? money(stats.cost) : '—'}</td>
+                    <td className={tdCls}>{cpc === null ? '—' : money(cpc)}</td>
+                    <td className={tdCls}>{cpo === null ? '—' : money(cpo)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-slate-700">
+                <td className={`${tdCls} text-white`}>الإجمالي</td>
+                <td className={`${tdCls} text-orange-300`}>{hasGoogle ? fmt(totalClicks) : '—'}</td>
+                <td className={`${tdCls} text-emerald-300`}>{fmt(orders.length)}</td>
+                <td className={tdCls}>{hasGoogle ? money(totalCost) : '—'}</td>
+                <td className={tdCls}>{totalClicks > 0 ? money(totalCost / totalClicks) : '—'}</td>
+                <td className={tdCls}>{orders.length > 0 && hasGoogle ? money(totalCost / orders.length) : '—'}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p className="mt-2 text-[11px] font-bold text-slate-500">التقسيم من أسماء المجموعات الإعلانية (غسالات / تلاجات / سخانات / بوتاجاز). أي مجموعة مش واضحة بتتحسب «غير مصنّف» ومش بتتوزّع على الفئات.</p>
+      </div>
+
+      <div className={box}>
+        <h3 className="mb-2 text-sm font-black text-white">آخر ٧ أيام</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-right">
+            <thead>
+              <tr className="border-b border-slate-800">
+                <th className={thCls}>اليوم</th>
+                <th className={thCls}>نقرات</th>
+                <th className={thCls}>أوردرات</th>
+                <th className={thCls}>التكلفة</th>
+                <th className={thCls}>تكلفة الأوردر</th>
+              </tr>
+            </thead>
+            <tbody>
+              {weekRows.map(row => (
+                <tr key={row.day} className={`border-b border-slate-800/60 ${row.day === day ? 'bg-slate-800/40' : ''}`}>
+                  <td className={tdCls}>{shortDay(row.day)}</td>
+                  <td className={`${tdCls} ${row.clicks > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{row.clicks > 0 ? fmt(row.clicks) : '—'}</td>
+                  <td className={`${tdCls} ${row.orders > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{fmt(row.orders)}</td>
+                  <td className={tdCls}>{row.cost > 0 ? money(row.cost) : '—'}</td>
+                  <td className={tdCls}>{row.cost > 0 && row.orders > 0 ? money(row.cost / row.orders) : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr className="border-t-2 border-slate-700">
+                <td className={`${tdCls} text-white`}>الإجمالي</td>
+                <td className={`${tdCls} text-orange-300`}>{weekTotals.clicks > 0 ? fmt(weekTotals.clicks) : '—'}</td>
+                <td className={`${tdCls} text-emerald-300`}>{fmt(weekTotals.orders)}</td>
+                <td className={tdCls}>{weekTotals.cost > 0 ? money(weekTotals.cost) : '—'}</td>
+                <td className={tdCls}>{weekTotals.cost > 0 && weekTotals.orders > 0 ? money(weekTotals.cost / weekTotals.orders) : '—'}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div className={box}>
+        <h3 className="mb-2 text-sm font-black text-white">ملاحظات وإيه اللي محتاج تحسين</h3>
+        {notes.length === 0 && <p className="text-xs font-bold text-slate-400">مفيش ملاحظات.</p>}
+        <ul className="space-y-1">
+          {notes.map((note, index) => (
+            <li key={index} className={`text-sm font-bold ${note.kind === 'warn' ? 'text-amber-300' : note.kind === 'good' ? 'text-emerald-300' : 'text-slate-300'}`}>
+              • {note.text}
+            </li>
+          ))}
+          {googleNotes.map((row, index) => (
+            <li key={`g-${index}`} className="text-sm font-bold text-sky-300">• من جوجل: {row.note}</li>
+          ))}
+        </ul>
       </div>
     </div>
   );
