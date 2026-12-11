@@ -1,6 +1,6 @@
 -- بيانات «إعلانات جوجل» الأوتوماتيكية: نقرات بالساعة لكل فئة + إجراءات التحويل + سجل التحديث.
 -- المصدر: سكربت جوجل (قراءة فقط) بيبعت البيانات إلى /api/ads-ingest بمفتاح سري.
--- القراءة في البرنامج: مدير النظام ومدير العمليات فقط. الكتابة: service role فقط (من غير سياسات كتابة).
+-- القراءة في البرنامج: مدير النظام (admin) فقط. الكتابة: service role فقط (من غير سياسات كتابة).
 
 -- ١) نقرات جوجل بالساعة لكل فئة
 create table if not exists public.ads_clicks_hourly (
@@ -21,7 +21,7 @@ alter table public.ads_clicks_hourly enable row level security;
 drop policy if exists ads_clicks_hourly_staff_select on public.ads_clicks_hourly;
 create policy ads_clicks_hourly_staff_select on public.ads_clicks_hourly
   for select to authenticated
-  using (public.current_staff_role() = any (array['admin'::text, 'manager'::text]));
+  using (public.current_staff_role() = 'admin'::text);
 
 -- ٢) أرقام إجراءات التحويل اليومية (نقرات الاتصال / نقرات واتساب / المكالمات ...)
 create table if not exists public.ads_conversions_daily (
@@ -38,7 +38,7 @@ alter table public.ads_conversions_daily enable row level security;
 drop policy if exists ads_conversions_daily_staff_select on public.ads_conversions_daily;
 create policy ads_conversions_daily_staff_select on public.ads_conversions_daily
   for select to authenticated
-  using (public.current_staff_role() = any (array['admin'::text, 'manager'::text]));
+  using (public.current_staff_role() = 'admin'::text);
 
 -- ٣) ملاحظات/تحذيرات جوجل لليوم (من السكربت)
 create table if not exists public.ads_daily_notes (
@@ -54,7 +54,7 @@ alter table public.ads_daily_notes enable row level security;
 drop policy if exists ads_daily_notes_staff_select on public.ads_daily_notes;
 create policy ads_daily_notes_staff_select on public.ads_daily_notes
   for select to authenticated
-  using (public.current_staff_role() = any (array['admin'::text, 'manager'::text]));
+  using (public.current_staff_role() = 'admin'::text);
 
 -- ٤) سجل آخر تحديث من جوجل (عشان الصفحة تقول آخر مرة وصلت فيها بيانات)
 create table if not exists public.ads_ingest_log (
@@ -73,7 +73,7 @@ alter table public.ads_ingest_log enable row level security;
 drop policy if exists ads_ingest_log_staff_select on public.ads_ingest_log;
 create policy ads_ingest_log_staff_select on public.ads_ingest_log
   for select to authenticated
-  using (public.current_staff_role() = any (array['admin'::text, 'manager'::text]));
+  using (public.current_staff_role() = 'admin'::text);
 
 -- ٥) المفتاح السري اللي السكربت بيبعت بيه (بدون أي سياسة = لا يقرأه غير service role)
 create table if not exists public.ads_ingest_secret (
