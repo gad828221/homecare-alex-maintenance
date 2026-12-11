@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BookingForm from "@/components/BookingForm";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, Clock, Phone, ShieldCheck, Wrench } from "lucide-react";
+import { CheckCircle, ChevronDown, Clock, Phone, ShieldCheck, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
 export type ApplianceServiceData = {
@@ -27,6 +27,53 @@ export type ApplianceServiceData = {
     areasHeading: string;
     areas: string;
   };
+};
+
+export const BRANDS_BY_SERVICE: Record<string, { name: string; slug: string }[]> = {
+  "refrigerator-service": [
+    { name: "LG", slug: "lg-service" }, { name: "سامسونج", slug: "samsung-service" },
+    { name: "توشيبا", slug: "toshiba-service" }, { name: "زانوسي", slug: "zanussi-service" },
+    { name: "بيكو", slug: "beko-service" }, { name: "وايت ويل", slug: "white-whale-service" },
+    { name: "هوفر", slug: "hoover-service" }, { name: "إندسيت", slug: "indesit-service" },
+    { name: "أريستون", slug: "ariston-service" }, { name: "شارب", slug: "sharp-service" },
+    { name: "فريش", slug: "fresh-service" },
+  ],
+  "washing-machine-service": [
+    { name: "LG", slug: "lg-service" }, { name: "سامسونج", slug: "samsung-service" },
+    { name: "توشيبا", slug: "toshiba-service" }, { name: "زانوسي", slug: "zanussi-service" },
+    { name: "بيكو", slug: "beko-service" }, { name: "وايت ويل", slug: "white-whale-service" },
+    { name: "هوفر", slug: "hoover-service" }, { name: "إندسيت", slug: "indesit-service" },
+    { name: "أريستون", slug: "ariston-service" }, { name: "فريش", slug: "fresh-service" },
+  ],
+  "air-conditioner-service": [
+    { name: "LG", slug: "lg-service" }, { name: "سامسونج", slug: "samsung-service" },
+    { name: "شارب", slug: "sharp-service" }, { name: "توشيبا", slug: "toshiba-service" },
+    { name: "فريش", slug: "fresh-service" }, { name: "يونيون إير", slug: "unionaire-service" },
+  ],
+  "stove-service": [
+    { name: "بيكو", slug: "beko-service" }, { name: "فريش", slug: "fresh-service" },
+    { name: "وايت ويل", slug: "white-whale-service" }, { name: "LG", slug: "lg-service" },
+    { name: "يونيون إير", slug: "unionaire-service" },
+  ],
+  "water-heater-service": [
+    { name: "أريستون", slug: "ariston-service" }, { name: "فريش", slug: "fresh-service" },
+    { name: "وايت ويل", slug: "white-whale-service" }, { name: "بيكو", slug: "beko-service" },
+  ],
+  "dishwasher-service": [
+    { name: "LG", slug: "lg-service" }, { name: "سامسونج", slug: "samsung-service" },
+    { name: "بيكو", slug: "beko-service" }, { name: "وايت ويل", slug: "white-whale-service" },
+    { name: "أريستون", slug: "ariston-service" }, { name: "إندسيت", slug: "indesit-service" },
+    { name: "فريش", slug: "fresh-service" },
+  ],
+};
+
+export const FAULT_CHIPS: Record<string, string[]> = {
+  "refrigerator-service": ["مش بتبرد", "تسريب ميه", "صوت عالي", "الديب فريزر مش بيجمد", "مش بتفصل"],
+  "washing-machine-service": ["مش بتسحب الميه", "مش بتصرف الميه", "تسريب ميه", "صوت عالي", "مش بتعصر", "بتقف في نص البرنامج"],
+  "air-conditioner-service": ["مش بتبرد", "تسريب ميه", "صوت عالي", "محتاج تنظيف", "محتاج شحن فريون"],
+  "stove-service": ["الشعلة ضعيفة", "الإشعال مش شغال", "الفرن مش بيسخن", "ريحة غاز"],
+  "water-heater-service": ["مش بتسخن", "تسريب ميه", "بتسخن ببطء", "بتفصل بسرعة"],
+  "dishwasher-service": ["مش بتنضف الأطباق", "مش بتصرف الميه", "تسريب ميه", "مش بتسخن الميه"],
 };
 
 export const applianceServices: Record<string, ApplianceServiceData> = {
@@ -138,6 +185,7 @@ export const applianceServices: Record<string, ApplianceServiceData> = {
 
 export default function ApplianceService({ service }: { service: ApplianceServiceData }) {
   const Icon = service.icon;
+  const brandLinks = BRANDS_BY_SERVICE[service.slug] ?? [];
   const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -160,18 +208,19 @@ export default function ApplianceService({ service }: { service: ApplianceServic
       <Header />
       <main>
         <section className="relative overflow-hidden bg-slate-900 py-20 lg:py-28">
-          <div className="absolute inset-0"><img src={service.image} alt={service.shortTitle + " بالإسكندرية"} className="h-full w-full object-cover opacity-35" loading="eager" /><div className="absolute inset-0 bg-gradient-to-l from-slate-950 via-slate-900/75 to-transparent" /></div>
+          <div className="absolute inset-0"><img src={service.image} alt={service.shortTitle + " بالإسكندرية"} className="h-full w-full object-cover object-[50%_20%] opacity-35" loading="eager" /><div className="absolute inset-0 bg-gradient-to-l from-slate-950 via-slate-900/75 to-transparent" /></div>
           <div className="container relative z-10 mx-auto px-4">
             <div className="max-w-3xl text-right">
               <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/20 px-4 py-2 text-sm font-black text-orange-200"><Icon className="h-5 w-5" /> خدمة منزلية داخل الإسكندرية</div>
               <h1 className="mb-7 text-4xl font-black leading-tight text-white md:text-6xl">{service.shortTitle}<br /><span className="text-orange-500">بفني يصل إلى منزلك</span></h1>
               <p className="mb-8 max-w-2xl text-lg font-bold leading-relaxed text-slate-200 md:text-2xl">{service.description}</p>
               <div className="flex flex-wrap gap-4"><a href="#booking" className="inline-flex items-center justify-center rounded-2xl bg-orange-600 px-8 py-5 text-lg font-black text-white shadow-xl hover:bg-orange-700">احجز فني الآن</a><a href="tel:01278885772" className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-white/20 bg-white/10 px-8 py-5 text-lg font-black text-white hover:bg-white/20"><Phone className="h-5 w-5" /> اتصل الآن</a></div>
+              <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-black text-orange-100 md:text-base"><span className="inline-flex items-center gap-2"><ShieldCheck className="h-5 w-5 shrink-0 text-orange-400" /> ضمان 6 شهور على الإصلاح (سنة في حالات)</span><span className="inline-flex items-center gap-2"><Wrench className="h-5 w-5 shrink-0 text-orange-400" /> قطع غيار أصلية أو بديلة</span></div>
             </div>
           </div>
         </section>
 
-        <section className="bg-slate-50 py-20"><div className="container mx-auto px-4"><div className="mx-auto mb-14 max-w-3xl text-center"><h2 className="mb-5 text-4xl font-black text-slate-900">أعطال {service.shortTitle.replace("صيانة ", "")} التي نعالجها</h2><p className="text-lg font-bold leading-relaxed text-slate-600">{service.details}</p></div><div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">{service.problems.map((problem) => <div key={problem} className="rounded-3xl bg-white p-7 text-right shadow-lg shadow-slate-200/50"><CheckCircle className="mb-5 h-9 w-9 text-orange-600" /><h3 className="text-lg font-black leading-relaxed text-slate-900">{problem}</h3></div>)}</div></div></section>
+        <section className="bg-slate-50 py-20"><div className="container mx-auto px-4"><div className="mx-auto mb-14 max-w-3xl text-center"><h2 className="mb-5 text-4xl font-black text-slate-900">أعطال {service.shortTitle.replace("صيانة ", "")} التي نعالجها</h2><p className="text-lg font-bold leading-relaxed text-slate-600">{service.details}</p></div><div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">{service.problems.map((problem) => <div key={problem} className="flex h-full flex-col items-start gap-3 rounded-3xl bg-white p-6 text-right shadow-lg shadow-slate-200/50"><CheckCircle className="h-8 w-8 shrink-0 text-orange-600" /><h3 className="text-lg font-black leading-relaxed text-slate-900">{problem}</h3></div>)}</div></div></section>
 
         {service.content && (
           <section className="bg-white py-16" aria-labelledby="service-content-heading">
@@ -193,7 +242,7 @@ export default function ApplianceService({ service }: { service: ApplianceServic
         )}
 
         <section className="bg-white py-20"><div className="container mx-auto px-4"><div className="grid gap-8 md:grid-cols-3"><div className="rounded-3xl border border-slate-100 p-8 text-center shadow-lg"><Clock className="mx-auto mb-4 h-10 w-10 text-orange-600" /><h3 className="mb-2 text-xl font-black">حجز سريع</h3><p className="font-bold text-slate-600">نراجع بياناتك ونتواصل لتأكيد الموعد.</p></div><div className="rounded-3xl border border-slate-100 p-8 text-center shadow-lg"><ShieldCheck className="mx-auto mb-4 h-10 w-10 text-orange-600" /><h3 className="mb-2 text-xl font-black">ضمان على الخدمة</h3><p className="font-bold text-slate-600">نوضح تفاصيل الضمان قبل بدء الإصلاح.</p></div><div className="rounded-3xl border border-slate-100 p-8 text-center shadow-lg"><Wrench className="mx-auto mb-4 h-10 w-10 text-orange-600" /><h3 className="mb-2 text-xl font-black">فني متخصص</h3><p className="font-bold text-slate-600">فحص مناسب لنوع الجهاز والعطل والماركة.</p></div></div></div></section>
-        <section className="bg-slate-50 py-16"><div className="container mx-auto px-4"><div className="mx-auto max-w-3xl"><h2 className="mb-8 text-center text-3xl font-black text-slate-900">أسئلة شائعة عن {service.shortTitle}</h2><div className="space-y-4">{service.faqs.map((faq) => <details key={faq.question} className="rounded-2xl bg-white p-5 shadow-sm"><summary className="cursor-pointer text-lg font-black text-slate-900">{faq.question}</summary><p className="mt-3 leading-8 font-bold text-slate-600">{faq.answer}</p></details>)}</div></div></div></section>
+        <section className="bg-slate-50 py-16"><div className="container mx-auto px-4"><div className="mx-auto max-w-3xl"><h2 className="mb-8 text-center text-3xl font-black text-slate-900">أسئلة شائعة عن {service.shortTitle}</h2><div className="space-y-4">{service.faqs.map((faq) => <details key={faq.question} className="group rounded-2xl bg-white p-5 shadow-sm"><summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-black text-slate-900 [&::-webkit-details-marker]:hidden"><span>{faq.question}</span><ChevronDown className="h-5 w-5 shrink-0 text-orange-600 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" /></summary><p className="mt-3 leading-8 font-bold text-slate-600">{faq.answer}</p></details>)}</div></div></div></section>
 
         <section className="bg-white py-16" aria-labelledby="related-services-heading">
           <div className="container mx-auto px-4">
@@ -205,6 +254,14 @@ export default function ApplianceService({ service }: { service: ApplianceServic
             {service.slug === "washing-machine-service" && (
               <p className="mb-8 text-center text-lg font-bold leading-relaxed text-slate-600">قبل الاتصال بالفني، اقرأ <a href="/articles/washer-not-draining" className="font-black text-orange-700 underline underline-offset-4 hover:text-orange-800">دليل: الغسالة مش بتصرف الميه؟ الأسباب وإمتى تحتاج فني</a>.</p>
             )}
+            {brandLinks.length > 0 && (
+              <div className="mb-10 rounded-3xl border border-slate-200 bg-slate-50 p-6">
+                <h3 className="mb-4 text-center text-xl font-black text-slate-900">ماركات {service.shortTitle.replace("صيانة ", "")} اللي بنشتغل عليها</h3>
+                <div className="flex flex-wrap justify-center gap-2">
+                  {brandLinks.map((brand) => <a key={brand.slug} href={`/${brand.slug}`} className="rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-black text-slate-800 transition-colors hover:border-orange-500 hover:text-orange-600">{brand.name}</a>)}
+                </div>
+              </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {Object.values(applianceServices).filter((related) => related.slug !== service.slug).map((related) => (
                 <a key={related.slug} href={`/${related.slug}`} className="rounded-2xl border border-slate-200 bg-slate-50 p-6 text-center text-lg font-black text-slate-900 transition-colors hover:border-orange-500 hover:text-orange-600">
@@ -215,7 +272,7 @@ export default function ApplianceService({ service }: { service: ApplianceServic
           </div>
         </section>
 
-        <section id="booking" className="bg-slate-50 py-20 scroll-mt-20"><div className="container mx-auto px-4"><h2 className="mb-5 text-center text-4xl font-black text-slate-900">احجز {service.shortTitle} الآن</h2><p className="mx-auto mb-8 max-w-2xl text-center font-bold leading-relaxed text-slate-600">أرسل بياناتك وسنتواصل معك لتأكيد المنطقة والموعد والتفاصيل قبل بدء الإصلاح.</p><div className="mx-auto max-w-2xl rounded-3xl bg-white p-2 shadow-2xl"><div className="grid grid-cols-3 gap-2 px-3 pt-3 text-center text-[10px] font-black text-slate-600 sm:text-xs"><span>فحص واضح</span><span>موعد مناسب</span><span>تأكيد قبل الإصلاح</span></div><BookingForm defaultService={service.shortTitle} /></div></div></section>
+        <section id="booking" className="bg-slate-50 py-16 scroll-mt-24 md:py-20"><div className="container mx-auto px-4"><h2 className="mb-4 text-center text-3xl font-black text-slate-900 md:mb-5 md:text-4xl">احجز {service.shortTitle} الآن</h2><p className="mx-auto mb-7 max-w-2xl text-center font-bold leading-relaxed text-slate-600 md:mb-8">أرسل بياناتك وسنتواصل معك لتأكيد المنطقة والموعد والتفاصيل قبل بدء الإصلاح.</p><div className="mx-auto max-w-2xl rounded-3xl bg-white p-2 shadow-2xl"><BookingForm defaultService={service.shortTitle} faultOptions={FAULT_CHIPS[service.slug]} /></div></div></section>
       </main>
       <Footer />
     </div>
