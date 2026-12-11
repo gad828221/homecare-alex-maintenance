@@ -120,16 +120,6 @@ export default function InquiriesTab() {
     void load();
   };
 
-  const markDone = async (row: any) => {
-    setMsg(''); setError('');
-    const { error: e } = await supabase.from('inquiries').update({ follow_up: 'done' }).eq('id', row.id);
-    if (e) { setError(`تعذر التحديث: ${e.message}`); return; }
-    setMsg('تم وسم المتابعة كمنتهية');
-    void load();
-  };
-
-  const needsFollowUp = rows.filter(r => r.follow_up === 'needs_follow_up').length;
-
   return (
     <div className="space-y-4" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -189,7 +179,7 @@ export default function InquiriesTab() {
       <div className={box}>
         <div className="mb-2 flex items-center justify-between">
           <h3 className="text-sm font-black text-white">آخر 5 تسجيلات اليوم</h3>
-          <span className="text-xs font-bold text-slate-400">إجمالي اليوم: {todayCount} · تحتاج متابعة: {needsFollowUp}</span>
+          <span className="text-xs font-bold text-slate-400">إجمالي اليوم: {todayCount}</span>
         </div>
         {loading && <p className="text-xs text-slate-400">جارٍ التحميل...</p>}
         {!loading && rows.length === 0 && <p className="text-xs text-slate-400">لا توجد تسجيلات اليوم.</p>}
@@ -199,16 +189,12 @@ export default function InquiriesTab() {
               <div className="min-w-0">
                 <p className="text-sm font-bold text-white">
                   {clockOf(r.received_at)} · {KIND_LABEL[r.kind] || r.kind} · {SOURCE_LABEL[r.source] || r.source}
-                  {r.follow_up === 'needs_follow_up' && <span className="mr-2 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] font-black text-amber-300">متابعة</span>}
                 </p>
                 {r.note && <p className="truncate text-xs text-slate-300">{r.note}</p>}
                 {r.phone && <p className="text-xs text-slate-400" dir="ltr">{r.phone}</p>}
                 <p className="text-[10px] text-slate-500">سجّله: {r.logged_by || '-'}</p>
               </div>
               <div className="flex gap-2">
-                {r.follow_up === 'needs_follow_up' && (
-                  <button type="button" onClick={() => markDone(r)} className={`${btn} bg-slate-800 text-emerald-300`}>تمت المتابعة</button>
-                )}
                 <button type="button" onClick={() => undo(r)} className={`${btn} bg-slate-800 text-rose-300`}>تراجع</button>
               </div>
             </div>
