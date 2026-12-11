@@ -102,6 +102,8 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   const [lastRun, setLastRun] = useState<any>(null);
   const [orders, setOrders] = useState<any[]>([]);
   const [weekOrders, setWeekOrders] = useState<any[]>([]);
+  const [inquiries, setInquiries] = useState<any[]>([]);
+  const [weekInquiries, setWeekInquiries] = useState<any[]>([]);
 
   const range = useMemo(() => cairoDayRange(day), [day]);
   const weekStart = useMemo(() => shiftDay(day, -6), [day]);
@@ -110,7 +112,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
-    const [hourlyRes, weekRes, convRes, notesRes, logRes, ordersRes, weekOrdersRes] = await Promise.all([
+    const [hourlyRes, weekRes, convRes, notesRes, logRes, ordersRes, weekOrdersRes, inqRes, weekInqRes] = await Promise.all([
       supabase.from('ads_clicks_hourly').select('day,hour,category,clicks,impressions,cost').eq('day', day),
       supabase.from('ads_clicks_hourly').select('day,category,clicks,impressions,cost').gte('day', weekStart).lte('day', day),
       supabase.from('ads_conversions_daily').select('action_name,conversions').eq('day', day),
@@ -120,6 +122,10 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         .gte('created_at', range.startISO).lt('created_at', range.endISO).is('deleted_at', null).order('created_at', { ascending: true }),
       supabase.from('orders').select('id,device_type,created_at')
         .gte('created_at', weekRange.startISO).lt('created_at', range.endISO).is('deleted_at', null),
+      supabase.from('inquiries').select('id,received_at')
+        .gte('received_at', range.startISO).lt('received_at', range.endISO),
+      supabase.from('inquiries').select('id,received_at')
+        .gte('received_at', weekRange.startISO).lt('received_at', range.endISO),
     ]);
 
     const missing = [hourlyRes.error, convRes.error, notesRes.error, logRes.error].find(e => e && isMissingTable(e.message));
@@ -134,6 +140,8 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     setLastRun(Array.isArray(logRes.data) && logRes.data[0] ? logRes.data[0] : null);
     setOrders(Array.isArray(ordersRes.data) ? ordersRes.data : []);
     setWeekOrders(Array.isArray(weekOrdersRes.data) ? weekOrdersRes.data : []);
+    setInquiries(Array.isArray(inqRes.data) ? inqRes.data : []);
+    setWeekInquiries(Array.isArray(weekInqRes.data) ? weekInqRes.data : []);
     setLoading(false);
   }, [day, weekStart, range.startISO, range.endISO, weekRange.startISO]);
 
@@ -182,6 +190,17 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     return map;
   }, [orders]);
 
+  // الاستفسارات بتتحسب بالساعة المسجلة لها (received_at) — نفس نافذة الأوردرات.
+  const inquiriesByHour = useMemo(() => {
+    const map: Record<number, number> = {};
+    inquiries.forEach(row => {
+      const hour = cairoHour(row.received_at);
+      if (hour < 0) return;
+      map[hour] = (map[hour] || 0) + 1;
+    });
+    return map;
+  }, [inquiries]);
+
   const conversionValues = useMemo(() => {
     const claimed = new Set<string>();
     const values: Record<string, number | null> = { call_clicks: null, whatsapp: null, calls: null };
@@ -194,7 +213,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   }, [conversions]);
 
   const weekRows = useMemo(() => {
-    const days: { day: string; clicks: number; cost: number; orders: number }[] = [];
+    const days: { day: string; clicks: number; cost: number; orders: number; inquiries: number }[] = [];
     for (let index = 6; index >= 0; index -= 1) {
       const key = shiftDay(day, -index);
       const clicks = weekHourly.filter(row => String(row.day) === key).reduce((sum, row) => sum + n0(row.clicks), 0);
@@ -204,14 +223,18 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         const created = String(order.created_at || '');
         return created >= dayRange.startISO && created < dayRange.endISO;
       }).length;
-      days.push({ day: key, clicks, cost, orders: orderCount });
+      const inquiryCount = weekInquiries.filter(row => {
+        const received = String(row.received_at || '');
+        return received >= dayRange.startISO && received < dayRange.endISO;
+      }).length;
+      days.push({ day: key, clicks, cost, orders: orderCount, inquiries: inquiryCount });
     }
     return days;
-  }, [day, weekHourly, weekOrders]);
+  }, [day, weekHourly, weekOrders, weekInquiries]);
 
   const weekTotals = useMemo(() => weekRows.reduce(
-    (acc, row) => ({ clicks: acc.clicks + row.clicks, cost: acc.cost + row.cost, orders: acc.orders + row.orders }),
-    { clicks: 0, cost: 0, orders: 0 },
+    (acc, row) => ({ clicks: acc.clicks + row.clicks, cost: acc.cost + row.cost, orders: acc.orders + row.orders, inquiries: acc.inquiries + row.inquiries }),
+    { clicks: 0, cost: 0, orders: 0, inquiries: 0 },
   ), [weekRows]);
 
   const notes = useMemo<Note[]>(() => {
@@ -257,6 +280,10 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   const hourlyRows = Array.from({ length: WINDOW_END - WINDOW_START }, (_, index) => WINDOW_START + index);
   const outsideWindow = orders.filter(order => {
     const hour = cairoHour(order.created_at);
+    return hour >= 0 && (hour < WINDOW_START || hour >= WINDOW_END);
+  });
+  const outsideInquiries = inquiries.filter(row => {
+    const hour = cairoHour(row.received_at);
     return hour >= 0 && (hour < WINDOW_START || hour >= WINDOW_END);
   });
 
@@ -337,6 +364,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                 <th className={thCls}>الساعة</th>
                 <th className={thCls}>نقرات جوجل</th>
                 <th className={thCls}>أوردرات</th>
+                <th className={thCls}>استفسارات</th>
                 <th className={thCls}>الفرق</th>
                 <th className={thCls}>الأوردرات المسجلة في الساعة</th>
               </tr>
@@ -351,6 +379,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                     <td className={tdCls}>{hourLabel(hour)}</td>
                     <td className={`${tdCls} ${clicks > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{hasHourly ? fmt(clicks) : '—'}</td>
                     <td className={`${tdCls} ${hourOrders.length > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{fmt(hourOrders.length)}</td>
+                    <td className={`${tdCls} ${(inquiriesByHour[hour] || 0) > 0 ? 'text-sky-300' : 'text-slate-500'}`}>{fmt(inquiriesByHour[hour] || 0)}</td>
                     <td className={`${tdCls} ${hasHourly && diff !== 0 ? 'text-amber-300' : 'text-slate-500'}`}>{hasHourly ? fmt(diff) : '—'}</td>
                     <td className="px-2 py-2 text-xs font-bold text-slate-300">
                       {hourOrders.length === 0 ? <span className="text-slate-600">—</span> : hourOrders.map(order => (
@@ -362,11 +391,12 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                   </tr>
                 );
               })}
-              {outsideWindow.length > 0 && (
+              {(outsideWindow.length > 0 || outsideInquiries.length > 0) && (
                 <tr className="border-b border-slate-800/60 bg-slate-950/60">
                   <td className={`${tdCls} text-white`}>خارج النافذة<br /><span className="text-[10px] font-bold text-slate-500">12 ص ← 8 ص</span></td>
                   <td className={`${tdCls} text-slate-500`}>—</td>
                   <td className={`${tdCls} text-emerald-300`}>{fmt(outsideWindow.length)}</td>
+                  <td className={`${tdCls} ${outsideInquiries.length > 0 ? 'text-sky-300' : 'text-slate-500'}`}>{fmt(outsideInquiries.length)}</td>
                   <td className={`${tdCls} text-slate-500`}>—</td>
                   <td className="px-2 py-2 text-xs font-bold text-slate-300">
                     {outsideWindow.map(order => (
@@ -374,6 +404,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                         {clockOf(order.created_at)} · {String(order.customer_name || 'عميل').trim() || 'عميل'} · {String(order.device_type || 'جهاز').trim()}
                       </span>
                     ))}
+                    {outsideInquiries.length > 0 && <span className="ml-2 inline-block whitespace-nowrap text-sky-300">{fmt(outsideInquiries.length)} استفسار خارج النافذة</span>}
                   </td>
                 </tr>
               )}
@@ -383,8 +414,9 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                 <td className={`${tdCls} text-white`}>الإجمالي</td>
                 <td className={`${tdCls} text-orange-300`}>{hasGoogle ? fmt(totalClicks) : '—'}</td>
                 <td className={`${tdCls} text-emerald-300`}>{fmt(orders.length)}</td>
+                <td className={`${tdCls} text-sky-300`}>{fmt(inquiries.length)}</td>
                 <td className={`${tdCls} text-amber-300`}>{hasGoogle ? fmt(totalClicks - orders.length) : '—'}</td>
-                <td className="px-2 py-2 text-xs font-bold text-slate-400">{outsideWindow.length > 0 ? `صفوف الساعات + ${outsideWindow.length} أوردر خارج النافذة` : 'كل أوردرات اليوم جوّه نافذة الساعات'}</td>
+                <td className="px-2 py-2 text-xs font-bold text-slate-400">{outsideWindow.length > 0 || outsideInquiries.length > 0 ? `صفوف الساعات + ${outsideWindow.length} أوردر و${outsideInquiries.length} استفسار خارج النافذة` : 'كل أوردرات واستفسارات اليوم جوّه نافذة الساعات'}</td>
               </tr>
             </tfoot>
           </table>
@@ -449,6 +481,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                 <th className={thCls}>اليوم</th>
                 <th className={thCls}>نقرات</th>
                 <th className={thCls}>أوردرات</th>
+                <th className={thCls}>استفسارات</th>
                 <th className={thCls}>التكلفة</th>
                 <th className={thCls}>تكلفة الأوردر</th>
               </tr>
@@ -459,6 +492,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                   <td className={tdCls}>{shortDay(row.day)}</td>
                   <td className={`${tdCls} ${row.clicks > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{row.clicks > 0 ? fmt(row.clicks) : '—'}</td>
                   <td className={`${tdCls} ${row.orders > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{fmt(row.orders)}</td>
+                  <td className={`${tdCls} ${row.inquiries > 0 ? 'text-sky-300' : 'text-slate-500'}`}>{fmt(row.inquiries)}</td>
                   <td className={tdCls}>{row.cost > 0 ? money(row.cost) : '—'}</td>
                   <td className={tdCls}>{row.cost > 0 && row.orders > 0 ? money(row.cost / row.orders) : '—'}</td>
                 </tr>
@@ -469,6 +503,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                 <td className={`${tdCls} text-white`}>الإجمالي</td>
                 <td className={`${tdCls} text-orange-300`}>{weekTotals.clicks > 0 ? fmt(weekTotals.clicks) : '—'}</td>
                 <td className={`${tdCls} text-emerald-300`}>{fmt(weekTotals.orders)}</td>
+                <td className={`${tdCls} text-sky-300`}>{fmt(weekTotals.inquiries)}</td>
                 <td className={tdCls}>{weekTotals.cost > 0 ? money(weekTotals.cost) : '—'}</td>
                 <td className={tdCls}>{weekTotals.cost > 0 && weekTotals.orders > 0 ? money(weekTotals.cost / weekTotals.orders) : '—'}</td>
               </tr>
