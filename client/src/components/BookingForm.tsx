@@ -398,7 +398,10 @@ export default function BookingForm({ defaultService, title, description, faultO
 
             {defaultDeviceType && faultOptions && faultOptions.length > 0 && (
               <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <p className="flex items-center gap-2 text-sm font-black text-slate-700"><Wrench className="w-5 h-5 text-orange-600" /> العطل إيه؟ <span className="text-xs font-bold text-slate-400">(اختياري - تقدر تختار أكتر من واحد)</span></p>
+                <div className="space-y-1">
+                  <p className="flex items-center gap-2 text-sm font-black text-slate-700"><Wrench className="w-5 h-5 text-orange-600" /> العطل إيه؟</p>
+                  <p className="text-xs font-bold text-slate-400">(اختياري - تقدر تختار أكتر من واحد)</p>
+                </div>
                 <div className="flex flex-wrap gap-2">
                   {faultOptions.map((fault) => {
                     const active = selectedFaults.includes(fault);
@@ -577,4 +580,4 @@ export default function BookingForm({ defaultService, title, description, faultO
       )}
     </div>
   );
-                  }
+            }
