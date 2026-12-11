@@ -216,6 +216,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
 
   const notes = useMemo<Note[]>(() => {
     const list: Note[] = [];
+    if (loading) return list;
     if (!tablesReady) return list;
     if (!hasGoogle) {
       list.push({ kind: 'warn', text: 'مفيش بيانات من جوجل لسه لهذا اليوم. الأرقام بتوصل أوتوماتيك من الحساب، مش بتتكتب بإيد.' });
@@ -249,7 +250,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
       if (totalCost > 0 && ordersWithClicks > 0) list.push({ kind: 'good', text: `تكلفة الأوردر النهارده ${money(totalCost / ordersWithClicks)}.` });
     }
     return list;
-  }, [tablesReady, hasGoogle, totalClicks, totalCost, categoryStats, ordersByCategory, weekTotals]);
+  }, [loading, tablesReady, hasGoogle, totalClicks, totalCost, categoryStats, ordersByCategory, weekTotals]);
 
   if (!canSee) return <div className={box}>هذا القسم لمدير النظام فقط.</div>;
 
@@ -285,7 +286,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
           </span>
         </div>
         <span className="text-xs font-bold text-slate-400">
-          آخر تحديث من جوجل: {lastRun?.created_at ? stampOf(lastRun.created_at) : 'لا يوجد'} · أوردرات اليوم: {fmt(orders.length)}
+          آخر تحديث من جوجل: {lastRun?.created_at ? stampOf(lastRun.created_at) : 'لا يوجد'} · أوردرات اليوم: {loading ? '…' : fmt(orders.length)}
         </span>
       </div>
 
@@ -323,6 +324,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         </div>
       )}
 
+      {!loading && (<>
       <div className={box}>
         <h3 className="mb-2 text-sm font-black text-white">الساعة بالساعة — من {hourLabel(WINDOW_START)} لـ {hourLabel(WINDOW_END - 1)}</h3>
         {hasGoogle && !hasHourly && (
@@ -474,6 +476,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
           </table>
         </div>
       </div>
+      </>)}
 
       <div className={box}>
         <h3 className="mb-2 text-sm font-black text-white">ملاحظات وإيه اللي محتاج تحسين</h3>
