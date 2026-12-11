@@ -90,7 +90,7 @@ const CONVERSION_CARDS = [
 type Note = { kind: 'warn' | 'info' | 'good'; text: string };
 
 export default function AdsComparisonTab({ userRole }: { userRole?: string | null }) {
-  const canSee = userRole === 'admin' || userRole === 'manager';
+  const canSee = userRole === 'admin';
   const [day, setDay] = useState(cairoToday());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -251,7 +251,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     return list;
   }, [tablesReady, hasGoogle, totalClicks, totalCost, categoryStats, ordersByCategory, weekTotals]);
 
-  if (!canSee) return <div className={box}>هذا القسم لمدير النظام ومدير العمليات فقط.</div>;
+  if (!canSee) return <div className={box}>هذا القسم لمدير النظام فقط.</div>;
 
   const hourlyRows = Array.from({ length: WINDOW_END - WINDOW_START }, (_, index) => WINDOW_START + index);
   const outsideWindow = orders.filter(order => {
