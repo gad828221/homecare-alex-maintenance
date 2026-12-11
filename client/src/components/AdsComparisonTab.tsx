@@ -117,9 +117,9 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
       supabase.from('ads_daily_notes').select('note').eq('day', day),
       supabase.from('ads_ingest_log').select('created_at,day_to,rows_written,source').order('created_at', { ascending: false }).limit(1),
       supabase.from('orders').select('id,order_number,customer_name,device_type,created_at,status')
-        .gte('created_at', range.startISO).lt('created_at', range.endISO).order('created_at', { ascending: true }),
+        .gte('created_at', range.startISO).lt('created_at', range.endISO).is('deleted_at', null).order('created_at', { ascending: true }),
       supabase.from('orders').select('id,device_type,created_at')
-        .gte('created_at', weekRange.startISO).lt('created_at', range.endISO),
+        .gte('created_at', weekRange.startISO).lt('created_at', range.endISO).is('deleted_at', null),
     ]);
 
     const missing = [hourlyRes.error, convRes.error, notesRes.error, logRes.error].find(e => e && isMissingTable(e.message));
