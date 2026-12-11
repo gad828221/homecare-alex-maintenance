@@ -1,10 +1,11 @@
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { Phone, MessageCircle, Calendar } from "lucide-react";
+import { setStaffPageParam } from './utils/adTracking';
 // EmployeeChat removed as per user request (v3.2.8)
 import { readAuthSession } from './utils/authSession';
 import { syncOneSignalIdentity } from './utils/oneSignalIdentity';
@@ -111,6 +112,15 @@ function Router() {
       </Switch>
     </Suspense>
   );
+}
+
+function AnalyticsRouteTracker() {
+  const [location] = useLocation();
+  useEffect(() => {
+    // بيحدّث staff_page للصفحة الحالية قبل أي حدث أو page_view تالي.
+    setStaffPageParam(location || window.location.pathname);
+  }, [location]);
+  return null;
 }
 
 function FloatingButtons() {
@@ -323,6 +333,7 @@ function App() {
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
           <Toaster position="top-center" richColors />
+          <AnalyticsRouteTracker />
           {['/login', '/orders', '/tech-portal', '/data-entry'].some((path) => window.location.pathname.startsWith(path)) ? (
             <Suspense fallback={<LoadingFallback />}><StaffRuntime><AppContent /></StaffRuntime></Suspense>
           ) : <AppContent />}

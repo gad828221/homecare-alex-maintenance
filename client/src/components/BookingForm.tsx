@@ -6,7 +6,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { sendExternalPush } from "../utils/pushNotifications";
-import { trackBookingConversion, trackBookingStart } from "../utils/adTracking";
+import { trackBookingConversion, trackBookingStart, trackBookingSubmit } from "../utils/adTracking";
 import { DEVICE_TYPES, BRAND_OPTIONS } from "../constants/catalog";
 import { createClient } from '@supabase/supabase-js';
 
@@ -146,6 +146,7 @@ export default function BookingForm({ defaultService, title, description, faultO
             transaction_id: newOrderNumber,
           },
         );
+        trackBookingSubmit({ device_type: finalDeviceType, brand: finalBrand });
 
         const publicOrderMessage = `عميل جديد: ${formData.customer_name}\nالجهاز: ${finalDeviceType}\nالعنوان: ${formData.address}\nرقم الأوردر: ${newOrderNumber}`;
         // استهداف مباشر للاشتراكات الإدارية الحالية؛ لا نعتمد على وسوم الدور القديمة.
