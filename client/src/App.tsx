@@ -1,4 +1,4 @@
-import React, { useEffect, lazy, Suspense } from 'react';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Route, Switch } from "wouter";
@@ -116,9 +116,30 @@ function Router() {
 function FloatingButtons() {
   const path = window.location.pathname;
   const bookingHref = path === '/' ? '#booking-form' : path.endsWith('-service') ? '#booking' : '/#booking-form';
+  const [bookingInView, setBookingInView] = useState(false);
+
+  useEffect(() => {
+    const targets = ['booking', 'booking-form', 'contact']
+      .map((id) => document.getElementById(id))
+      .filter((element): element is HTMLElement => Boolean(element));
+    if (targets.length === 0) {
+      setBookingInView(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => setBookingInView(entries.some((entry) => entry.isIntersecting)),
+      { threshold: 0.12 },
+    );
+    targets.forEach((target) => observer.observe(target));
+    return () => observer.disconnect();
+  }, [path]);
+
   return (
-    <div className="fixed bottom-3 left-0 right-0 flex justify-center px-3 pointer-events-none z-50 md:bottom-6">
-      <div className="pointer-events-auto flex w-full max-w-lg items-center gap-2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-2xl backdrop-blur md:max-w-md">
+    <div
+      aria-hidden={bookingInView}
+      className={`fixed bottom-2 left-0 right-0 z-50 flex justify-center px-3 pointer-events-none transition-all duration-300 md:bottom-6 ${bookingInView ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'}`}
+    >
+      <div className={`flex w-full max-w-lg items-center gap-1.5 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-2xl backdrop-blur md:max-w-md ${bookingInView ? 'pointer-events-none' : 'pointer-events-auto'}`}>
       <a
         href={bookingHref}
         onClick={(e) => {
@@ -128,14 +149,14 @@ function FloatingButtons() {
             target.scrollIntoView({ behavior: 'smooth' });
           }
         }}
-        className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl bg-orange-600 px-2 text-xs font-black text-white transition-colors hover:bg-orange-700 sm:text-sm"
+        className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-orange-600 px-2 text-xs font-black text-white transition-colors hover:bg-orange-700 sm:text-sm"
         aria-label="حجز فني صيانة"
       >
         <Calendar className="h-4 w-4" /> احجز فني
       </a>
       <a 
         href="tel:01278885772"
-        className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl bg-blue-600 px-2 text-xs font-black text-white transition-colors hover:bg-blue-700 sm:text-sm"
+        className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-blue-600 px-2 text-xs font-black text-white transition-colors hover:bg-blue-700 sm:text-sm"
         aria-label="اتصال"
       >
         <Phone className="h-4 w-4" /> اتصال
@@ -144,7 +165,7 @@ function FloatingButtons() {
         href={WHATSAPP_URL}
         target="_blank" 
         rel="noopener noreferrer" 
-        className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl bg-green-600 px-2 text-xs font-black text-white transition-colors hover:bg-green-700 sm:text-sm"
+        className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-green-600 px-2 text-xs font-black text-white transition-colors hover:bg-green-700 sm:text-sm"
         aria-label="واتساب"
       >
         <MessageCircle className="h-4 w-4" /> واتساب
