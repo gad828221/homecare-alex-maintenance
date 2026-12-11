@@ -10,10 +10,13 @@ const btn = 'rounded-lg px-4 py-2 text-sm font-bold';
 const SOURCES = [
   { id: 'google_ads', label: 'جوجل' },
   { id: 'website', label: 'الموقع' },
+  { id: 'whatsapp', label: 'واتساب' },
+  { id: 'call', label: 'مكالمة' },
   { id: 'unknown', label: 'غير معروف' },
 ];
 const KINDS = [
   { id: 'inquiry', label: 'استفسار' },
+  { id: 'price_inquiry', label: 'استفسار سعر' },
   { id: 'competitor', label: 'منافس' },
   { id: 'wrong_number', label: 'رقم خطأ' },
   { id: 'existing_customer', label: 'عميل قديم' },
@@ -98,7 +101,7 @@ export default function InquiriesTab() {
       received_at: receivedAt,
       note: note.trim() ? note.trim() : null,
       phone: showPhone && phone.trim() ? phone.trim() : null,
-      follow_up: kind === 'inquiry' ? 'needs_follow_up' : 'done',
+      follow_up: kind === 'inquiry' || kind === 'price_inquiry' ? 'needs_follow_up' : 'done',
     };
     const { error: e } = await supabase.from('inquiries').insert(payload);
     setSaving(false);
