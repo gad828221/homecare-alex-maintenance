@@ -360,6 +360,21 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                   </tr>
                 );
               })}
+              {outsideWindow.length > 0 && (
+                <tr className="border-b border-slate-800/60 bg-slate-950/60">
+                  <td className={`${tdCls} text-white`}>خارج النافذة<br /><span className="text-[10px] font-bold text-slate-500">12 ص ← 8 ص</span></td>
+                  <td className={`${tdCls} text-slate-500`}>—</td>
+                  <td className={`${tdCls} text-emerald-300`}>{fmt(outsideWindow.length)}</td>
+                  <td className={`${tdCls} text-slate-500`}>—</td>
+                  <td className="px-2 py-2 text-xs font-bold text-slate-300">
+                    {outsideWindow.map(order => (
+                      <span key={order.id} className="ml-2 inline-block whitespace-nowrap">
+                        {clockOf(order.created_at)} · {String(order.customer_name || 'عميل').trim() || 'عميل'} · {String(order.device_type || 'جهاز').trim()}
+                      </span>
+                    ))}
+                  </td>
+                </tr>
+              )}
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-slate-700">
@@ -367,7 +382,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                 <td className={`${tdCls} text-orange-300`}>{hasGoogle ? fmt(totalClicks) : '—'}</td>
                 <td className={`${tdCls} text-emerald-300`}>{fmt(orders.length)}</td>
                 <td className={`${tdCls} text-amber-300`}>{hasGoogle ? fmt(totalClicks - orders.length) : '—'}</td>
-                <td className="px-2 py-2 text-xs font-bold text-slate-400">{outsideWindow.length > 0 ? `${outsideWindow.length} أوردر خارج النافذة` : ''}</td>
+                <td className="px-2 py-2 text-xs font-bold text-slate-400">{outsideWindow.length > 0 ? `صفوف الساعات + ${outsideWindow.length} أوردر خارج النافذة` : 'كل أوردرات اليوم جوّه نافذة الساعات'}</td>
               </tr>
             </tfoot>
           </table>
