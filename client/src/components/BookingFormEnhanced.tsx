@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { sendExternalPush } from "../utils/pushNotifications";
-import { trackBookingConversion } from "../utils/adTracking";
+import { trackBookingConversion, trackBookingSubmit } from "../utils/adTracking";
 import { DEVICE_TYPES, BRAND_OPTIONS } from "../constants/catalog";
 
 const supabaseUrl = 'https://hjrnfsdvrrwgyppqhwml.supabase.co';
@@ -95,6 +95,7 @@ export default function BookingFormEnhanced() {
             transaction_id: orderNumber,
           },
         );
+        trackBookingSubmit({ device_type: finalDeviceType, brand: finalBrand });
         
         const publicOrderMessage = `عميل جديد: ${formData.customer_name}\nالجهاز: ${finalDeviceType}\nالعنوان: ${formData.address}\nرقم الأوردر: ${orderNumber}`;
         // استهداف مباشر للاشتراكات الإدارية الحالية؛ لا نعتمد على وسوم الدور القديمة.

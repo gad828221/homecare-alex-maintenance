@@ -10,10 +10,10 @@ if (!isStaffPath) {
   document.addEventListener('click', (event) => {
     const target = event.target as HTMLElement | null;
     const phoneLink = target?.closest<HTMLAnchorElement>('a[href^="tel:"]');
-    if (phoneLink) trackPhoneClick();
+    if (phoneLink) trackPhoneClick(phoneLink);
     const whatsappLink = target?.closest<HTMLAnchorElement>('a[href*="wa.me"]');
     if (whatsappLink) {
-      trackWhatsAppClick();
+      trackWhatsAppClick(whatsappLink);
       const url = new URL(whatsappLink.href);
       const phone = url.pathname.replace(/^\//, '');
       const message = url.searchParams.get('text') || '';
