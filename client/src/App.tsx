@@ -5,7 +5,7 @@ import { Route, Switch, useLocation } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { Phone, MessageCircle, Calendar } from "lucide-react";
-import { setStaffPageParam } from './utils/adTracking';
+import { blockAnalytics, isInternalCustomerPage, setStaffPageParam, unblockAnalytics } from './utils/adTracking';
 // EmployeeChat removed as per user request (v3.2.8)
 import { readAuthSession } from './utils/authSession';
 import { syncOneSignalIdentity } from './utils/oneSignalIdentity';
@@ -117,8 +117,15 @@ function Router() {
 function AnalyticsRouteTracker() {
   const [location] = useLocation();
   useEffect(() => {
+    const path = location || window.location.pathname;
+    // صفحات العميل الداخلية: وقف إرسال أي حاجة لجوجل (بتتطبّق مع كل تنقّل، مش أول تحميل بس).
+    if (isInternalCustomerPage(path)) {
+      blockAnalytics();
+      return;
+    }
+    unblockAnalytics();
     // بيحدّث staff_page للصفحة الحالية قبل أي حدث أو page_view تالي.
-    setStaffPageParam(location || window.location.pathname);
+    setStaffPageParam(path);
   }, [location]);
   return null;
 }
