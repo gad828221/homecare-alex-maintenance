@@ -45,15 +45,26 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Maintenance Guide" />
-    <!-- Google tag for Ads conversion measurement -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=AW-16803756129"></script>
+    <!-- Google tag for Ads conversion measurement.
+         صفحات العميل الداخلية (فاتورة/إيصال استلام/تتبع) فيها توكنات وأرقام أوردر:
+         ممنوع أي إرسال لجوجل أناليتكس أو جوجل تاج منها، فما بنحمّلش الوسم أصلاً على المسارات دي. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'AW-16803756129');
       var mgCustomerDoc = /^\/(invoice|pickup-receipt|track\/)/.test(window.location.pathname);
-      if (!window.__MG_STAFF_PATH__) gtag('config', 'G-KZCN8MVTLL', mgCustomerDoc ? { staff_page: 'true' } : undefined);
+      if (mgCustomerDoc) {
+        window['ga-disable-AW-16803756129'] = true;
+        window['ga-disable-G-KZCN8MVTLL'] = true;
+        window.__MG_GA_BLOCKED__ = true;
+      } else {
+        var mgTag = document.createElement('script');
+        mgTag.async = true;
+        mgTag.src = 'https://www.googletagmanager.com/gtag/js?id=AW-16803756129';
+        document.head.appendChild(mgTag);
+        gtag('js', new Date());
+        gtag('config', 'AW-16803756129');
+        if (!window.__MG_STAFF_PATH__) gtag('config', 'G-KZCN8MVTLL');
+      }
     </script>
     <link rel="preload" as="image" href="/images/redesign/hero-mobile-1242.webp" imagesrcset="/images/redesign/hero-mobile-828.webp 828w, /images/redesign/hero-mobile-1242.webp 1242w" imagesizes="100vw" type="image/webp" fetchpriority="high" media="(max-width: 1023px)" />
     <link rel="preload" as="image" href="/images/redesign/repair-1280.webp" imagesrcset="/images/redesign/repair-640.webp 640w, /images/redesign/repair-1280.webp 1280w" imagesizes="53vw" type="image/webp" fetchpriority="high" media="(min-width: 1024px)" />
