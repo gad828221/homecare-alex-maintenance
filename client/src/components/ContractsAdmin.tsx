@@ -147,9 +147,9 @@ function ContractDetail({ contract, technicians, userRole, onBack, onSaved }: { 
   const [newUnit, setNewUnit] = useState('');
   const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState('');
-  // تعديل بيانات العقد: الاسم والتليفون والعنوان وقيمة الشهر وعدد الزيارات والزيارة القادمة
+  // تعديل بيانات العقد: الاسم والتليفون والعنوان والتفاصيل وقيمة الشهر وعدد الزيارات والزيارة القادمة
   const [editing, setEditing] = useState(false);
-  const [ef, setEf] = useState({ customer_name: contract.customer_name || '', phone: contract.phone || '', address: contract.address || '', monthly_value: contract.monthly_value != null ? String(contract.monthly_value) : '', visits_per_month: contract.visits_per_month != null ? String(contract.visits_per_month) : '', next_visit_date: contract.next_visit_date || '' });
+  const [ef, setEf] = useState({ customer_name: contract.customer_name || '', phone: contract.phone || '', address: contract.address || '', details: contract.details || '', monthly_value: contract.monthly_value != null ? String(contract.monthly_value) : '', visits_per_month: contract.visits_per_month != null ? String(contract.visits_per_month) : '', next_visit_date: contract.next_visit_date || '' });
   const setE = (k: string, v: string) => setEf(p => ({ ...p, [k]: v }));
   const saveEdit = async () => {
     setErr('');
@@ -162,6 +162,7 @@ function ContractDetail({ contract, technicians, userRole, onBack, onSaved }: { 
     if (vpm !== null && (!Number.isFinite(vpm) || vpm < 1 || vpm > 10)) return setErr('عدد الزيارات من 1 إلى 10');
     const { error: e } = await supabase.from('contracts_contracts').update({
       customer_name: ef.customer_name.trim(), phone: ef.phone.trim() || null, address: ef.address.trim() || null,
+      details: ef.details.trim() || null,
       monthly_value: mv, visits_per_month: vpm, next_visit_date: ef.next_visit_date || null,
     }).eq('id', contract.id);
     if (e) return setErr(e.message);
@@ -246,6 +247,7 @@ function ContractDetail({ contract, technicians, userRole, onBack, onSaved }: { 
             <input className={input} inputMode="numeric" placeholder="عدد الزيارات في الشهر" value={ef.visits_per_month} onChange={e => setE('visits_per_month', e.target.value)} />
             <input type="date" className={input} value={ef.next_visit_date} onChange={e => setE('next_visit_date', e.target.value)} />
           </div>
+          <textarea className={input} rows={4} placeholder="تفاصيل العقد (بنود وشروط العقد — تظهر في صفحة العقد)" value={ef.details} onChange={e => setE('details', e.target.value)} />
           <p className="text-[11px] text-slate-400">«الزيارة القادمة» بتظهر في «مطلوب الآن» في اللوحة لما يحين تاريخها.</p>
           <button type="button" onClick={saveEdit} className={`${btn} bg-orange-600 text-white`}>حفظ بيانات العقد</button>
         </div>}
