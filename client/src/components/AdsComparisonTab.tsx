@@ -140,6 +140,8 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   useEffect(() => { if (canSee) void load(); }, [canSee, load]);
 
   const hasGoogle = hourly.length > 0 || conversions.length > 0;
+  // فيه صفوف بالساعة جوه النافذة؟ لو لأ (بيانات يومية بس) بنعرض شرطة بدل صفر مضلل.
+  const hasHourly = hourly.some(row => Number(row.hour) >= WINDOW_START && Number(row.hour) < WINDOW_END);
   const totalClicks = useMemo(() => hourly.reduce((sum, row) => sum + n0(row.clicks), 0), [hourly]);
   const totalCost = useMemo(() => hourly.reduce((sum, row) => sum + n0(row.cost), 0), [hourly]);
   const totalImpressions = useMemo(() => hourly.reduce((sum, row) => sum + n0(row.impressions), 0), [hourly]);
@@ -323,6 +325,9 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
 
       <div className={box}>
         <h3 className="mb-2 text-sm font-black text-white">الساعة بالساعة — من {hourLabel(WINDOW_START)} لـ {hourLabel(WINDOW_END - 1)}</h3>
+        {hasGoogle && !hasHourly && (
+          <p className="mb-2 text-[11px] font-bold text-amber-300">توزيع النقرات بالساعة لسه مش واصل — الأرقام اليومية موجودة تحت في جدول الفئات.</p>
+        )}
         <div className="overflow-x-auto">
           <table className="w-full text-right">
             <thead>
@@ -342,9 +347,9 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                 return (
                   <tr key={hour} className="border-b border-slate-800/60">
                     <td className={tdCls}>{hourLabel(hour)}</td>
-                    <td className={`${tdCls} ${clicks > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{hasGoogle ? fmt(clicks) : '—'}</td>
+                    <td className={`${tdCls} ${clicks > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{hasHourly ? fmt(clicks) : '—'}</td>
                     <td className={`${tdCls} ${hourOrders.length > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{fmt(hourOrders.length)}</td>
-                    <td className={`${tdCls} ${hasGoogle && diff !== 0 ? 'text-amber-300' : 'text-slate-500'}`}>{hasGoogle ? fmt(diff) : '—'}</td>
+                    <td className={`${tdCls} ${hasHourly && diff !== 0 ? 'text-amber-300' : 'text-slate-500'}`}>{hasHourly ? fmt(diff) : '—'}</td>
                     <td className="px-2 py-2 text-xs font-bold text-slate-300">
                       {hourOrders.length === 0 ? <span className="text-slate-600">—</span> : hourOrders.map(order => (
                         <span key={order.id} className="ml-2 inline-block whitespace-nowrap">
