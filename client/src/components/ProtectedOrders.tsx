@@ -16,7 +16,7 @@ import { supabase } from '../lib/supabaseClient';
 import { authedHeaders } from '../lib/authedFetch';
 import { sendExternalPush } from '../utils/pushNotifications';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
-import { formatElapsed, formatOrderDay, formatOrderDateTime, getElapsedTone, getOrderCreatedValue, parseOrderDate, getEgyptTodayString } from '../utils/orderTiming';
+import { formatElapsed, formatOrderDay, formatOrderDateTime, formatOrderDayFull, formatOrderDayShort, getCairoDayString, getElapsedTone, getOrderCreatedValue, parseOrderDate, getEgyptTodayString } from '../utils/orderTiming';
 import { createPickupMarker, getPickupTypeLabel, parsePickupReceipt, type PickupReceiptData } from '../utils/pickupReceipt';
 import { mergeCompanyTransferMarker, parseCompanyTransfer } from '../utils/companyTransfer';
 const TechnicianPerformanceAdmin = React.lazy(() => import('./TechnicianPerformanceAdmin'));
@@ -499,6 +499,8 @@ export default function ProtectedOrders() {
   });
   const [partners, setPartners] = useState<any[]>([]);
   const [cashLedger, setCashLedger] = useState<any[]>([]);
+  // لحظة التحصيل الفعلية لكل أوردر، مقروءة من قيد الخزنة المرتبط به (وليس من تاريخ تسجيل الأوردر).
+  const [settlementDates, setSettlementDates] = useState<Record<string, string>>({});
   const [cashBalance, setCashBalance] = useState(0);
   const [loading, setLoading] = useState(true);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
@@ -1282,6 +1284,14 @@ export default function ProtectedOrders() {
     return order?.created_at || order?.date || order?.action_date || order?.createdAt || '';
   };
 
+  // تاريخ التحصيل الحقيقي = لحظة القيد في الخزنة المرتبط بالأوردر، ثم وقت الإغلاق، ثم تاريخ التسجيل كآخر حل.
+  // عرض فقط: لا يمس أي مبلغ أو رصيد أو توزيع.
+  const getOrderSettlementValue = (order: any): string | null => {
+    if (!order?.is_paid) return null;
+    const fromLedger = settlementDates[String(order?.id ?? '')];
+    return fromLedger || order?.completed_at || order?.created_at || null;
+  };
+
   const getDaysDifference = (dateStr: string, status: string) => {
     if (status === 'inspected') return 0;
     const orderDate = parseOrderDate(dateStr);
@@ -1948,10 +1958,24 @@ export default function ProtectedOrders() {
 
       // التحديث الدوري يجلب الأوردرات فقط. البيانات الثقيلة تُحمّل عند فتح تبويبها.
       if (!isAutoRefresh) {
-        const [techsData, notificationsData] = await Promise.all([
+        const [techsData, notificationsData, settlementRows] = await Promise.all([
           fetchAPIWithRetry('technicians?select=id,username,name,phone,is_active,profit_percentage,specialization,created_at'),
-          fetchAPIWithRetry('notifications?select=*&action=neq.employee_chat&order=created_at.desc')
+          fetchAPIWithRetry('notifications?select=*&action=neq.employee_chat&order=created_at.desc'),
+          // لحظة دخول فلوس كل أوردر للخزنة (قراءة فقط) لعرض تاريخ التحصيل الفعلي بدل تاريخ تسجيل الأوردر.
+          fetchAPIWithRetry('cash_ledger?select=related_order_id,date,created_at&type=eq.income&related_order_id=not.is.null&order=created_at.desc&limit=8000')
         ]);
+        if (requestId === latestFetchRequestRef.current) {
+          const nextSettlementDates: Record<string, string> = {};
+          (Array.isArray(settlementRows) ? settlementRows : []).forEach((row: any) => {
+            const relatedId = row?.related_order_id;
+            const moment = row?.created_at || row?.date;
+            if (relatedId === null || relatedId === undefined || !moment) return;
+            const key = String(relatedId);
+            const previous = nextSettlementDates[key];
+            if (!previous || String(moment) > String(previous)) nextSettlementDates[key] = String(moment);
+          });
+          setSettlementDates(nextSettlementDates);
+        }
         if (requestId !== latestFetchRequestRef.current) return;
         if (!Array.isArray(techsData) || !Array.isArray(notificationsData)) throw new Error('لم تكتمل بيانات التشغيل الأساسية');
         setTechnicians(techsData);
@@ -3258,7 +3282,9 @@ ${trackingUrl}
     if (filterStatus !== 'all' && filterStatus !== 'live' && o.status !== filterStatus) return false;
     if (filterTechnician && o.technician !== filterTechnician) return false;
     if (archiveDateFilter) {
-      const orderDate = String(o.created_at || '').slice(0, 10);
+      // يوم الأرشيف للأوردر المحصل = يوم التحصيل الفعلي، وغيره يوم التسجيل.
+      const settledDay = o.status === 'completed' && o.is_paid ? getCairoDayString(settlementDates[String(o.id)] || '') : '';
+      const orderDate = settledDay || String(o.created_at || '').slice(0, 10);
       if (orderDate !== archiveDateFilter) return false;
     }
     return true;
@@ -4747,7 +4773,7 @@ ${trackingUrl}
                               <StatusIcon size={12} strokeWidth={3} />
                               {config.label}
                             </div>
-                            {order.is_paid ? <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-1 text-[8px] font-black text-emerald-200">● محصل</span> : order.status === 'completed' ? <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/35 bg-orange-500/10 px-2 py-1 text-[8px] font-black text-orange-200">● يحتاج تحصيل</span> : null}
+                            {order.is_paid ? <><span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-1 text-[8px] font-black text-emerald-200">● محصل</span>{getOrderSettlementValue(order) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-1 text-[8px] font-black text-emerald-200" title="تاريخ التحصيل الفعلي">تصفّى {formatOrderDayShort(getOrderSettlementValue(order))}</span>}</> : order.status === 'completed' ? <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/35 bg-orange-500/10 px-2 py-1 text-[8px] font-black text-orange-200">● يحتاج تحصيل</span> : null}
                             <button
                               type="button"
                               onClick={(event) => { event.stopPropagation(); setExpandedOrderIds((current) => { const next = new Set(current); next.has(order.id) ? next.delete(order.id) : next.add(order.id); return next; }); }}
@@ -5022,7 +5048,7 @@ ${trackingUrl}
                             </div>
                             {canEditDelete() && <button type="button" onClick={() => { setSelectedOrder(order); setSettleForm({ total_amount: order.total_amount || 0, parts_cost: order.parts_cost || 0, transport_cost: order.transport_cost || 0, net_amount: order.net_amount || 0, technician_share: order.technician_share || 0, company_share: order.company_share || 0 }); setShowSettleModal(true); }} className="mt-2 w-full rounded-xl bg-amber-500 px-3 py-2 text-[10px] font-black text-slate-950 hover:bg-amber-400">فتح التصفية واعتماد التحصيل</button>}
                           </div>}
-{isOrderExpanded && (<div className="order-history-panel rounded-2xl border border-slate-200 bg-slate-50 p-3"><div className="mb-3 flex items-center justify-between"><span className="flex items-center gap-1.5 text-[10px] font-black text-slate-700"><History size={13} className="text-blue-600" /> سجل مراحل الأوردر</span><span className="text-[9px] font-bold text-slate-500">آخر تحديث: {formatOrderDateTime(order.completed_at || order.updated_at || order.created_at)}</span></div><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[ { label: 'تواصل', done: Boolean(order.created_at), time: order.created_at }, { label: 'موعد', done: Boolean(order.technician && order.technician !== '-'), time: order.created_at }, { label: 'تنفيذ', done: ['in-progress', 'in_progress', 'completed'].includes(String(order.status || '').toLowerCase()), time: order.completed_at || order.created_at }, { label: 'التحصيل والإغلاق', done: Boolean(order.is_paid), time: order.is_paid ? (order.completed_at || order.created_at) : null } ].map((step) => <div key={step.label} className={`rounded-xl border px-2.5 py-2 ${step.done ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white'}`}><div className={`flex items-center gap-1.5 text-[9px] font-black ${step.done ? 'text-emerald-700' : 'text-slate-500'}`}><span className={`h-2 w-2 rounded-full ${step.done ? 'bg-emerald-500' : 'bg-slate-300'}`} />{step.label}</div><p className="mt-1 text-[8px] font-bold text-slate-500">{step.done && step.time ? formatOrderDateTime(step.time) : 'لم تكتمل بعد'}</p></div>)}</div></div>)}
+{isOrderExpanded && (<div className="order-history-panel rounded-2xl border border-slate-200 bg-slate-50 p-3"><div className="mb-3 flex items-center justify-between"><span className="flex items-center gap-1.5 text-[10px] font-black text-slate-700"><History size={13} className="text-blue-600" /> سجل مراحل الأوردر</span><span className="text-[9px] font-bold text-slate-500">آخر تحديث: {formatOrderDateTime(order.completed_at || order.updated_at || order.created_at)}</span></div><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{[ { label: 'تواصل', done: Boolean(order.created_at), time: order.created_at }, { label: 'موعد', done: Boolean(order.technician && order.technician !== '-'), time: order.created_at }, { label: 'تنفيذ', done: ['in-progress', 'in_progress', 'completed'].includes(String(order.status || '').toLowerCase()), time: order.completed_at || order.created_at }, { label: 'التحصيل والإغلاق', done: Boolean(order.is_paid), time: getOrderSettlementValue(order) } ].map((step) => <div key={step.label} className={`rounded-xl border px-2.5 py-2 ${step.done ? 'border-emerald-200 bg-emerald-50' : 'border-slate-200 bg-white'}`}><div className={`flex items-center gap-1.5 text-[9px] font-black ${step.done ? 'text-emerald-700' : 'text-slate-500'}`}><span className={`h-2 w-2 rounded-full ${step.done ? 'bg-emerald-500' : 'bg-slate-300'}`} />{step.label}</div><p className="mt-1 text-[8px] font-bold text-slate-500">{step.done && step.time ? formatOrderDateTime(step.time) : 'لم تكتمل بعد'}</p></div>)}</div></div>)}
 	                      {/* Footer Buttons Row */}
 	                      <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
 
@@ -5203,7 +5229,7 @@ ${trackingUrl}
                     <div className="space-y-2 text-xs text-slate-400">
                       <p>🔧 {order.device_type} - {order.brand}</p>
                       <p>📍 {order.address || 'بدون عنوان'}</p>
-                      <p>⏰ {new Date(order.created_at || order.date).toLocaleDateString('ar-EG')}</p>
+                      <p>⏰ {(() => { const settled = getOrderSettlementValue(order); const registered = new Date(order.created_at || order.date).toLocaleDateString('ar-EG'); return settled ? `تصفّى ${formatOrderDayFull(settled)} · سُجّل ${registered}` : registered; })()}</p>
                       <p className="text-indigo-400 font-bold">💰 {order.total_amount} ج.م</p>
                     </div>
                     <div className="mt-4 pt-4 border-t border-slate-800 flex gap-2">

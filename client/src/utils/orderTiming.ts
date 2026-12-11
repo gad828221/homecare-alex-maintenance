@@ -82,6 +82,41 @@ export const getElapsedTone = (value: unknown, now = Date.now()): 'normal' | 'wa
 
 export const getOrderCreatedValue = (order: any): unknown => order?.created_at || order?.date;
 
+/** يوم القاهرة بصيغة YYYY-MM-DD لأي قيمة تاريخ (للمقارنة مع حقول التاريخ). */
+export const getCairoDayString = (value: unknown): string => {
+  const date = parseOrderDate(value);
+  if (!date) return '';
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: CAIRO_TIME_ZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(date);
+};
+
+/** تاريخ مختصر (يوم/شهر) بتوقيت القاهرة. */
+export const formatOrderDayShort = (value: unknown): string => {
+  const date = parseOrderDate(value);
+  if (!date) return '';
+  return new Intl.DateTimeFormat('ar-EG', {
+    timeZone: CAIRO_TIME_ZONE,
+    day: '2-digit',
+    month: '2-digit'
+  }).format(date);
+};
+
+/** تاريخ كامل (يوم/شهر/سنة) بتوقيت القاهرة. */
+export const formatOrderDayFull = (value: unknown): string => {
+  const date = parseOrderDate(value);
+  if (!date) return '';
+  return new Intl.DateTimeFormat('ar-EG', {
+    timeZone: CAIRO_TIME_ZONE,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  }).format(date);
+};
+
 export const getEgyptTodayString = (): string => {
   return new Intl.DateTimeFormat('en-CA', {
     timeZone: CAIRO_TIME_ZONE,
