@@ -19,9 +19,10 @@ export interface BookingFormProps {
   defaultService?: string;
   title?: string;
   description?: string;
+  faultOptions?: string[];
 }
 
-export default function BookingForm({ defaultService, title, description }: BookingFormProps) {
+export default function BookingForm({ defaultService, title, description, faultOptions }: BookingFormProps) {
   const formId = useId().replace(/:/g, "");
   const deviceTypeId = `${formId}-device-type`;
   const brandId = `${formId}-brand`;
@@ -48,6 +49,7 @@ export default function BookingForm({ defaultService, title, description }: Book
     problem_description: "",
   });
   const [additionalPhones, setAdditionalPhones] = useState<string[]>([]);
+  const [selectedFaults, setSelectedFaults] = useState<string[]>([]);
 
   const [isOtherDevice, setIsOtherDevice] = useState(false);
   const [customDevice, setCustomDevice] = useState("");
@@ -120,7 +122,10 @@ export default function BookingForm({ defaultService, title, description }: Book
       device_type: finalDeviceType,
       address: formData.address,
       brand: finalBrand,
-      problem_description: formData.problem_description,
+      problem_description: [
+        selectedFaults.length ? `الأعطال: ${selectedFaults.join(" / ")}` : "",
+        formData.problem_description.trim(),
+      ].filter(Boolean).join("\n"),
       status: 'pending',
       date: new Date().toLocaleDateString("ar-EG"),
       created_at: new Date().toISOString(),
@@ -391,6 +396,37 @@ export default function BookingForm({ defaultService, title, description }: Book
               </div>
             )}
 
+            {defaultDeviceType && faultOptions && faultOptions.length > 0 && (
+              <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <p className="flex items-center gap-2 text-sm font-black text-slate-700"><Wrench className="w-5 h-5 text-orange-600" /> العطل إيه؟ <span className="text-xs font-bold text-slate-400">(اختياري - تقدر تختار أكتر من واحد)</span></p>
+                <div className="flex flex-wrap gap-2">
+                  {faultOptions.map((fault) => {
+                    const active = selectedFaults.includes(fault);
+                    return (
+                      <button
+                        key={fault}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedFaults((current) => active ? current.filter((item) => item !== fault) : [...current, fault])}
+                        className={`rounded-full border-2 px-4 py-2 text-sm font-black transition-colors ${active ? "border-orange-600 bg-orange-600 text-white" : "border-slate-200 bg-white text-slate-700 hover:border-orange-400"}`}
+                      >
+                        {fault}
+                      </button>
+                    );
+                  })}
+                </div>
+                <label htmlFor={`${formId}-fault-details`} className="block pt-1 text-sm font-black text-slate-700">تفاصيل أكتر <span className="text-xs font-bold text-slate-400">(اختياري)</span></label>
+                <textarea
+                  id={`${formId}-fault-details`}
+                  rows={2}
+                  value={formData.problem_description}
+                  onChange={(event) => setFormData((current) => ({ ...current, problem_description: event.target.value }))}
+                  className="w-full resize-none rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base font-medium text-slate-900 outline-none transition-all focus:border-orange-500"
+                  placeholder="مثال: الغسالة بتقف عند العصر وبسمع صوت خبط"
+                />
+              </div>
+            )}
+
             <div className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -523,7 +559,7 @@ export default function BookingForm({ defaultService, title, description }: Book
               </div>
             </div>
             <button
-              onClick={() => setStep(1)}
+              onClick={() => { setSelectedFaults([]); setFormData((current) => ({ ...current, problem_description: "" })); setStep(1); }}
               className="text-orange-600 font-black hover:underline"
             >
               حجز طلب آخر؟
@@ -541,4 +577,4 @@ export default function BookingForm({ defaultService, title, description }: Book
       )}
     </div>
   );
-}
+                  }
