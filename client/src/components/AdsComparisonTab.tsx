@@ -122,9 +122,9 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         .gte('created_at', range.startISO).lt('created_at', range.endISO).is('deleted_at', null).order('created_at', { ascending: true }),
       supabase.from('orders').select('id,device_type,created_at')
         .gte('created_at', weekRange.startISO).lt('created_at', range.endISO).is('deleted_at', null),
-      supabase.from('inquiries').select('id,received_at')
+      supabase.from('inquiries').select('id,received_at,kind')
         .gte('received_at', range.startISO).lt('received_at', range.endISO),
-      supabase.from('inquiries').select('id,received_at')
+      supabase.from('inquiries').select('id,received_at,kind')
         .gte('received_at', weekRange.startISO).lt('received_at', range.endISO),
     ]);
 
@@ -190,16 +190,22 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     return map;
   }, [orders]);
 
+  // «رقم خطأ» و«منافس» مش اتصالات عملاء حقيقية، فمش بيتحسبوا في عمود الاستفسارات.
+  const EXCLUDED_INQUIRY_KINDS = ['wrong_number', 'competitor'];
+  const isExcludedInquiry = (row: any) => EXCLUDED_INQUIRY_KINDS.includes(String(row.kind));
+  const countedInquiries = useMemo(() => inquiries.filter(row => !isExcludedInquiry(row)), [inquiries]);
+  const excludedInquiriesCount = inquiries.length - countedInquiries.length;
+
   // الاستفسارات بتتحسب بالساعة المسجلة لها (received_at) — نفس نافذة الأوردرات.
   const inquiriesByHour = useMemo(() => {
     const map: Record<number, number> = {};
-    inquiries.forEach(row => {
+    countedInquiries.forEach(row => {
       const hour = cairoHour(row.received_at);
       if (hour < 0) return;
       map[hour] = (map[hour] || 0) + 1;
     });
     return map;
-  }, [inquiries]);
+  }, [countedInquiries]);
 
   const conversionValues = useMemo(() => {
     const claimed = new Set<string>();
@@ -224,6 +230,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         return created >= dayRange.startISO && created < dayRange.endISO;
       }).length;
       const inquiryCount = weekInquiries.filter(row => {
+        if (EXCLUDED_INQUIRY_KINDS.includes(String(row.kind))) return false;
         const received = String(row.received_at || '');
         return received >= dayRange.startISO && received < dayRange.endISO;
       }).length;
@@ -231,6 +238,12 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     }
     return days;
   }, [day, weekHourly, weekOrders, weekInquiries]);
+
+  const weekExcludedInquiries = useMemo(() => weekInquiries.filter(row => {
+    if (!EXCLUDED_INQUIRY_KINDS.includes(String(row.kind))) return false;
+    const received = String(row.received_at || '');
+    return received >= weekRange.startISO && received < range.endISO;
+  }).length, [weekInquiries, weekRange.startISO, range.endISO]);
 
   const weekTotals = useMemo(() => weekRows.reduce(
     (acc, row) => ({ clicks: acc.clicks + row.clicks, cost: acc.cost + row.cost, orders: acc.orders + row.orders, inquiries: acc.inquiries + row.inquiries }),
@@ -282,7 +295,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     const hour = cairoHour(order.created_at);
     return hour >= 0 && (hour < WINDOW_START || hour >= WINDOW_END);
   });
-  const outsideInquiries = inquiries.filter(row => {
+  const outsideInquiries = countedInquiries.filter(row => {
     const hour = cairoHour(row.received_at);
     return hour >= 0 && (hour < WINDOW_START || hour >= WINDOW_END);
   });
@@ -414,13 +427,16 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                 <td className={`${tdCls} text-white`}>الإجمالي</td>
                 <td className={`${tdCls} text-orange-300`}>{hasGoogle ? fmt(totalClicks) : '—'}</td>
                 <td className={`${tdCls} text-emerald-300`}>{fmt(orders.length)}</td>
-                <td className={`${tdCls} text-sky-300`}>{fmt(inquiries.length)}</td>
+                <td className={`${tdCls} text-sky-300`}>{fmt(countedInquiries.length)}</td>
                 <td className={`${tdCls} text-amber-300`}>{hasGoogle ? fmt(totalClicks - orders.length) : '—'}</td>
                 <td className="px-2 py-2 text-xs font-bold text-slate-400">{outsideWindow.length > 0 || outsideInquiries.length > 0 ? `صفوف الساعات + ${outsideWindow.length} أوردر و${outsideInquiries.length} استفسار خارج النافذة` : 'كل أوردرات واستفسارات اليوم جوّه نافذة الساعات'}</td>
               </tr>
             </tfoot>
           </table>
         </div>
+        {excludedInquiriesCount > 0 && (
+          <p className="mt-2 text-[11px] font-bold text-slate-500">مستبعد: {fmt(excludedInquiriesCount)} استفسار نوعه «رقم خطأ» أو «منافس» — بيتسجل في تبويب الاستفسارات بس مش بيتحسب هنا.</p>
+        )}
       </div>
 
       <div className={box}>
@@ -510,6 +526,9 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
             </tfoot>
           </table>
         </div>
+        {weekExcludedInquiries > 0 && (
+          <p className="mt-2 text-[11px] font-bold text-slate-500">مستبعد في الأسبوع: {fmt(weekExcludedInquiries)} استفسار نوعه «رقم خطأ» أو «منافس».</p>
+        )}
       </div>
       </>)}
 
