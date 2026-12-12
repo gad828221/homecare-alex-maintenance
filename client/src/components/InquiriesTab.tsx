@@ -58,6 +58,17 @@ const clockOf = (iso?: string | null) => iso
   : '-';
 const isMissingTable = (message: string) => /relation|does not exist|schema cache/i.test(message);
 
+// أسماء داخلية (زي حساب مساعد المنصة) ما تظهرش للموظفين: بتتعرض «المدير».
+const LOGGER_LABELS: Record<string, string> = {
+  instinct: 'المدير',
+  manager: 'المدير',
+};
+const loggerLabel = (value?: string | null) => {
+  const raw = String(value || '').trim();
+  if (!raw) return '-';
+  return LOGGER_LABELS[raw.toLowerCase()] || raw;
+};
+
 export default function InquiriesTab() {
   const [source, setSource] = useState('google_ads');
   const [kind, setKind] = useState('inquiry');
@@ -192,7 +203,7 @@ export default function InquiriesTab() {
                 </p>
                 {r.note && <p className="truncate text-xs text-slate-300">{r.note}</p>}
                 {r.phone && <p className="text-xs text-slate-400" dir="ltr">{r.phone}</p>}
-                <p className="text-[10px] text-slate-500">سجّله: {r.logged_by || '-'}</p>
+                <p className="text-[10px] text-slate-500">سجّله: {loggerLabel(r.logged_by)}</p>
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => undo(r)} className={`${btn} bg-slate-800 text-rose-300`}>تراجع</button>
