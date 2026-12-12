@@ -58,15 +58,27 @@ const clockOf = (iso?: string | null) => iso
   : '-';
 const isMissingTable = (message: string) => /relation|does not exist|schema cache/i.test(message);
 
-// أسماء داخلية (زي حساب مساعد المنصة) ما تظهرش للموظفين: بتتعرض «المدير».
-const LOGGER_LABELS: Record<string, string> = {
-  instinct: 'المدير',
-  manager: 'المدير',
+// الاسم المعروض في «سجّله» بييجي من دور المستخدم مش من قيمة ثابتة،
+// والحسابات الداخلية (زي حساب مساعد المنصة) ما تظهرش خالص — بتتعرض «المدير».
+const ROLE_LABELS: Record<string, string> = {
+  admin: 'المدير',
+  manager: 'مدير العمليات',
+  'data-entry': 'مدخل بيانات',
 };
-const loggerLabel = (value?: string | null) => {
+const LOGGER_FALLBACK: Record<string, string> = {
+  instinct: 'المدير',
+  admin: 'المدير',
+  manager: 'مدير العمليات',
+  'data-entry': 'مدخل بيانات',
+};
+const loggerLabel = (value: string | null | undefined, roles: Record<string, string>): string => {
   const raw = String(value || '').trim();
   if (!raw) return '-';
-  return LOGGER_LABELS[raw.toLowerCase()] || raw;
+  const key = raw.toLowerCase();
+  if (key === 'instinct') return 'المدير';
+  const role = roles[key];
+  if (role && ROLE_LABELS[role]) return ROLE_LABELS[role];
+  return LOGGER_FALLBACK[key] || raw;
 };
 
 export default function InquiriesTab() {
@@ -83,6 +95,7 @@ export default function InquiriesTab() {
   const [rows, setRows] = useState<any[]>([]);
   const [todayCount, setTodayCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [loggerRoles, setLoggerRoles] = useState<Record<string, string>>({});
 
   const today = useMemo(() => cairoToday(), []);
   const todayRange = useMemo(() => cairoDayRange(today), [today]);
@@ -102,6 +115,22 @@ export default function InquiriesTab() {
   }, [todayRange.startISO, todayRange.endISO]);
 
   useEffect(() => { void load(); }, [load]);
+
+  // دور كل مستخدم، عشان «سجّله» يتعرض بلقب الدور (مدير / مدير عمليات / مدخل بيانات) بدل الاسم الداخلي.
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      const { data } = await supabase.from('users').select('username,role');
+      if (!alive || !Array.isArray(data)) return;
+      const map: Record<string, string> = {};
+      for (const u of data as Array<{ username?: string; role?: string }>) {
+        const name = String(u?.username || '').trim().toLowerCase();
+        if (name && u?.role) map[name] = String(u.role);
+      }
+      setLoggerRoles(map);
+    })();
+    return () => { alive = false; };
+  }, []);
 
   const register = async () => {
     setSaving(true); setMsg(''); setError('');
@@ -203,7 +232,7 @@ export default function InquiriesTab() {
                 </p>
                 {r.note && <p className="truncate text-xs text-slate-300">{r.note}</p>}
                 {r.phone && <p className="text-xs text-slate-400" dir="ltr">{r.phone}</p>}
-                <p className="text-[10px] text-slate-500">سجّله: {loggerLabel(r.logged_by)}</p>
+                <p className="text-[10px] text-slate-500">سجّله: {loggerLabel(r.logged_by, loggerRoles)}</p>
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => undo(r)} className={`${btn} bg-slate-800 text-rose-300`}>تراجع</button>
