@@ -167,7 +167,7 @@ export default function AdminPermissions() {
         {users.map(user => (
           <div key={user.id} className={`p-4 rounded-lg border-2 ${user.is_active ? 'bg-white border-gray-200' : 'bg-gray-50 border-red-200'}`}>
             <div className="flex justify-between items-start mb-3">
-              <div><h3 className="font-bold text-gray-800">{user.name}</h3>{!isEmailLikeUsername(user.username) && <p className="text-xs text-gray-500">@{user.username}</p>}</div>
+              <div><h3 className="font-bold text-gray-800">{user.name}</h3></div>
               <span className={`px-2 py-1 rounded text-xs font-bold ${user.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{user.is_active ? '✅ نشط' : '❌ معطل'}</span>
             </div>
             <div className="mb-3"><p className="text-xs text-gray-500">الدور</p><p className="text-sm font-semibold">{getRoleLabel(user.role)}</p></div>
