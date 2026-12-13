@@ -1066,11 +1066,20 @@ export default function ProtectedOrders() {
     void (async () => {
       const entries = await fetchAllCashLedgerEntries();
       if (!cancelled) setPnlLedger(Array.isArray(entries) ? entries : []);
+    })();
+    return () => { cancelled = true; };
+  }, [activeTab, pnlLedger]);
+
+  // كارت الشركاء في صفحة الأرباح والخسائر بيفرّق بين الشريك المسجل والأسماء القديمة.
+  useEffect(() => {
+    if (activeTab !== 'pnl') return;
+    let cancelled = false;
+    void (async () => {
       const partnerRows = await fetchAPI('partners?select=*');
       if (!cancelled && Array.isArray(partnerRows)) setPartners(partnerRows);
     })();
     return () => { cancelled = true; };
-  }, [activeTab, pnlLedger]);
+  }, [activeTab]);
 
   const canEditDelete = () => {
     const role = userRole?.toLowerCase() || '';
