@@ -14,6 +14,7 @@ import ScrollButtons from "../components/ScrollButtons";
 
 import { clearAuthSession } from "../utils/authSession";
 import { syncOneSignalIdentity } from "../utils/oneSignalIdentity";
+import { qrMatrix, qrSvgPath } from '../lib/qr';
 import { supabase } from '../lib/supabaseClient';
 import { authedFetch as fetchAPI } from '../lib/authedFetch';
 import { openWhatsAppDirectly } from '../utils/whatsapp';
@@ -162,6 +163,8 @@ export default function TechnicianPortal() {
   });
   const [adminWarnings, setAdminWarnings] = useState<any[]>([]);
   const [showSettleModal, setShowSettleModal] = useState(false);
+  // شاشة ما بعد القفل: كود QR كبير للعميل + زر واتساب
+  const [closeShare, setCloseShare] = useState<{ url: string; message: string; phone: string; orderNumber: string; customerName: string } | null>(null);
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
   const [showActionModal, setShowActionModal] = useState(false);
   const [showActionsModal, setShowActionsModal] = useState(false);
@@ -1198,7 +1201,8 @@ export default function TechnicianPortal() {
       `✨ *شكراً لثقتك بنا. نحن دائماً في خدمتك.* ✨`;
     
     const customerPhone = formatPhoneForWhatsApp(selectedOrder.phone);
-    openWhatsAppDirectly(customerPhone, customerMsg);
+    // بعد القفل: نعرض كود QR كبير للعميل بدل ما نفتح واتساب أوتوماتيك (واتساب بقى زر جانب الكود).
+    setCloseShare({ url: invoiceLink, message: customerMsg, phone: customerPhone, orderNumber: selectedOrder.order_number, customerName: selectedOrder.customer_name });
 
     setOldPartsPhoto("");
     setNewPartsPhoto("");
@@ -2089,6 +2093,28 @@ export default function TechnicianPortal() {
           </div>
         </div>
       )}
+
+            {closeShare && (() => {
+              const closeQr = qrMatrix(closeShare.url);
+              const box = closeQr.size + 8;
+              return (
+                <div className="fixed inset-0 z-[120] flex flex-col items-center justify-center gap-3 overflow-y-auto bg-slate-950/95 p-5 text-center backdrop-blur-md" dir="rtl">
+                  <p className="text-xl font-black text-white">خلي العميل يسكان الكود ده</p>
+                  <p className="text-xs font-bold text-orange-300">المسح بيفعّل الضمان ويفتح للعميل فاتورته</p>
+                  <div className="rounded-3xl bg-white p-3 shadow-2xl">
+                    <svg viewBox={`0 0 ${box} ${box}`} className="h-[min(68vw,300px)] w-[min(68vw,300px)]" shapeRendering="crispEdges" role="img" aria-label="كود QR للعميل">
+                      <rect width={box} height={box} fill="#ffffff" />
+                      <path d={qrSvgPath(closeQr, 4)} fill="#17130e" />
+                    </svg>
+                  </div>
+                  <p className="text-[11px] font-bold text-slate-300">أوردر #{closeShare.orderNumber} — {closeShare.customerName}</p>
+                  <div className="grid w-full max-w-sm grid-cols-2 gap-3">
+                    <button type="button" onClick={() => openWhatsAppDirectly(closeShare.phone, closeShare.message)} className="rounded-2xl bg-green-600 px-3 py-4 text-sm font-black text-white transition active:scale-95">ابعت واتساب</button>
+                    <button type="button" onClick={() => setCloseShare(null)} className="rounded-2xl bg-white/10 px-3 py-4 text-sm font-black text-white transition active:scale-95">تم</button>
+                  </div>
+                </div>
+              );
+            })()}
 
             {showSettleModal && selectedOrder && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[100] p-4 backdrop-blur-sm">
