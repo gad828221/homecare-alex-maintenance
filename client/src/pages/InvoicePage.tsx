@@ -10,6 +10,15 @@ import { supabase } from '../lib/supabaseClient';
 import ContractInvoicePublic from './ContractInvoicePublic';
 import ContractVisitPublic from './ContractVisitPublic';
 
+// قطع الغيار: الخانة تختفي من فاتورة العميل لو القيمة فاضية أو صفر أو "لا توجد"
+const normalizePartsUsed = (value: unknown): string => {
+  const text = String(value ?? '').trim();
+  if (!text) return '';
+  if (/^[0٠]+$/.test(text)) return '';
+  if (text === 'لا توجد' || text === 'لايوجد') return '';
+  return text;
+};
+
 function InvoicePageNew() {
   const [invoice, setInvoice] = useState<any>(null);
   const [loading, setLoading] = useState(true);
@@ -272,7 +281,11 @@ function InvoicePageNew() {
       yPosition += 5;
       pdf.text(`المشكلة: ${invoice?.problem_description || invoice?.problem || '-'}`, 20, yPosition);
       yPosition += 5;
-      pdf.text(`قطع الغيار: ${invoice?.parts_used || 'لا توجد'}`, 20, yPosition);
+      const partsUsedText = normalizePartsUsed(invoice?.parts_used);
+      if (partsUsedText) {
+        pdf.text(`قطع الغيار: ${partsUsedText}`, 20, yPosition);
+        yPosition += 5;
+      }
       yPosition += 10;
 
       pdf.setFont("helvetica", "bold");
@@ -362,6 +375,7 @@ function InvoicePageNew() {
       <div className="mx-auto w-full min-w-0 max-w-xl">
         {(() => {
           const isInspection = invoice.status === 'inspected';
+          const partsUsed = normalizePartsUsed(invoice.parts_used);
           const warranty = getWarrantyRemaining();
           const noWarranty = warranty.text === 'بدون ضمان';
           const hasWarranty = !isInspection && !noWarranty;
@@ -414,7 +428,7 @@ function InvoicePageNew() {
                 {field('الجهاز', invoice.device_type || invoice.device)}
                 {field('الماركة', invoice.brand)}
                 {field(isInspection ? 'المشكلة' : 'العطل الذي تم إصلاحه', invoice.problem_description || invoice.problem || '-', true)}
-                {field('قطع الغيار', isInspection ? 'لا توجد (كشف فقط)' : (invoice.parts_used || 'لا توجد'))}
+                {partsUsed && field('قطع الغيار', partsUsed)}
                 {field('الفني', invoice.technician || '-')}
               </div>
             </div>
