@@ -140,7 +140,8 @@ export default function BookingForm({ defaultService, title, description, faultO
     };
 
     try {
-      const { error: insertError } = await supabase.from('orders').insert([orderToSave]);
+      // الحفظ عبر دالة محددة (SECURITY DEFINER) بدل فتح صلاحية INSERT على جدول orders للـanon.
+      const { error: insertError } = await supabase.rpc('create_public_order', { payload: orderToSave });
 
       if (!insertError) {
         setOrderNumber(newOrderNumber);
