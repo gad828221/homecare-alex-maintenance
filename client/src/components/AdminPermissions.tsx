@@ -6,6 +6,9 @@ import { authedHeaders } from '../lib/authedFetch';
 
 interface User {
   id: number;
+// إيميلات الحسابات ما تتكتبش في الشاشة: أي اسم مستخدم فيه @ يتعرض كاسم ودور بس.
+const isEmailLikeUsername = (username?: string) => String(username || '').includes('@');
+
   username: string;
   name: string;
   // password is write-only post-flip: never returned by the API (S6b).
@@ -164,7 +167,7 @@ export default function AdminPermissions() {
         {users.map(user => (
           <div key={user.id} className={`p-4 rounded-lg border-2 ${user.is_active ? 'bg-white border-gray-200' : 'bg-gray-50 border-red-200'}`}>
             <div className="flex justify-between items-start mb-3">
-              <div><h3 className="font-bold text-gray-800">{user.name}</h3><p className="text-xs text-gray-500">@{user.username}</p></div>
+              <div><h3 className="font-bold text-gray-800">{user.name}</h3>{!isEmailLikeUsername(user.username) && <p className="text-xs text-gray-500">@{user.username}</p>}</div>
               <span className={`px-2 py-1 rounded text-xs font-bold ${user.is_active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>{user.is_active ? '✅ نشط' : '❌ معطل'}</span>
             </div>
             <div className="mb-3"><p className="text-xs text-gray-500">الدور</p><p className="text-sm font-semibold">{getRoleLabel(user.role)}</p></div>
@@ -200,10 +203,12 @@ export default function AdminPermissions() {
           <div className="bg-white rounded-lg p-6 w-full max-w-md">
             <div className="flex justify-between items-center mb-4"><h3 className="text-xl font-bold">🔑 بيانات الدخول لـ {selectedUser.name}</h3><button onClick={() => setShowCredentialsModal(false)} className="text-gray-500 hover:text-gray-700"><X className="w-5 h-5" /></button></div>
             <div className="space-y-4">
-              <div className="bg-gray-50 p-3 rounded-lg"><p className="text-xs text-gray-500">اسم المستخدم (Username)</p><div className="flex justify-between items-center"><code className="text-lg font-mono">{selectedUser.username}</code><button onClick={() => copyToClipboard(selectedUser.username, 'username')} className="text-blue-500 hover:text-blue-700"><Copy className="w-4 h-4" /></button></div>{copiedField === 'username' && <span className="text-xs text-green-600">تم النسخ!</span>}</div>
+              {!isEmailLikeUsername(selectedUser.username) && (
+                <div className="bg-gray-50 p-3 rounded-lg"><p className="text-xs text-gray-500">اسم المستخدم (Username)</p><div className="flex justify-between items-center"><code className="text-lg font-mono">{selectedUser.username}</code><button onClick={() => copyToClipboard(selectedUser.username, 'username')} className="text-blue-500 hover:text-blue-700"><Copy className="w-4 h-4" /></button></div>{copiedField === 'username' && <span className="text-xs text-green-600">تم النسخ!</span>}</div>
+              )}
               <div className="bg-gray-50 p-3 rounded-lg"><p className="text-xs text-gray-500">كلمة المرور (Password)</p><div className="flex justify-between items-center"><code className="text-lg font-mono">{selectedUser.password || '— غير قابلة للعرض؛ عيّن كلمة جديدة من تعديل المستخدم —'}</code><button onClick={() => copyToClipboard(selectedUser.password || '(غير قابلة للعرض)', 'password')} className="text-blue-500 hover:text-blue-700"><Copy className="w-4 h-4" /></button></div>{copiedField === 'password' && <span className="text-xs text-green-600">تم النسخ!</span>}</div>
               <div className="bg-gray-50 p-3 rounded-lg"><p className="text-xs text-gray-500">الدور (Role)</p><div className="text-md font-semibold">{getRoleLabel(selectedUser.role)}</div></div>
-              <button onClick={() => copyToClipboard(`Username: ${selectedUser.username}\nPassword: ${selectedUser.password || '(غير قابلة للعرض)'}`, 'all')} className="w-full bg-orange-500 text-white py-2 rounded font-bold flex items-center justify-center gap-2"><Copy className="w-4 h-4" /> نسخ البيانات كاملة</button>
+              <button onClick={() => copyToClipboard(`${isEmailLikeUsername(selectedUser.username) ? `الاسم: ${selectedUser.name}` : `Username: ${selectedUser.username}`}\nPassword: ${selectedUser.password || '(غير قابلة للعرض)'}`, 'all')} className="w-full bg-orange-500 text-white py-2 rounded font-bold flex items-center justify-center gap-2"><Copy className="w-4 h-4" /> نسخ البيانات كاملة</button>
             </div>
           </div>
         </div>
