@@ -5670,7 +5670,9 @@ ${trackingUrl}
 
             const expenseMap = new Map<string, { category: string; total: number; count: number }>();
             ledger.filter((e) => e.type === 'expense').forEach((entry) => {
-              const key = expenseCategory(entry);
+              const rawKey = expenseCategory(entry);
+              // مدير العمليات مش بيشوف بند الإعلانات لوحده — بيتجمع مع «أخرى» والمجموع يفضل صح.
+              const key = !isAdmin && rawKey === 'إعلانات' ? 'أخرى' : rawKey;
               const current = expenseMap.get(key) || { category: key, total: 0, count: 0 };
               current.total += Number(entry.amount) || 0;
               current.count += 1;
@@ -5717,7 +5719,7 @@ ${trackingUrl}
             const netProfit = revenue - parts - transport - techShare - expenseTotal;
             const cashNet = cashIncome - distributions - expenseTotal;
             const avgOrder = completed.length ? revenue / completed.length : 0;
-            const adsTotal = expenseRows.find((row) => row.category === 'إعلانات')?.total || 0;
+            const adsTotal = isAdmin ? (expenseRows.find((row) => row.category === 'إعلانات')?.total || 0) : 0;
 
             // عدد الأيام الفعلي في الفترة: أيام التقويم، ومحدود بأول حركة مسجلة وآخر يوم ليه بيانات.
             const dayMs = 86400000;
@@ -6019,7 +6021,15 @@ ${trackingUrl}
                   </div>
 
                   <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
-                    {sectionTitle('٥) الأوردرات حسب المصدر', 'من حقل «مصدر الأوردر» المسجل على كل أوردر — الأوردرات القديمة مسجلة «غير معروف»')}
+                    {sectionTitle('٥) الأوردرات حسب المصدر', isAdmin ? 'من حقل «مصدر الأوردر» المسجل على كل أوردر — الأوردرات القديمة مسجلة «غير معروف»' : 'إجمالي الإيرادات فقط')}
+                    {!isAdmin ? (
+                      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+                        <p className="text-[11px] font-bold text-slate-400">إجمالي إيرادات الأوردرات المكتملة</p>
+                        <p className="mt-1 text-xl font-black text-emerald-300">{money(revenue)} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
+                        <p className="mt-1 text-[10px] font-bold text-slate-500">تفصيل المصادر وصرف الإعلانات متاح لمدير النظام فقط.</p>
+                      </div>
+                    ) : (
+                    <>
                     <div className="overflow-x-auto rounded-xl border border-slate-800">
                       <table className="w-full min-w-[620px] text-right text-xs">
                         <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">المصدر</th><th className="p-2.5">عدد الأوردرات</th><th className="p-2.5">الإيراد</th><th className="p-2.5">نصيب الشركة</th><th className="p-2.5">متوسط الأوردر</th><th className="p-2.5">من الإيراد</th></tr></thead>
@@ -6045,6 +6055,8 @@ ${trackingUrl}
                         return <> · أوردرات جوجل ادس: {adsOrders.count} · تكلفة إعلانية لكل أوردر: <span className="text-amber-300">{money(current.adsTotal / adsOrders.count)} ج.م</span> · نصيب الشركة من أوردرات جوجل ادس: <span className="text-cyan-300">{money(adsOrders.company)} ج.م</span></>;
                       })()}
                     </div>
+                    </>
+                    )}
                   </div>
 
                   <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
