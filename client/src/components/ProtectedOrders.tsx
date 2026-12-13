@@ -5752,17 +5752,16 @@ ${trackingUrl}
                 if (!previous || new Date(item.created_at).getTime() > new Date(previous.created_at).getTime()) latestByOrder.set(key, item);
               });
               const uniqueRatings = Array.from(latestByOrder.values());
-              const duplicateRatings = feedbackItems.length - uniqueRatings.length;
               const scores = uniqueRatings.map((notification) => Number((notification.details || '').match(/(\d+)\/5/)?.[1] || 0)).filter(Boolean);
               const average = scores.length ? (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1) : '-';
               return (
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-yellow-400">{average}</div><div className="text-xs text-slate-400 mt-1">متوسط التقييم</div></div>
-                    <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-orange-400">{uniqueRatings.length}</div><div className="text-xs text-slate-400 mt-1">تقييمات (أوردر لكل تقييم)</div>{duplicateRatings > 0 && <div className="mt-1 text-[10px] font-bold text-amber-400">{duplicateRatings} تقييم مكرر لنفس الأوردر مش محسوب في المتوسط</div>}</div>
+                    <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-orange-400">{uniqueRatings.length}</div><div className="text-xs text-slate-400 mt-1">تقييمات (أوردر لكل تقييم)</div></div>
                   </div>
                   <div className="space-y-3">
-                    {feedbackItems.map((notification) => {
+                    {[...uniqueRatings].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map((notification) => {
                       const details = notification.details || '';
                       const ratingMatch = details.match(/(\d+)\/5/);
                       const orderValue = (details.match(/(?:لأوردر|الأوردر)\s*[:#]?\s*([^:|]+)/) || details.match(/(MG-[A-Za-z0-9-]+)/) || [])[1]?.trim() || '';
@@ -5774,7 +5773,6 @@ ${trackingUrl}
                           <div className="flex flex-wrap justify-between gap-2 items-start">
                             <span className="flex items-center gap-2">
                               <span className="text-yellow-400 font-black">{ratingValue} / 5 ⭐</span>
-                              {orderKeyOf(details) && latestByOrder.get(orderKeyOf(details)) !== notification && <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[9px] font-black text-amber-300">مكرر — مش محسوب</span>}
                             </span>
                             <span className="text-xs text-slate-500">{new Date(notification.created_at).toLocaleString('ar-EG')}</span>
                           </div>
@@ -5792,7 +5790,7 @@ ${trackingUrl}
                         </div>
                       );
                     })}
-                    {feedbackItems.length === 0 && <div className="text-center py-10 text-slate-400">لا توجد تقييمات عملاء حتى الآن.</div>}
+                    {uniqueRatings.length === 0 && <div className="text-center py-10 text-slate-400">لا توجد تقييمات عملاء حتى الآن.</div>}
                   </div>
                 </>
               );
