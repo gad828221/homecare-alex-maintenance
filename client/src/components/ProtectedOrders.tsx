@@ -647,7 +647,7 @@ export default function ProtectedOrders() {
     customer_name: '', phone: '', device_type: '', address: '', brand: '', problem_description: '', technician: '',
     status: 'pending', total_amount: 0, parts_cost: 0, transport_cost: 0, net_amount: 0, company_share: 0, technician_share: 0, is_paid: false,
     invoice_approved: false, warranty_period: '6 أشهر', invoice_date: new Date().toISOString().split('T')[0], parts_used: '',
-    date: new Date().toLocaleDateString("ar-EG"), source: 'غير معروف'
+    date: new Date().toLocaleDateString("ar-EG"), source: 'غير معروف', contact_released: false
   });
   const [previousCustomer, setPreviousCustomer] = useState<any>(null);
   const [customerLookupLoading, setCustomerLookupLoading] = useState(false);
@@ -6601,6 +6601,10 @@ ${trackingUrl}
                         </select>
                         <p className="mt-1 text-[10px] font-bold text-slate-500">بيتسجل أوتوماتيك لو العميل جه من إعلان أو خريطة، وتقدر تعدّله.</p>
                       </div>
+                      <label className="flex items-start gap-2 rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-[11px] font-bold text-slate-300">
+                        <input type="checkbox" checked={Boolean((formData as any).contact_released)} onChange={e => handleFormChange('contact_released' as any, e.target.checked)} className="mt-0.5" />
+                        <span>السماح للفني بالتواصل مع العميل في الأوردر المرتجع<span className="block text-[10px] font-bold text-slate-500">مقفول افتراضيًا — الفني بيشوف رقم الأوردر والتاريخ بس.</span></span>
+                      </label>
                       <div>
                         <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">رقم الهاتف</label>
                         <div className="relative">
