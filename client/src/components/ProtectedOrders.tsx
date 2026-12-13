@@ -392,7 +392,7 @@ const calculateCashLedgerBalance = (entries: any[]) => entries.reduce((total: nu
 const DISTRIBUTABLE_MANUAL_INCOME_MARKER = '[دخل يدوي قابل للتوزيع]';
 
 // أنواع المصروفات الثابتة — نفس القيم المفروضة بقيد على عمود cash_ledger.category.
-const EXPENSE_CATEGORIES = ['إعلانات', 'إيجار', 'مرتبات', 'مواصلات', 'قطع غيار', 'جمعية', 'مستلزمات', 'أخرى'];
+const EXPENSE_CATEGORIES = ['إعلانات', 'إيجار', 'مرتبات', 'مواصلات', 'قطع غيار', 'جمعية', 'مستلزمات', 'تشغيل الموقع', 'أخرى'];
 const CUMULATIVE_DISTRIBUTION_MARKER = 'توزيع تراكمي';
 
 const fetchAllCashLedgerEntries = async () => {
@@ -5734,11 +5734,11 @@ ${trackingUrl}
               </div>
 
               <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
-                {sectionTitle('٣) فضل كام', 'من الأوردرات: الإيراد ناقص قطع الغيار والمواصلات ونصيب الفنيين والمصاريف. ومن الخزنة: الدخل ناقص المصروفات والتوزيعات')}
+                {sectionTitle('٣) فضل كام', 'من الأوردرات: الإيراد ناقص قطع الغيار والمواصلات ونصيب الفنيين والمصاريف. نصيب الفنيين هو تكلفة العمالة الحقيقية (نسبة الفني من كل أوردر) ومفيش مرتبات ثابتة. ومن الخزنة: الدخل ناقص المصروفات والتوزيعات')}
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   {card('قطع الغيار', parts, 'text-amber-300', pct(parts, revenue) + ' من الإيرادات')}
                   {card('المواصلات', transport, 'text-amber-300', pct(transport, revenue) + ' من الإيرادات')}
-                  {card('نصيب الفنيين', techShare, 'text-purple-300', pct(techShare, revenue) + ' من الإيرادات')}
+                  {card('نصيب الفنيين', techShare, 'text-purple-300', pct(techShare, revenue) + ' من الإيرادات · ده تكلفة العمالة الحقيقية مش مرتبات')}
                   {card('صافي الربح التشغيلي', netProfit, netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300', 'بعد خصم المصروفات المعروضة')}
                 </div>
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
