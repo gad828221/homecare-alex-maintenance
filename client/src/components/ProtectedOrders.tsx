@@ -392,7 +392,7 @@ const calculateCashLedgerBalance = (entries: any[]) => entries.reduce((total: nu
 const DISTRIBUTABLE_MANUAL_INCOME_MARKER = '[دخل يدوي قابل للتوزيع]';
 
 // أنواع المصروفات الثابتة — نفس القيم المفروضة بقيد على عمود cash_ledger.category.
-const EXPENSE_CATEGORIES = ['إعلانات', 'إيجار', 'مرتبات', 'مواصلات', 'قطع غيار', 'جمعية', 'مستلزمات', 'تشغيل الموقع', 'أخرى'];
+const EXPENSE_CATEGORIES = ['إعلانات', 'إيجار', 'مرتبات', 'مواصلات', 'قطع غيار', 'جمعية', 'مستلزمات', 'أخرى'];
 const CUMULATIVE_DISTRIBUTION_MARKER = 'توزيع تراكمي';
 
 const fetchAllCashLedgerEntries = async () => {
