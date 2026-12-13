@@ -229,9 +229,14 @@ export default function TechnicianPortal() {
     // App.tsx handles the missing session redirect.
   }, []);
 
-  const isPhoneHidden = (order: any) => {
-    return order.status === 'completed';
+  // الأوردر المقفول مش متاح للفني خالص، والمرتجع بيظهر بأقل بيانات لحد ما المدير يفتح التواصل.
+  const isCustomerContactHidden = (order: any) => {
+    const status = String(order.status || '').trim().toLowerCase();
+    if (status === 'completed') return true;
+    if (status === 'returned') return !order.contact_released;
+    return false;
   };
+  const isPhoneHidden = (order: any) => isCustomerContactHidden(order);
 
   const extractPartsPhoto = (note: string | undefined, type: 'OLD' | 'NEW') => {
     if (!note) return '';
@@ -461,7 +466,10 @@ export default function TechnicianPortal() {
     if (!techName || !isActive) return;
     try {
       // ✅ إضافة شرط deleted_at=is.null لاستبعاد الأوردرات المحذوفة
-      const data = await fetchAPI(`orders?select=*&technician=eq.${encodeURIComponent(techName)}&deleted_at=is.null&order=created_at.desc`);
+      // الأوردرات المقفولة بتتجاب بأقل حقول ممكنة (بدون اسم/تليفون/عنوان) وبتُستخدم للإحصائيات فقط.
+      const activeRows = await fetchAPI(`orders?select=*&technician=eq.${encodeURIComponent(techName)}&deleted_at=is.null&status=not.in.(completed)&order=created_at.desc`);
+      const closedRows = await fetchAPI(`orders?select=id,order_number,status,created_at,completed_at,date,total_amount,technician_share,parts_cost,transport_cost,is_paid&technician=eq.${encodeURIComponent(techName)}&deleted_at=is.null&status=eq.completed&order=created_at.desc`);
+      const data = [...(Array.isArray(activeRows) ? activeRows : []), ...(Array.isArray(closedRows) ? closedRows : [])];
       const visibleOrders = (Array.isArray(data) ? data : []).filter((o: any) => {
         const status = String(o.status || '').trim().toLowerCase();
         return !['cancelled', 'canceled', 'inspected'].includes(status) || status === 'returned';
@@ -1375,8 +1383,10 @@ export default function TechnicianPortal() {
 
   const operationalOrders = orders.filter((order) => {
     const status = String(order.status || '').trim().toLowerCase();
+    // الأوردر المقفول بيختفي من كل قوائم الفني — بيُستخدم في الإحصائيات بس.
+    if (status === 'completed') return false;
     const specialStatusSelected = (filterStatus === 'cancelled' && ['cancelled', 'canceled'].includes(status)) || (filterStatus === 'inspected' && status === 'inspected');
-    return (specialStatusSelected || !['cancelled', 'canceled', 'inspected'].includes(status)) && (showCompletedOrders || status !== 'completed');
+    return specialStatusSelected || !['cancelled', 'canceled', 'inspected'].includes(status);
   });
 
   const searchFilteredOrders = operationalOrders.filter(order => {
@@ -1898,7 +1908,7 @@ export default function TechnicianPortal() {
                       </div>
 
                       {/* Location and Notes */}
-                      <div className="space-y-2.5 mb-6 relative z-10">
+                      <div className={`space-y-2.5 mb-6 relative z-10 ${isCustomerContactHidden(order) ? 'hidden' : ''}`}>
                         <div className="flex items-center gap-2 text-[11px] text-slate-400">
                           <div className="w-6 h-6 rounded-lg bg-slate-800 flex items-center justify-center text-slate-500"><MapPin size={12} /></div>
                           <span className="line-clamp-1 flex-1">{order.address || 'لا يوجد عنوان مسجل'}</span>
