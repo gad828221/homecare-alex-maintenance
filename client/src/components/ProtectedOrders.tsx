@@ -597,6 +597,7 @@ export default function ProtectedOrders() {
   const [pnlLedger, setPnlLedger] = useState<any[] | null>(null);
   const [pnlFrom, setPnlFrom] = useState('');
   const [pnlTo, setPnlTo] = useState('');
+  const [pnlHiddenCats, setPnlHiddenCats] = useState<string[]>([]);
   const [cashFilterDate, setCashFilterDate] = useState(() => getEgyptTodayString());
   const [cashForm, setCashForm] = useState({ type: 'expense', amount: 0, description: '', date: new Date().toISOString().split('T')[0], category: '' });
   const [partnerForm, setPartnerForm] = useState({ name: '', share_percentage: 0, phone: '', is_active: true });
