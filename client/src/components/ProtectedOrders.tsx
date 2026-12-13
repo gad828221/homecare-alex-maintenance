@@ -532,7 +532,7 @@ export default function ProtectedOrders() {
   const [showAllPriority, setShowAllPriority] = useState(false);
   const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads'>('orders');
+  const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads' | 'pnl'>('orders');
   // أسماء العميل والفني لكل تقييم (للمدير فقط، بدون أرقام هواتف)
   const [feedbackOrders, setFeedbackOrders] = useState<Record<string, { customer_name?: string; technician?: string }>>({});
   const [showOrderModal, setShowOrderModal] = useState(false);
@@ -591,6 +591,8 @@ export default function ProtectedOrders() {
   });
   const [showCommandCenter, setShowCommandCenter] = useState(false);
   const [filterTechStatus, setFilterTechStatus] = useState<'all' | 'active' | 'inactive'>('active');
+  const [pnlFrom, setPnlFrom] = useState('');
+  const [pnlTo, setPnlTo] = useState('');
   const [cashFilterDate, setCashFilterDate] = useState(() => getEgyptTodayString());
   const [cashForm, setCashForm] = useState({ type: 'expense', amount: 0, description: '', date: new Date().toISOString().split('T')[0] });
   const [partnerForm, setPartnerForm] = useState({ name: '', share_percentage: 0, phone: '', is_active: true });
@@ -4198,6 +4200,7 @@ ${trackingUrl}
 	          { id: 'archived', label: `الأرشيف (${archivedOrders.length})`, icon: <Archive size={16} />, color: 'indigo' },
           { id: 'technicians', label: 'الفنيين', icon: <Users size={16} />, color: 'orange', hide: userRole === 'viewer' },
           { id: 'reports', label: 'التقارير', icon: <FileCheck size={16} />, color: 'orange', hide: userRole === 'viewer' },
+          { id: 'pnl', label: 'الأرباح والخسائر', icon: <BarChart3 size={16} />, color: 'emerald', hide: userRole === 'viewer' },
           { id: 'repeatCustomers', label: `المتكررون (${repeatCustomers.length})`, icon: <Star size={16} />, color: 'emerald', hide: userRole === 'viewer' },
           { id: 'invoicesReview', label: 'الفواتير', icon: <Printer size={16} />, color: 'orange', hide: userRole === 'viewer' },
           { id: 'cash', label: 'الخزنة', icon: <Wallet size={16} />, color: 'emerald' },
@@ -5552,6 +5555,105 @@ ${trackingUrl}
             {invoiceReviewOrders.length === 0 && <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 py-12 text-center"><Printer size={48} className="mx-auto mb-4 text-slate-700 opacity-20" /><p className="font-bold text-slate-400">لا توجد فواتير مطابقة أو بانتظار المراجعة</p></div>}
           </div>
         )}
+
+        {activeTab === 'pnl' && userRole !== 'viewer' && (() => {
+          const today = new Date();
+          const defaultStart = new Date(today.getFullYear(), today.getMonth(), 1).toLocaleDateString('en-CA');
+          const defaultEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0).toLocaleDateString('en-CA');
+          const from = pnlFrom || defaultStart;
+          const to = pnlTo || defaultEnd;
+          const inRange = (value: any) => { const day = String(value || '').slice(0, 10); return day >= from && day <= to; };
+          const completed = orders.filter((o) => o.status === 'completed' && inRange(o.created_at));
+          const sumBy = (list: any[], key: string) => list.reduce((total, item) => total + (Number(item?.[key]) || 0), 0);
+          const revenue = sumBy(completed, 'total_amount');
+          const parts = sumBy(completed, 'parts_cost');
+          const transport = sumBy(completed, 'transport_cost');
+          const techShare = sumBy(completed, 'technician_share');
+          const companyShare = sumBy(completed, 'company_share');
+          const cashIncome = cashLedger.filter((e) => e.type === 'income' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+          const cashExpense = cashLedger.filter((e) => e.type === 'expense' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+          const distributions = cashLedger.filter((e) => e.type === 'profit_distribution' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+          const grossProfit = revenue - parts - transport - techShare;
+          const netProfit = grossProfit - cashExpense;
+          const cashNet = cashIncome - cashExpense - distributions;
+          const months = new Map<string, { revenue: number; parts: number; transport: number; tech: number; company: number; count: number }>();
+          completed.forEach((o) => {
+            const key = String(o.created_at || '').slice(0, 7);
+            if (!key) return;
+            const row = months.get(key) || { revenue: 0, parts: 0, transport: 0, tech: 0, company: 0, count: 0 };
+            row.revenue += Number(o.total_amount) || 0;
+            row.parts += Number(o.parts_cost) || 0;
+            row.transport += Number(o.transport_cost) || 0;
+            row.tech += Number(o.technician_share) || 0;
+            row.company += Number(o.company_share) || 0;
+            row.count += 1;
+            months.set(key, row);
+          });
+          const monthRows = Array.from(months.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
+          const card = (label: string, value: number, tone = 'text-white') => (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <p className="text-[11px] font-bold text-slate-400">{label}</p>
+              <p className={`mt-1 text-xl font-black ${tone}`}>{Math.round(value).toLocaleString('ar-EG')} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
+            </div>
+          );
+          return (
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                <div>
+                  <h2 className="text-lg font-black text-white">الأرباح والخسائر</h2>
+                  <p className="mt-1 text-[11px] font-bold text-slate-400">حساب من الأوردرات المكتملة وحركة الخزنة في الفترة المحددة. عرض فقط — مفيش أي تعديل على أي مبلغ.</p>
+                </div>
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="text-[11px] font-bold text-slate-400">من تاريخ
+                    <input type="date" value={from} onChange={(e) => setPnlFrom(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                  </label>
+                  <label className="text-[11px] font-bold text-slate-400">إلى تاريخ
+                    <input type="date" value={to} onChange={(e) => setPnlTo(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                  </label>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {card('إجمالي الإيرادات', revenue, 'text-emerald-300')}
+                {card('قطع الغيار', parts, 'text-amber-300')}
+                {card('المواصلات', transport, 'text-amber-300')}
+                {card('نصيب الفنيين', techShare, 'text-purple-300')}
+                {card('نصيب الشركة (من الأوردرات)', companyShare, 'text-cyan-300')}
+                {card('مصروفات الخزنة', cashExpense, 'text-rose-300')}
+                {card('توزيعات الأرباح', distributions, 'text-rose-300')}
+                {card('صافي الربح التشغيلي', netProfit, netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300')}
+              </div>
+              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                {card('دخل الخزنة', cashIncome, 'text-emerald-300')}
+                {card('صافي حركة الخزنة', cashNet, cashNet >= 0 ? 'text-emerald-300' : 'text-rose-300')}
+                {card('أوردرات مكتملة', completed.length, 'text-white')}
+                {card('متوسط قيمة الأوردر', completed.length ? revenue / completed.length : 0, 'text-white')}
+              </div>
+              <div className="overflow-x-auto rounded-2xl border border-slate-800">
+                <table className="w-full min-w-[720px] text-right text-xs">
+                  <thead className="bg-slate-800/80 text-slate-300">
+                    <tr><th className="p-3">الشهر</th><th className="p-3">أوردرات</th><th className="p-3">الإيرادات</th><th className="p-3">قطع غيار</th><th className="p-3">مواصلات</th><th className="p-3">نصيب الفنيين</th><th className="p-3">نصيب الشركة</th><th className="p-3">صافي الربح</th></tr>
+                  </thead>
+                  <tbody>
+                    {monthRows.length === 0 ? (
+                      <tr><td colSpan={8} className="p-6 text-center text-slate-500">لا توجد أوردرات مكتملة في الفترة</td></tr>
+                    ) : monthRows.map(([month, row]) => (
+                      <tr key={month} className="border-t border-slate-800 text-slate-200">
+                        <td className="p-3 font-black text-white">{month}</td>
+                        <td className="p-3">{row.count}</td>
+                        <td className="p-3 text-emerald-300">{Math.round(row.revenue).toLocaleString('ar-EG')}</td>
+                        <td className="p-3">{Math.round(row.parts).toLocaleString('ar-EG')}</td>
+                        <td className="p-3">{Math.round(row.transport).toLocaleString('ar-EG')}</td>
+                        <td className="p-3 text-purple-300">{Math.round(row.tech).toLocaleString('ar-EG')}</td>
+                        <td className="p-3 text-cyan-300">{Math.round(row.company).toLocaleString('ar-EG')}</td>
+                        <td className={`p-3 font-black ${row.revenue - row.parts - row.transport - row.tech >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{Math.round(row.revenue - row.parts - row.transport - row.tech).toLocaleString('ar-EG')}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })()}
 
         {activeTab === 'cash' && (
           <div className="space-y-4">
