@@ -1161,7 +1161,7 @@ export default function TechnicianPortal() {
     const settlementTitle = isInspectionVisit
       ? '🔍 تصفية كشف/زيارة — تحويل بانتظار التأكيد'
       : expenseWarnings.length > 0 ? '⚠️ تصفية بمصاريف مرتفعة — تحويل بانتظار التأكيد' : '💰 الفني أكد تحويل نصيب الشركة';
-    const settlementDetails = `${settlementTitle}\nالفني: ${techName}\nرقم الأوردر: ${selectedOrder.order_number}\nالعميل: ${selectedOrder.customer_name}\nالجهاز: ${selectedOrder.device_type}\nإجمالي الفاتورة: ${settlementTotal} ج.م\nنصيب الشركة المحول: ${Number(settleForm.company_share) || 0} ج.م\nنوع الخدمة: ${isInspectionVisit ? 'كشف/زيارة فقط — العميل رفض الإصلاح' : 'إصلاح'}\nالحالة: بانتظار تأكيد استلام المدير\nقطع الغيار: ${isInspectionVisit ? 0 : settleForm.parts_cost} ج.م (${partsPercent.toFixed(1)}%)\nالمواصلات: ${settleForm.transport_cost} ج.م (${transportPercent.toFixed(1)}%)${expenseWarnings.length > 0 ? `\n${expenseWarnings.join('\n')}` : ''}\nالوقت: ${new Date().toLocaleString('ar-EG')}`;
+    const settlementDetails = `${settlementTitle}\nالفني: ${techName}\nرقم الأوردر: ${selectedOrder.order_number}\nالعميل: ${selectedOrder.customer_name}\nالجهاز: ${selectedOrder.device_type}\nإجمالي الفاتورة: ${settlementTotal} ج.م\nنصيب الشركة المحول: ${Number(settleForm.company_share) || 0} ج.م\nنوع الخدمة: ${isInspectionVisit ? 'كشف/زيارة فقط — العميل رفض الإصلاح' : 'إصلاح'}\nالحالة: تم إرسال التصفية وقفل الفاتورة — المبلغ بانتظار تأكيد الاستلام\nقطع الغيار: ${isInspectionVisit ? 0 : settleForm.parts_cost} ج.م (${partsPercent.toFixed(1)}%)\nالمواصلات: ${settleForm.transport_cost} ج.م (${transportPercent.toFixed(1)}%)${expenseWarnings.length > 0 ? `\n${expenseWarnings.join('\n')}` : ''}\nالوقت: ${new Date().toLocaleString('ar-EG')}`;
     try {
       await supabase.from('notifications').insert({
         action: 'settlement_alert',
@@ -1180,7 +1180,7 @@ export default function TechnicianPortal() {
 
     const details = `نوع الخدمة: ${isInspectionVisit ? 'كشف/زيارة فقط — العميل رفض الإصلاح' : 'إصلاح'}\nالمبلغ: ${settleForm.total_amount} ج.م | قطع غيار: ${isInspectionVisit ? 0 : settleForm.parts_cost} ج.م | مواصلات: ${settleForm.transport_cost} ج.م
 💰 نصيب الشركة المحول: ${settleForm.company_share} ج.م
-⏳ الحالة: بانتظار تأكيد استلام المدير
+✅ الحالة: تم إرسال التصفية وقفل الفاتورة — المبلغ بانتظار تأكيد الاستلام
 🛡️ الضمان: ${settleForm.warranty_period}
 🖼️ صورة القديم: ${oldPartsPhoto}
 🖼️ صورة الجديد: ${newPartsPhoto}`;
@@ -2221,7 +2221,7 @@ export default function TechnicianPortal() {
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-black text-amber-200">⚠️ إجراء مالي إلزامي قبل إرسال التصفية</p>
                     <p className="mt-1 text-[11px] leading-5 text-slate-300">
-                      بعد تحويل <strong className="text-white">{Number(settleForm.company_share || 0).toLocaleString('ar-EG')} ج.م</strong> نصيب الشركة إلى المدير، يجب تأكيد ذلك هنا. سيظهر الأوردر للإدارة بانتظار مراجعة الاستلام، ولن يُضاف المبلغ إلى الخزنة إلا بعد اعتماد المدير.
+                      بعد تحويل <strong className="text-white">{Number(settleForm.company_share || 0).toLocaleString('ar-EG')} ج.م</strong> نصيب الشركة إلى المدير، يجب تأكيد ذلك هنا. الأوردر هيتقفل فورًا وتصبح الفاتورة متاحة للعميل، ويوصل للمدير إشعار بالتصفية. ولن يُضاف المبلغ إلى الخزنة إلا بعد تأكيد استلامه.
                     </p>
                   </div>
                 </div>
@@ -2241,7 +2241,7 @@ export default function TechnicianPortal() {
               </div>
 
               <button type="submit" className={`w-full py-4 rounded-2xl text-white font-black text-lg shadow-xl transition-all active:scale-95 ${companyTransferConfirmed ? 'bg-orange-600 hover:bg-orange-700 shadow-orange-900/20' : 'bg-slate-700 cursor-not-allowed opacity-80'}`}>
-                {companyTransferConfirmed ? 'إرسال التصفية وانتظار اعتماد المدير ✅' : 'أكد تحويل نصيب الشركة أولاً'}
+                {companyTransferConfirmed ? 'إرسال التصفية وإغلاق الأوردر ✅' : 'أكد تحويل نصيب الشركة أولاً'}
               </button>
             </form>
           </div>
