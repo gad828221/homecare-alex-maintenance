@@ -167,15 +167,7 @@ export default function BookingForm({ defaultService, title, description, faultO
         });
         if (!pushResult.ok) console.error('[Public booking] Push failed:', pushResult.error);
 
-        // إنشاء سجل التنبيه الداخلي فورًا كي يلتقطه Realtime ويشغل الصوت.
-        try {
-          await supabase.from('notifications').insert([{
-            action: 'new_order_alert',
-            details: newOrderNumber,
-            user_name: 'نظام الموقع',
-            created_at: new Date().toISOString()
-          }]);
-        } catch (err) { console.error("Realtime alert error:", err); }
+        // صف التنبيه الداخلي بيتكتب جوه create_public_order نفسها (الـanon مالوش صلاحية على notifications).
 
         // التنبيه الداخلي تم عبر Push وقناة notifications؛ لا تُرسل تفاصيل الإدارة عبر واتساب.
       } else {
