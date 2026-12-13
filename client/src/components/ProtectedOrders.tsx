@@ -1603,6 +1603,8 @@ export default function ProtectedOrders() {
   const closeCashDay = async () => {
     if (!isAdmin) return showToast('إغلاق الخزنة متاح لمدير النظام فقط', 'error');
     const closeDate = cashFilterDate || getEgyptTodayString();
+    const confirmed = window.confirm(`متأكد إنك عايز تقفل خزنة يوم ${closeDate}؟\n\nاليوم هيتقفل ومش هينفع مدير العمليات يضيف أو يعدّل عليه بعد كده، والزرار هيتقفل.\n\nلو مش متأكد اضغط إلغاء.`);
+    if (!confirmed) return;
     if (cashClosingLocksRef.current.has(closeDate)) return showToast(`جارٍ اعتماد إغلاق يوم ${closeDate}`, 'info');
     cashClosingLocksRef.current.add(closeDate);
 
