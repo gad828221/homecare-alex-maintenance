@@ -81,7 +81,8 @@ function buildStats(orders: any[]) {
   const parts = financialOrders.reduce((sum, order) => sum + numberValue(order.parts_cost), 0);
   const transport = financialOrders.reduce((sum, order) => sum + numberValue(order.transport_cost), 0);
   const earnings = financialOrders.reduce((sum, order) => sum + numberValue(order.technician_share), 0);
-  const companyProfit = invoice - parts - transport - earnings;
+  // نفس تعريف «نصيب الشركة» في صفحة التقارير: المبلغ المسجل على الأوردر، ولو مش مسجل يتحسب بنفس المعادلة.
+  const companyProfit = financialOrders.reduce((sum, order) => sum + (Number(order.company_share) || ((Number(order.total_amount) || 0) - (Number(order.parts_cost) || 0) - (Number(order.transport_cost) || 0) - (Number(order.technician_share) || 0))), 0);
   const ratings = orders.map((order) => numberValue(order.rating ?? order.customer_rating ?? order.feedback_rating)).filter((rating) => rating >= 1 && rating <= 5);
   const durations = completed.map((order) => {
     const start = dateOf(order);
@@ -213,7 +214,7 @@ export default function TechnicianPerformanceAdmin({ orders, technicians, onFilt
 	            <button type="button" onClick={() => onFilter?.('status', 'completed')} className="rounded-xl bg-slate-800 px-3 py-2 text-center hover:bg-slate-700 transition-all active:scale-95"><p className="text-[11px] text-slate-500">مكتمل</p><p className="text-lg font-black text-emerald-300">{totals.completed}</p></button>
 	            <button type="button" onClick={() => onFilter?.('status', 'cancelled')} className="rounded-xl bg-slate-800 px-3 py-2 text-center hover:bg-slate-700 transition-all active:scale-95"><p className="text-[11px] text-slate-500">ملغى/كشف</p><p className="text-lg font-black text-yellow-300">{totals.cancelled + totals.inspected}</p></button>
             <div className="rounded-xl bg-slate-800 px-3 py-2 text-center"><p className="text-[11px] text-slate-500">مجموع الدخل</p><p className="text-sm font-black text-cyan-300">{money(totals.totalInvoice)}</p></div>
-            <div className="col-span-2 rounded-xl border border-emerald-500/20 bg-emerald-950/20 px-3 py-2 text-center sm:col-span-1"><p className="text-[11px] text-slate-500">صافي الشركة</p><p className="text-sm font-black text-emerald-300">{money(totals.companyProfit)}</p></div>
+            <div className="col-span-2 rounded-xl border border-emerald-500/20 bg-emerald-950/20 px-3 py-2 text-center sm:col-span-1"><p className="text-[11px] text-slate-500">نصيب الشركة</p><p className="text-sm font-black text-emerald-300">{money(totals.companyProfit)}</p></div>
           </div>
         </div>
       </section>
@@ -257,7 +258,7 @@ export default function TechnicianPerformanceAdmin({ orders, technicians, onFilt
               <div className="grid grid-cols-2 gap-2 border-t border-slate-800 px-4 py-3 text-xs sm:grid-cols-5">
                 <div><p className="text-slate-500">فواتير المكتمل</p><p className="mt-1 font-black text-white">{money(stats.invoice)}</p></div>
                 <div><p className="text-slate-500">مستحق الفني</p><p className="mt-1 font-black text-orange-300">{money(stats.earnings)}</p></div>
-                <div><p className="text-slate-500">صافي ربح الشركة</p><p className={`mt-1 font-black ${stats.companyProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{money(stats.companyProfit)}</p></div>
+                <div><p className="text-slate-500">نصيب الشركة</p><p className={`mt-1 font-black ${stats.companyProfit >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{money(stats.companyProfit)}</p></div>
                 <div><p className="text-slate-500">متوسط الإنجاز</p><p className="mt-1 font-black text-emerald-300">{stats.averageDays ? `${stats.averageDays.toFixed(1)} يوم` : '—'}</p></div>
                 <div><p className="text-slate-500">التقييمات</p><p className="mt-1 font-black text-yellow-300">{stats.ratingCount}</p></div>
               </div>

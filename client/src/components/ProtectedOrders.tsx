@@ -413,6 +413,32 @@ const fetchAPIWithRetry = async (endpoint: string, attempts = 3) => {
   }
   return null;
 };
+// قراءة الأوردرات كلها بصفحات: REST بيرجع 1000 صف كحد أقصى للطلب الواحد،
+// والبرنامج كان بيقرا أول 1000 بس فباقي الأوردرات كانت بتغيب عن كل الأرقام.
+const fetchAllOrdersPaged = async (select: string) => {
+  const pageSize = 1000;
+  const maxPages = 40;
+  const collected: any[] = [];
+  const seen = new Set<string>();
+  for (let page = 0; page < maxPages; page += 1) {
+    const start = page * pageSize;
+    let rows = await fetchAPI(`orders?select=${select}&order=created_at.desc,id.desc`, {
+      headers: { 'Range-Unit': 'items', Range: `${start}-${start + pageSize - 1}` },
+    });
+    if (rows === null) rows = await fetchAPI(`orders?select=${select}&order=created_at.desc,id.desc`, {
+      headers: { 'Range-Unit': 'items', Range: `${start}-${start + pageSize - 1}` },
+    });
+    if (!Array.isArray(rows)) return collected.length ? collected : null;
+    rows.forEach((row: any) => {
+      const key = String(row?.id ?? row?.order_number ?? '');
+      if (key && seen.has(key)) return;
+      if (key) seen.add(key);
+      collected.push(row);
+    });
+    if (rows.length < pageSize) break;
+  }
+  return collected;
+};
 const addNotification = async (action: string, details: string, userName = 'المدير') => {
   try {
     await fetch('https://hjrnfsdvrrwgyppqhwml.supabase.co/rest/v1/notifications', {
@@ -1538,6 +1564,12 @@ export default function ProtectedOrders() {
       if (section === 'cash') await Promise.all([fetchCashLedger(), fetchPartners()]);
       if (section === 'partners') await fetchPartners();
       if (section === 'notifications' || section === 'systemHealth') await fetchNotifications();
+      if (section === 'systemHealth') {
+        // أرقام الصحة كانت بتظهر صفر لأن الخزنة والمستخدمين مش بيتحمّلوا غير في تابهم.
+        await fetchCashLedger();
+        const healthUsers = await fetchAPI('users?select=id,username,name,role,is_active,created_at,phone&order=created_at.desc');
+        if (Array.isArray(healthUsers)) setUsers(healthUsers);
+      }
       if (section === 'permissions') {
         // Explicit columns: select=* fails post-flip (password column revoked).
         const usersData = await fetchAPI('users?select=id,username,name,role,is_active,created_at,phone&order=created_at.desc');
@@ -1914,7 +1946,7 @@ export default function ProtectedOrders() {
       const orderFields = isViewer
         ? 'id,order_number,customer_name,device_type,address,brand,problem_description,technician,status,total_amount,parts_cost,transport_cost,net_amount,company_share,technician_share,is_paid,created_at,date,action_date,actual_completion_date,deleted_at,technician_note,warranty_period,invoice_approved,invoice_date,parts_used,completed_at,public_token'
         : '*';
-      const allOrders = await fetchAPIWithRetry(`orders?select=${orderFields}&order=created_at.desc`);
+      const allOrders = await fetchAllOrdersPaged(orderFields);
       if (requestId !== latestFetchRequestRef.current) return;
       if (allOrders === null) throw new Error('تعذر تحديث بيانات الأوردرات مؤقتًا');
       if (!Array.isArray(allOrders)) throw new Error('بيانات الأوردرات غير صالحة');
@@ -5711,13 +5743,23 @@ ${trackingUrl}
             </div>
             {(() => {
               const feedbackItems = notifications.filter((notification) => notification.action === 'تقييم عميل');
-              const scores = feedbackItems.map((notification) => Number((notification.details || '').match(/(\d+)\/5/)?.[1] || 0)).filter(Boolean);
+              const orderKeyOf = (details: string) => ((details || '').match(/(MG-[A-Za-z0-9-]+)/) || [])[1] || '';
+              // تقييم واحد لكل أوردر: نفس الأوردر كان بيتقيّم أكتر من مرة فالمتوسط كان بيتحسب مكرر.
+              const latestByOrder = new Map<string, any>();
+              feedbackItems.forEach((item) => {
+                const key = orderKeyOf(item.details || '') || `notification-${item.id}`;
+                const previous = latestByOrder.get(key);
+                if (!previous || new Date(item.created_at).getTime() > new Date(previous.created_at).getTime()) latestByOrder.set(key, item);
+              });
+              const uniqueRatings = Array.from(latestByOrder.values());
+              const duplicateRatings = feedbackItems.length - uniqueRatings.length;
+              const scores = uniqueRatings.map((notification) => Number((notification.details || '').match(/(\d+)\/5/)?.[1] || 0)).filter(Boolean);
               const average = scores.length ? (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1) : '-';
               return (
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-yellow-400">{average}</div><div className="text-xs text-slate-400 mt-1">متوسط التقييم</div></div>
-                    <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-orange-400">{feedbackItems.length}</div><div className="text-xs text-slate-400 mt-1">إجمالي التقييمات</div></div>
+                    <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-orange-400">{uniqueRatings.length}</div><div className="text-xs text-slate-400 mt-1">تقييمات (أوردر لكل تقييم)</div>{duplicateRatings > 0 && <div className="mt-1 text-[10px] font-bold text-amber-400">{duplicateRatings} تقييم مكرر لنفس الأوردر مش محسوب في المتوسط</div>}</div>
                   </div>
                   <div className="space-y-3">
                     {feedbackItems.map((notification) => {
@@ -5730,7 +5772,10 @@ ${trackingUrl}
                       return (
                         <div key={notification.id} className="bg-slate-900 rounded-2xl border border-slate-800 p-4">
                           <div className="flex flex-wrap justify-between gap-2 items-start">
-                            <span className="text-yellow-400 font-black">{ratingValue} / 5 ⭐</span>
+                            <span className="flex items-center gap-2">
+                              <span className="text-yellow-400 font-black">{ratingValue} / 5 ⭐</span>
+                              {orderKeyOf(details) && latestByOrder.get(orderKeyOf(details)) !== notification && <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 text-[9px] font-black text-amber-300">مكرر — مش محسوب</span>}
+                            </span>
                             <span className="text-xs text-slate-500">{new Date(notification.created_at).toLocaleString('ar-EG')}</span>
                           </div>
                           {orderValue && <div className="text-xs text-orange-400 mt-2">رقم الأوردر: {orderValue}</div>}
@@ -5824,24 +5869,37 @@ ${trackingUrl}
               <div className="bg-slate-900 p-6 rounded-[2rem] border border-slate-800 shadow-2xl">
                 <h3 className="text-lg font-black text-white mb-6 flex items-center gap-3"><Cpu className="text-orange-500" /> توزيع الأجهزة</h3>
                 <div className="space-y-4">
-                  {['غسالة', 'ثلاجة', 'بوتاجاز', 'سخان', 'تكييف', 'ميكروويف'].map(device => {
+                  {(() => {
                     const allValidOrders = [...orders, ...archivedOrders];
-                    const count = allValidOrders.filter(o => o.device_type === device).length;
-                    const percentage = allValidOrders.length > 0 ? (count / allValidOrders.length) * 100 : 0;
-                    if (count === 0) return null;
-                    return (
-	                      <button type="button" onClick={() => { clearFilters(); setFilterDeviceType(device); setActiveTab('orders'); }} key={device} className="w-full text-right space-y-2 group active:scale-[0.98] transition-all">
-	                        <div className="flex justify-between text-xs font-bold group-hover:text-white transition-colors">
-	                          <span className="text-slate-400 group-hover:text-slate-200">{device}</span>
-	                          <span className="text-slate-200">{count} ({Math.round(percentage)}%)</span>
-	                        </div>
-	                        <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-white/5">
-	                          <div className="bg-orange-500 h-full transition-all duration-1000 shadow-[0_0_8px_rgba(249,115,22,0.4)]" style={{ width: `${percentage}%` }}></div>
-	                        </div>
-	                      </button>
-                    );
-                  })}
-                  {orders.length === 0 && <p className="text-center text-slate-500 py-4">لا توجد بيانات متاحة</p>}
+                    const total = allValidOrders.length;
+                    const counts = new Map<string, number>();
+                    allValidOrders.forEach(o => {
+                      const key = String(o?.device_type ?? '').trim();
+                      if (!key) return;
+                      counts.set(key, (counts.get(key) || 0) + 1);
+                    });
+                    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+                    const rows: Array<[string, number, boolean]> = sorted.slice(0, 8).map(([name, count]) => [name, count, false] as [string, number, boolean]);
+                    const rest = sorted.slice(8).reduce((sum, [, count]) => sum + count, 0);
+                    const withoutDevice = total - sorted.reduce((sum, [, count]) => sum + count, 0);
+                    if (rest > 0) rows.push(['أنواع تانية', rest, true]);
+                    if (withoutDevice > 0) rows.push(['بدون نوع مسجل', withoutDevice, true]);
+                    if (!rows.length) return <p className="text-center text-slate-500 py-4">لا توجد بيانات متاحة</p>;
+                    return rows.map(([device, count, noFilter]) => {
+                      const percentage = total > 0 ? (count / total) * 100 : 0;
+                      return (
+                        <button type="button" onClick={() => { clearFilters(); if (!noFilter) setFilterDeviceType(device); setActiveTab('orders'); }} key={device} className="w-full text-right space-y-2 group active:scale-[0.98] transition-all">
+                          <div className="flex justify-between text-xs font-bold group-hover:text-white transition-colors">
+                            <span className="text-slate-400 group-hover:text-slate-200">{device}</span>
+                            <span className="text-slate-200">{count} ({Math.round(percentage)}%)</span>
+                          </div>
+                          <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-white/5">
+                            <div className="bg-orange-500 h-full transition-all duration-1000 shadow-[0_0_8px_rgba(249,115,22,0.4)]" style={{ width: `${percentage}%` }}></div>
+                          </div>
+                        </button>
+                      );
+                    });
+                  })()}
                 </div>
               </div>
 
@@ -5849,16 +5907,28 @@ ${trackingUrl}
               <div className="bg-slate-900 p-6 rounded-[2rem] border border-slate-800 shadow-2xl">
                 <h3 className="text-lg font-black text-white mb-6 flex items-center gap-3"><Star className="text-yellow-500" /> أكثر الماركات عطلاً</h3>
                 <div className="flex flex-wrap gap-2">
-                  {['سامسونج', 'LG', 'توشيبا', 'شارب', 'زانوسي', 'فريش', 'وايت ويل', 'أريستون', 'إنديست', 'بيكو', 'يونيون إير', 'هوفر'].map(brand => {
-                    const count = [...orders, ...archivedOrders].filter(o => o.brand === brand).length;
-                    if (count === 0) return null;
-	                    return (
-	                      <button type="button" onClick={() => { clearFilters(); setSearchTerm(brand); setActiveTab('orders'); }} key={brand} className="bg-slate-950/50 border border-slate-800 hover:border-yellow-500/50 px-4 py-3 rounded-2xl flex flex-col items-center min-w-[80px] flex-1 transition-all active:scale-95 group">
-	                        <span className="text-[10px] text-slate-500 font-bold group-hover:text-yellow-500 transition-colors">{brand}</span>
-	                        <span className="text-lg font-black text-white">{count}</span>
-	                      </button>
-	                    );
-                  })}
+                  {(() => {
+                    const allValidOrders = [...orders, ...archivedOrders];
+                    const counts = new Map<string, number>();
+                    let withoutBrand = 0;
+                    allValidOrders.forEach(o => {
+                      const key = String(o?.brand ?? '').trim();
+                      if (!key) { withoutBrand += 1; return; }
+                      counts.set(key, (counts.get(key) || 0) + 1);
+                    });
+                    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+                    const rows: Array<[string, number, boolean]> = sorted.slice(0, 12).map(([name, count]) => [name, count, false] as [string, number, boolean]);
+                    const rest = sorted.slice(12).reduce((sum, [, count]) => sum + count, 0);
+                    if (rest > 0) rows.push(['ماركات تانية', rest, true]);
+                    if (withoutBrand > 0) rows.push(['بدون ماركة', withoutBrand, true]);
+                    if (!rows.length) return <p className="text-center text-slate-500 py-4">لا توجد بيانات متاحة</p>;
+                    return rows.map(([brand, count, noFilter]) => (
+                      <button type="button" onClick={() => { clearFilters(); if (!noFilter) setSearchTerm(brand); setActiveTab('orders'); }} key={brand} className="bg-slate-950/50 border border-slate-800 hover:border-yellow-500/50 px-4 py-3 rounded-2xl flex flex-col items-center min-w-[80px] flex-1 transition-all active:scale-95 group">
+                        <span className="text-[10px] text-slate-500 font-bold group-hover:text-yellow-500 transition-colors">{brand}</span>
+                        <span className="text-lg font-black text-white">{count}</span>
+                      </button>
+                    ));
+                  })()}
                 </div>
               </div>
             </div>
