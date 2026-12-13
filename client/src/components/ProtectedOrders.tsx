@@ -5774,7 +5774,7 @@ ${trackingUrl}
                   {card('صافي الربح التشغيلي', netProfit, netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300', 'بعد خصم المصروفات المعروضة')}
                 </div>
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                  {card('توزيعات الأرباح', distributions, 'text-rose-300', partnerRows.length + ' شريك')}
+                  {card('توزيعات الأرباح', distributions, 'text-rose-300', visiblePartnerRows.length + ' شريك')}
                   {card('صافي حركة الخزنة', cashNet, cashNet >= 0 ? 'text-emerald-300' : 'text-rose-300', 'دخل − مصروفات − توزيعات')}
                   {countCard('أوردرات مكتملة', completed.length, 'text-white', 'في الفترة المحددة')}
                   {card('متوسط صافي ربح الأوردر', completed.length ? netProfit / completed.length : 0, 'text-white', 'صافي الربح ÷ عدد الأوردرات')}
