@@ -5565,7 +5565,8 @@ ${trackingUrl}
           const from = pnlFrom || defaultStart;
           const to = pnlTo || defaultEnd;
           const inRange = (value: any) => { const day = String(value || '').slice(0, 10); return day >= from && day <= to; };
-          const completed = orders.filter((o) => o.status === 'completed' && inRange(o.created_at));
+          // الأوردرات المكتملة بتنتقل للأرشيف، فلازم نجمع الاتنين وإلا الأرقام تطلع ناقصة.
+          const completed = [...orders, ...archivedOrders].filter((o) => o.status === 'completed' && !o.deleted_at && inRange(o.created_at));
           const sumBy = (list: any[], key: string) => list.reduce((total, item) => total + (Number(item?.[key]) || 0), 0);
           const revenue = sumBy(completed, 'total_amount');
           const parts = sumBy(completed, 'parts_cost');
