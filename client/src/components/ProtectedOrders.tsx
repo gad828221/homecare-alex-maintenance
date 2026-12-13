@@ -5577,7 +5577,6 @@ ${trackingUrl}
           const from = pnlFrom || defaultStart;
           const to = pnlTo || defaultEnd;
           const inRange = (value: any) => { const day = String(value || '').slice(0, 10); return day >= from && day <= to; };
-          // الأوردرات المكتملة بتنتقل للأرشيف، فلازم نجمع الاتنين وإلا الأرقام تطلع ناقصة.
           const completed = [...orders, ...archivedOrders].filter((o) => o.status === 'completed' && !o.deleted_at && inRange(o.created_at));
           const sumBy = (list: any[], key: string) => list.reduce((total, item) => total + (Number(item?.[key]) || 0), 0);
           const revenue = sumBy(completed, 'total_amount');
@@ -5585,39 +5584,79 @@ ${trackingUrl}
           const transport = sumBy(completed, 'transport_cost');
           const techShare = sumBy(completed, 'technician_share');
           const companyShare = sumBy(completed, 'company_share');
-          const ledger = pnlLedger || [];
-          const cashIncome = ledger.filter((e) => e.type === 'income' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
-          const cashExpense = ledger.filter((e) => e.type === 'expense' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
-          const distributions = ledger.filter((e) => e.type === 'profit_distribution' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
-          const grossProfit = revenue - parts - transport - techShare;
-          const netProfit = grossProfit - cashExpense;
-          const cashNet = cashIncome - cashExpense - distributions;
-          const months = new Map<string, { revenue: number; parts: number; transport: number; tech: number; company: number; count: number }>();
-          completed.forEach((o) => {
-            const key = String(o.created_at || '').slice(0, 7);
-            if (!key) return;
-            const row = months.get(key) || { revenue: 0, parts: 0, transport: 0, tech: 0, company: 0, count: 0 };
-            row.revenue += Number(o.total_amount) || 0;
-            row.parts += Number(o.parts_cost) || 0;
-            row.transport += Number(o.transport_cost) || 0;
-            row.tech += Number(o.technician_share) || 0;
-            row.company += Number(o.company_share) || 0;
-            row.count += 1;
-            months.set(key, row);
+          const ledger = (pnlLedger || []).filter((entry) => inRange(entry.date));
+          const cashIncome = ledger.filter((e) => e.type === 'income').reduce((t, e) => t + (Number(e.amount) || 0), 0);
+          const distributions = ledger.filter((e) => e.type === 'profit_distribution').reduce((t, e) => t + (Number(e.amount) || 0), 0);
+
+          const expenseCategory = (description: string) => {
+            const text = String(description || '');
+            if (text.includes('اعلان') || text.includes('إعلان')) return 'إعلانات جوجل';
+            if (text.includes('ايجار') || text.includes('إيجار') || text.includes('فهمى') || text.includes('لفهمى')) return 'إيجار';
+            if (text.includes('جمعي') || text.includes('جمعية')) return 'جمعية';
+            if (text.includes('مواصلات') || text.includes('نقل') || text.includes('بنزين')) return 'مواصلات';
+            if (text.includes('قهو') || text.includes('ضياف')) return 'ضيافة';
+            if (text.includes('مرتجع') || text.includes('شكوى') || text.includes('مصنعي')) return 'بنود فردية';
+            return 'مصاريف عامة';
+          };
+          const expenseMap = new Map<string, { category: string; total: number; count: number }>();
+          ledger.filter((e) => e.type === 'expense').forEach((entry) => {
+            const key = expenseCategory(entry.description);
+            const current = expenseMap.get(key) || { category: key, total: 0, count: 0 };
+            current.total += Number(entry.amount) || 0;
+            current.count += 1;
+            expenseMap.set(key, current);
           });
-          const monthRows = Array.from(months.entries()).sort((a, b) => (a[0] < b[0] ? 1 : -1));
-          const card = (label: string, value: number, tone = 'text-white') => (
+          const expenseRows = Array.from(expenseMap.values()).sort((a, b) => b.total - a.total);
+          const expensesShown = expenseRows.filter((row) => !pnlHiddenCats.includes(row.category)).reduce((t, row) => t + row.total, 0);
+          const expenseTotal = expenseRows.reduce((t, row) => t + row.total, 0);
+
+          const fromDate = new Date(from + 'T00:00:00');
+          const toDate = new Date(to + 'T00:00:00');
+          const monthsSpan = Math.max(1, (toDate.getFullYear() - fromDate.getFullYear()) * 12 + (toDate.getMonth() - fromDate.getMonth()) + 1);
+
+          const partnerMap = new Map<string, { name: string; total: number; count: number }>();
+          ledger.filter((e) => e.type === 'profit_distribution').forEach((entry) => {
+            const name = String(entry.description || '').replace(/.*توزيع أرباح:\s*/, '').replace(/\s*\(.*/, '').trim() || 'غير محدد';
+            const current = partnerMap.get(name) || { name, total: 0, count: 0 };
+            current.total += Number(entry.amount) || 0;
+            current.count += 1;
+            partnerMap.set(name, current);
+          });
+          const partnerRows = Array.from(partnerMap.values()).sort((a, b) => b.total - a.total);
+
+          const incomeMap = new Map<string, { key: string; total: number; count: number }>();
+          ledger.filter((e) => e.type === 'income').forEach((entry) => {
+            const text = String(entry.description || '');
+            const key = text.includes('عقد') ? 'أرباح عقود' : text.includes('أوردر') ? 'أرباح أوردرات' : 'دخل يدوي / أخرى';
+            const current = incomeMap.get(key) || { key, total: 0, count: 0 };
+            current.total += Number(entry.amount) || 0;
+            current.count += 1;
+            incomeMap.set(key, current);
+          });
+          const incomeRows = Array.from(incomeMap.values()).sort((a, b) => b.total - a.total);
+
+          const netProfit = revenue - parts - transport - techShare - expenseTotal;
+          const cashNet = cashIncome - distributions - expenseTotal;
+          const pct = (value: number, base: number) => (base > 0 ? (Math.round((value / base) * 1000) / 10) + '%' : '—');
+          const card = (label: string, value: number, tone = 'text-white', hint?: string) => (
             <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
               <p className="text-[11px] font-bold text-slate-400">{label}</p>
-              <p className={`mt-1 text-xl font-black ${tone}`}>{Math.round(value).toLocaleString('ar-EG')} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
+              <p className={'mt-1 text-xl font-black ' + tone}>{Math.round(value).toLocaleString('ar-EG')} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
+              {hint && <p className="mt-1 text-[10px] font-bold text-slate-500">{hint}</p>}
+            </div>
+          );
+          const sectionTitle = (title: string, hint: string) => (
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-base font-black text-white">{title}</h3>
+              <p className="text-[10.5px] font-bold text-slate-500">{hint}</p>
             </div>
           );
           return (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="flex flex-wrap items-end justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
                 <div>
                   <h2 className="text-lg font-black text-white">الأرباح والخسائر</h2>
-                  <p className="mt-1 text-[11px] font-bold text-slate-400">حساب من الأوردرات المكتملة وحركة الخزنة في الفترة المحددة. عرض فقط — مفيش أي تعديل على أي مبلغ.</p>
+                  <p className="mt-1 text-[11px] font-bold text-slate-400">كل رقم هنا جاي من حاجة محددة: أوردرات مكتملة، أو قيود الخزنة، أو توزيعات الشركاء. عرض فقط — مفيش أي تعديل على أي مبلغ.</p>
                 </div>
                 <div className="flex flex-wrap items-end gap-2">
                   <label className="text-[11px] font-bold text-slate-400">من تاريخ
@@ -5628,44 +5667,92 @@ ${trackingUrl}
                   </label>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {card('إجمالي الإيرادات', revenue, 'text-emerald-300')}
-                {card('قطع الغيار', parts, 'text-amber-300')}
-                {card('المواصلات', transport, 'text-amber-300')}
-                {card('نصيب الفنيين', techShare, 'text-purple-300')}
-                {card('نصيب الشركة (من الأوردرات)', companyShare, 'text-cyan-300')}
-                {card('مصروفات الخزنة', cashExpense, 'text-rose-300')}
-                {card('توزيعات الأرباح', distributions, 'text-rose-300')}
-                {card('صافي الربح التشغيلي', netProfit, netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300')}
+
+              <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                {sectionTitle('١) الفلوس دخلت منين', 'من الأوردرات المكتملة في الفترة + قيود الدخل في الخزنة')}
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  {card('إجمالي فواتير الأوردرات المكتملة', revenue, 'text-emerald-300', completed.length + ' أوردر مكتمل')}
+                  {card('نصيب الشركة من الأوردرات', companyShare, 'text-cyan-300', 'المبلغ المسجل كحق الشركة')}
+                  {card('دخل الخزنة المسجل', cashIncome, 'text-emerald-300', ledger.filter((e) => e.type === 'income').length + ' قيد دخل')}
+                  {card('متوسط قيمة الأوردر', completed.length ? revenue / completed.length : 0, 'text-white', 'إيراد الأوردرات ÷ عددها')}
+                </div>
+                <div className="overflow-x-auto rounded-xl border border-slate-800">
+                  <table className="w-full min-w-[520px] text-right text-xs">
+                    <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">مصدر الدخل</th><th className="p-2.5">عدد القيود</th><th className="p-2.5">المبلغ</th><th className="p-2.5">من دخل الخزنة</th></tr></thead>
+                    <tbody>
+                      {incomeRows.length === 0 ? <tr><td colSpan={4} className="p-4 text-center text-slate-500">مفيش دخل مسجل في الفترة</td></tr> : incomeRows.map((row) => (
+                        <tr key={row.key} className="border-t border-slate-800 text-slate-200"><td className="p-2.5 font-bold">{row.key}</td><td className="p-2.5">{row.count}</td><td className="p-2.5 text-emerald-300">{Math.round(row.total).toLocaleString('ar-EG')}</td><td className="p-2.5">{pct(row.total, cashIncome)}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                {card('دخل الخزنة', cashIncome, 'text-emerald-300')}
-                {card('صافي حركة الخزنة', cashNet, cashNet >= 0 ? 'text-emerald-300' : 'text-rose-300')}
-                {card('أوردرات مكتملة', completed.length, 'text-white')}
-                {card('متوسط قيمة الأوردر', completed.length ? revenue / completed.length : 0, 'text-white')}
+
+              <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                {sectionTitle('٢) طلعت في إيه', 'قيود المصروفات في الخزنة مجمّعة بالبند — اضغط على البند تخفيه أو ترجّعه')}
+                <div className="flex flex-wrap gap-2">
+                  {expenseRows.map((row) => {
+                    const hidden = pnlHiddenCats.includes(row.category);
+                    return (
+                      <button key={row.category} type="button" onClick={() => setPnlHiddenCats((current) => hidden ? current.filter((item) => item !== row.category) : [...current, row.category])} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (hidden ? 'border-slate-700 bg-slate-900 text-slate-500 line-through' : 'border-rose-400/40 bg-rose-500/10 text-rose-200')}>
+                        {row.category}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  {card('المصاريف المعروضة', expensesShown, 'text-rose-300', expenseRows.filter((r) => !pnlHiddenCats.includes(r.category)).reduce((t, r) => t + r.count, 0) + ' قيد')}
+                  {card('إجمالي كل المصاريف', expenseTotal, 'text-rose-300', expenseRows.reduce((t, r) => t + r.count, 0) + ' قيد')}
+                  {card('نسبة المصاريف من الإيرادات', revenue ? (expensesShown / revenue) * 100 : 0, 'text-amber-300', 'بالمئة')}
+                  {card('نسبة المصاريف من دخل الخزنة', cashIncome ? (expensesShown / cashIncome) * 100 : 0, 'text-amber-300', 'بالمئة')}
+                </div>
+                <div className="overflow-x-auto rounded-xl border border-slate-800">
+                  <table className="w-full min-w-[640px] text-right text-xs">
+                    <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">البند</th><th className="p-2.5">المبلغ</th><th className="p-2.5">عدد القيود</th><th className="p-2.5">من المصاريف</th><th className="p-2.5">من الإيرادات</th><th className="p-2.5">المتوسط الشهري</th></tr></thead>
+                    <tbody>
+                      {expenseRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">مفيش مصروفات مسجلة في الفترة</td></tr> : expenseRows.map((row) => (
+                        <tr key={row.category} className={'border-t border-slate-800 text-slate-200 ' + (pnlHiddenCats.includes(row.category) ? 'opacity-40' : '')}>
+                          <td className="p-2.5 font-black text-white">{row.category}</td>
+                          <td className="p-2.5 text-rose-300">{Math.round(row.total).toLocaleString('ar-EG')}</td>
+                          <td className="p-2.5">{row.count}</td>
+                          <td className="p-2.5">{pct(row.total, expenseTotal)}</td>
+                          <td className="p-2.5">{pct(row.total, revenue)}</td>
+                          <td className="p-2.5 text-slate-300">{Math.round(row.total / monthsSpan).toLocaleString('ar-EG')}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="text-[10.5px] font-bold text-slate-500">التجميع من نص وصف القيد (الجدول مفيهوش حقل تصنيف)، فممكن بنود متشابهة تظهر في نفس التصنيف.</p>
               </div>
-              <div className="overflow-x-auto rounded-2xl border border-slate-800">
-                <table className="w-full min-w-[720px] text-right text-xs">
-                  <thead className="bg-slate-800/80 text-slate-300">
-                    <tr><th className="p-3">الشهر</th><th className="p-3">أوردرات</th><th className="p-3">الإيرادات</th><th className="p-3">قطع غيار</th><th className="p-3">مواصلات</th><th className="p-3">نصيب الفنيين</th><th className="p-3">نصيب الشركة</th><th className="p-3">صافي الربح</th></tr>
-                  </thead>
-                  <tbody>
-                    {monthRows.length === 0 ? (
-                      <tr><td colSpan={8} className="p-6 text-center text-slate-500">لا توجد أوردرات مكتملة في الفترة</td></tr>
-                    ) : monthRows.map(([month, row]) => (
-                      <tr key={month} className="border-t border-slate-800 text-slate-200">
-                        <td className="p-3 font-black text-white">{month}</td>
-                        <td className="p-3">{row.count}</td>
-                        <td className="p-3 text-emerald-300">{Math.round(row.revenue).toLocaleString('ar-EG')}</td>
-                        <td className="p-3">{Math.round(row.parts).toLocaleString('ar-EG')}</td>
-                        <td className="p-3">{Math.round(row.transport).toLocaleString('ar-EG')}</td>
-                        <td className="p-3 text-purple-300">{Math.round(row.tech).toLocaleString('ar-EG')}</td>
-                        <td className="p-3 text-cyan-300">{Math.round(row.company).toLocaleString('ar-EG')}</td>
-                        <td className={`p-3 font-black ${row.revenue - row.parts - row.transport - row.tech >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>{Math.round(row.revenue - row.parts - row.transport - row.tech).toLocaleString('ar-EG')}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+
+              <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                {sectionTitle('٣) فضل كام', 'من الأوردرات: الإيراد ناقص قطع الغيار والمواصلات ونصيب الفنيين والمصاريف. ومن الخزنة: الدخل ناقص المصروفات والتوزيعات')}
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  {card('قطع الغيار', parts, 'text-amber-300', pct(parts, revenue) + ' من الإيرادات')}
+                  {card('المواصلات', transport, 'text-amber-300', pct(transport, revenue) + ' من الإيرادات')}
+                  {card('نصيب الفنيين', techShare, 'text-purple-300', pct(techShare, revenue) + ' من الإيرادات')}
+                  {card('صافي الربح التشغيلي', netProfit, netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300', 'بعد خصم المصروفات المعروضة')}
+                </div>
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  {card('توزيعات الأرباح', distributions, 'text-rose-300', partnerRows.length + ' شريك')}
+                  {card('صافي حركة الخزنة', cashNet, cashNet >= 0 ? 'text-emerald-300' : 'text-rose-300', 'دخل − مصروفات − توزيعات')}
+                  {card('أوردرات مكتملة', completed.length, 'text-white', 'في الفترة المحددة')}
+                  {card('متوسط صافي ربح الأوردر', completed.length ? netProfit / completed.length : 0, 'text-white', 'صافي الربح ÷ عدد الأوردرات')}
+                </div>
+              </div>
+
+              <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                {sectionTitle('٤) كل شريك خد كام', 'من قيود «توزيع أرباح» في الخزنة داخل الفترة')}
+                <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                  {partnerRows.length === 0 ? <p className="text-xs font-bold text-slate-500">مفيش توزيعات في الفترة</p> : partnerRows.map((row) => (
+                    <div key={row.name} className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+                      <p className="text-[11px] font-bold text-slate-400">{row.name}</p>
+                      <p className="mt-1 text-xl font-black text-emerald-300">{Math.round(row.total).toLocaleString('ar-EG')} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
+                      <p className="mt-1 text-[10px] font-bold text-slate-500">{row.count} قيد · {pct(row.total, distributions)} من التوزيعات</p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           );
