@@ -591,6 +591,7 @@ export default function ProtectedOrders() {
   });
   const [showCommandCenter, setShowCommandCenter] = useState(false);
   const [filterTechStatus, setFilterTechStatus] = useState<'all' | 'active' | 'inactive'>('active');
+  const [pnlLedger, setPnlLedger] = useState<any[] | null>(null);
   const [pnlFrom, setPnlFrom] = useState('');
   const [pnlTo, setPnlTo] = useState('');
   const [cashFilterDate, setCashFilterDate] = useState(() => getEgyptTodayString());
@@ -1052,6 +1053,17 @@ export default function ProtectedOrders() {
     })();
     return () => { cancelled = true; };
   }, [activeTab, notifications, feedbackOrders]);
+
+  // صفحة الأرباح والخسائر بتحتاج كل قيود الخزنة، مش قيود اليوم المختار بس.
+  useEffect(() => {
+    if (activeTab !== 'pnl' || pnlLedger !== null) return;
+    let cancelled = false;
+    void (async () => {
+      const entries = await fetchAllCashLedgerEntries();
+      if (!cancelled) setPnlLedger(Array.isArray(entries) ? entries : []);
+    })();
+    return () => { cancelled = true; };
+  }, [activeTab, pnlLedger]);
 
   const canEditDelete = () => {
     const role = userRole?.toLowerCase() || '';
@@ -5573,9 +5585,10 @@ ${trackingUrl}
           const transport = sumBy(completed, 'transport_cost');
           const techShare = sumBy(completed, 'technician_share');
           const companyShare = sumBy(completed, 'company_share');
-          const cashIncome = cashLedger.filter((e) => e.type === 'income' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
-          const cashExpense = cashLedger.filter((e) => e.type === 'expense' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
-          const distributions = cashLedger.filter((e) => e.type === 'profit_distribution' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+          const ledger = pnlLedger || [];
+          const cashIncome = ledger.filter((e) => e.type === 'income' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+          const cashExpense = ledger.filter((e) => e.type === 'expense' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
+          const distributions = ledger.filter((e) => e.type === 'profit_distribution' && inRange(e.date)).reduce((t, e) => t + (Number(e.amount) || 0), 0);
           const grossProfit = revenue - parts - transport - techShare;
           const netProfit = grossProfit - cashExpense;
           const cashNet = cashIncome - cashExpense - distributions;
