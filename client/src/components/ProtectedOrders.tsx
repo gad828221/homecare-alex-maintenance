@@ -413,6 +413,32 @@ const fetchAPIWithRetry = async (endpoint: string, attempts = 3) => {
   }
   return null;
 };
+// قراءة الأوردرات كلها بصفحات: REST بيرجع 1000 صف كحد أقصى للطلب الواحد،
+// والبرنامج كان بيقرا أول 1000 بس فباقي الأوردرات كانت بتغيب عن كل الأرقام.
+const fetchAllOrdersPaged = async (select: string) => {
+  const pageSize = 1000;
+  const maxPages = 40;
+  const collected: any[] = [];
+  const seen = new Set<string>();
+  for (let page = 0; page < maxPages; page += 1) {
+    const start = page * pageSize;
+    let rows = await fetchAPI(`orders?select=${select}&order=created_at.desc,id.desc`, {
+      headers: { 'Range-Unit': 'items', Range: `${start}-${start + pageSize - 1}` },
+    });
+    if (rows === null) rows = await fetchAPI(`orders?select=${select}&order=created_at.desc,id.desc`, {
+      headers: { 'Range-Unit': 'items', Range: `${start}-${start + pageSize - 1}` },
+    });
+    if (!Array.isArray(rows)) return collected.length ? collected : null;
+    rows.forEach((row: any) => {
+      const key = String(row?.id ?? row?.order_number ?? '');
+      if (key && seen.has(key)) return;
+      if (key) seen.add(key);
+      collected.push(row);
+    });
+    if (rows.length < pageSize) break;
+  }
+  return collected;
+};
 const addNotification = async (action: string, details: string, userName = 'المدير') => {
   try {
     await fetch('https://hjrnfsdvrrwgyppqhwml.supabase.co/rest/v1/notifications', {
@@ -1538,6 +1564,12 @@ export default function ProtectedOrders() {
       if (section === 'cash') await Promise.all([fetchCashLedger(), fetchPartners()]);
       if (section === 'partners') await fetchPartners();
       if (section === 'notifications' || section === 'systemHealth') await fetchNotifications();
+      if (section === 'systemHealth') {
+        // أرقام الصحة كانت بتظهر صفر لأن الخزنة والمستخدمين مش بيتحمّلوا غير في تابهم.
+        await fetchCashLedger();
+        const healthUsers = await fetchAPI('users?select=id,username,name,role,is_active,created_at,phone&order=created_at.desc');
+        if (Array.isArray(healthUsers)) setUsers(healthUsers);
+      }
       if (section === 'permissions') {
         // Explicit columns: select=* fails post-flip (password column revoked).
         const usersData = await fetchAPI('users?select=id,username,name,role,is_active,created_at,phone&order=created_at.desc');
@@ -1914,7 +1946,7 @@ export default function ProtectedOrders() {
       const orderFields = isViewer
         ? 'id,order_number,customer_name,device_type,address,brand,problem_description,technician,status,total_amount,parts_cost,transport_cost,net_amount,company_share,technician_share,is_paid,created_at,date,action_date,actual_completion_date,deleted_at,technician_note,warranty_period,invoice_approved,invoice_date,parts_used,completed_at,public_token'
         : '*';
-      const allOrders = await fetchAPIWithRetry(`orders?select=${orderFields}&order=created_at.desc`);
+      const allOrders = await fetchAllOrdersPaged(orderFields);
       if (requestId !== latestFetchRequestRef.current) return;
       if (allOrders === null) throw new Error('تعذر تحديث بيانات الأوردرات مؤقتًا');
       if (!Array.isArray(allOrders)) throw new Error('بيانات الأوردرات غير صالحة');
