@@ -18,6 +18,7 @@ import { sendExternalPush } from '../utils/pushNotifications';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { formatElapsed, formatOrderDay, formatOrderDateTime, formatOrderDayFull, formatOrderDayShort, getCairoDayString, getElapsedTone, getOrderCreatedValue, parseOrderDate, getEgyptTodayString } from '../utils/orderTiming';
 import { ORDER_SOURCES } from '../utils/orderSource';
+import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { createPickupMarker, getPickupTypeLabel, parsePickupReceipt, type PickupReceiptData } from '../utils/pickupReceipt';
 import { mergeCompanyTransferMarker, parseCompanyTransfer } from '../utils/companyTransfer';
 const TechnicianPerformanceAdmin = React.lazy(() => import('./TechnicianPerformanceAdmin'));
@@ -600,6 +601,7 @@ export default function ProtectedOrders() {
   const [pnlTo, setPnlTo] = useState('');
   const [pnlHiddenCats, setPnlHiddenCats] = useState<string[]>([]);
   const [pnlShowOldPartners, setPnlShowOldPartners] = useState(false);
+  const [pnlTech, setPnlTech] = useState('');
   const [pnlCompare, setPnlCompare] = useState(false);
   const [pnlFromB, setPnlFromB] = useState('');
   const [pnlToB, setPnlToB] = useState('');
@@ -5656,7 +5658,9 @@ ${trackingUrl}
 
           const computeRange = (rangeFrom: string, rangeTo: string) => {
             const inRange = (value: any) => { const day = String(value || '').slice(0, 10); return day >= rangeFrom && day <= rangeTo; };
-            const completed = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && inRange(order.created_at));
+            const completedAll = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && inRange(order.created_at));
+            // فلتر الفني بيأثر على كل المؤشرات اللي جاية من الأوردرات؛ المصاريف والتوزيعات على مستوى البزنس كله.
+            const completed = pnlTech ? completedAll.filter((order) => String(order.technician || '').trim() === pnlTech) : completedAll;
             const sumBy = (list: any[], key: string) => list.reduce((total, item) => total + (Number(item?.[key]) || 0), 0);
             const numOf = (value: any) => Number(value) || 0;
             const revenue = sumBy(completed, 'total_amount');
@@ -5747,6 +5751,46 @@ ${trackingUrl}
               dailyProfit: netProfit / daysSpan,
               dailyOrders: completed.length / daysSpan,
             };
+          };
+
+          const monthlySeries = (() => {
+            const scoped = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && (!pnlTech || String(order.technician || '').trim() === pnlTech));
+            const buckets = new Map<string, { month: string; label: string; revenue: number; expenses: number; profit: number }>();
+            const touch = (month: string) => {
+              if (!buckets.has(month)) {
+                const [year, monthNumber] = month.split('-').map(Number);
+                const label = new Date(year, monthNumber - 1, 1).toLocaleDateString('ar-EG', { month: 'short', year: '2-digit' });
+                buckets.set(month, { month, label, revenue: 0, expenses: 0, profit: 0 });
+              }
+              return buckets.get(month)!;
+            };
+            scoped.forEach((order) => {
+              const month = String(order.created_at || '').slice(0, 7);
+              if (!month) return;
+              const row = touch(month);
+              row.revenue += Number(order.total_amount) || 0;
+              row.profit += (Number(order.company_share) || 0);
+            });
+            (pnlLedger || []).forEach((entry) => {
+              if (entry.type !== 'expense') return;
+              const month = String(entry.date || '').slice(0, 7);
+              if (!month) return;
+              touch(month).expenses += Number(entry.amount) || 0;
+            });
+            return Array.from(buckets.values())
+              .sort((a, b) => a.month.localeCompare(b.month))
+              .map((row) => ({ ...row, profit: row.revenue - row.expenses }));
+          })();
+
+          const shiftPeriod = (rangeFrom: string, rangeTo: string) => {
+            const dayMs = 86400000;
+            const start = new Date(rangeFrom + 'T00:00:00').getTime();
+            const end = new Date(rangeTo + 'T00:00:00').getTime();
+            const span = Math.max(1, Math.round((end - start) / dayMs) + 1);
+            const prevEnd = new Date(start - dayMs);
+            const prevStart = new Date(prevEnd.getTime() - (span - 1) * dayMs);
+            const fmt = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            return { from: fmt(prevStart), to: fmt(prevEnd) };
           };
 
           const A = computeRange(from, to);
@@ -5869,8 +5913,18 @@ ${trackingUrl}
                 </div>
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <div className="space-y-2">
-                    <p className="text-[11px] font-black text-slate-300">{pnlCompare ? 'الفترة أ' : 'الفترة'}</p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[11px] font-black text-slate-300">{pnlCompare ? 'الفترة أ' : 'الفترة'}</p>
+                      <select value={pnlTech} onChange={(event) => setPnlTech(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-black text-slate-200">
+                        <option value="">كل الفنيين</option>
+                        {Array.from(new Set([...orders, ...archivedOrders].map((order) => String(order.technician || '').trim()).filter(Boolean))).sort().map((name) => (
+                          <option key={name} value={name}>{name}</option>
+                        ))}
+                      </select>
+                      <button type="button" onClick={() => { const previous = shiftPeriod(from, to); setPnlFromB(previous.from); setPnlToB(previous.to); setPnlCompare(true); }} className="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-black text-slate-300 hover:border-slate-500">قارن بالفترة السابقة</button>
+                    </div>
                     {presetBar(from, to, (range) => { setPnlFrom(range.from); setPnlTo(range.to); })}
+                    {pnlTech && <p className="text-[10px] font-bold text-amber-300">فلتر الفني شغال: المؤشرات الجاية من الأوردرات بس، والمصاريف والتوزيعات إجمالي البزنس.</p>}
                   </div>
                   <div className="flex flex-wrap items-end gap-2">
                     <label className="text-[11px] font-bold text-slate-400">من تاريخ
@@ -5935,6 +5989,25 @@ ${trackingUrl}
                 </div>
               ) : (
                 <>
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('الاتجاه الشهري', pnlTech ? 'إيراد الفني المختار مقابل مصاريف البزنس — شهريًا' : 'الإيراد والمصاريف والربح شهر بشهر من أول يوم فيه بيانات')}
+                    <div className="h-64 w-full" dir="ltr">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <ComposedChart data={monthlySeries} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                          <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                          <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} tickFormatter={(value: number) => Math.round(value / 1000) + 'k'} />
+                          <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 12, direction: 'rtl' }} formatter={(value: any) => Math.round(Number(value)).toLocaleString('ar-EG') + ' ج.م'} />
+                          <Legend wrapperStyle={{ fontSize: 11 }} />
+                          <Bar dataKey="profit" name="الربح" fill="#f97316" radius={[6, 6, 0, 0]} />
+                          <Line type="monotone" dataKey="revenue" name="الإيراد" stroke="#34d399" strokeWidth={2.5} dot={false} />
+                          <Line type="monotone" dataKey="expenses" name="المصاريف" stroke="#fb7185" strokeWidth={2.5} dot={false} />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <p className="text-[10px] font-bold text-slate-500">الربح في الرسم = إيراد الشهر ناقص مصاريف الخزنة في نفس الشهر (مش صافي الربح التشغيلي اللي بيخصم قطع الغيار والمواصلات ونصيب الفنيين).</p>
+                  </div>
+
                   <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
                     {sectionTitle('١) الفلوس دخلت منين', 'من الأوردرات المكتملة في الفترة + قيود الدخل في الخزنة')}
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
