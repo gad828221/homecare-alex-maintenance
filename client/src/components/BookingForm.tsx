@@ -15,6 +15,26 @@ const supabaseUrl = 'https://hjrnfsdvrrwgyppqhwml.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhqcm5mc2R2cnJ3Z3lwcHFod21sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNjMwNjgsImV4cCI6MjA5MDgzOTA2OH0.1l5C5QnWP-BfqM3GRyAXskkj9JvrlD2ucOtnUkgRVKE';
 const supabase = createClient(supabaseUrl, supabaseKey);
 
+/**
+ * عدّاد محاولات الحجز الفاشلة: بيتبعت وقت وكود الخطأ بس — من غير أي بيانات عميل.
+ * لو الدالة رجّعت alert (٣ فشل في ١٠ دقايق) بنبعت تنبيه للإدارة.
+ */
+async function logBookingFailure(reason: string): Promise<void> {
+  try {
+    const { data } = await supabase.rpc('log_booking_failure', { p_reason: String(reason).slice(0, 60) });
+    if (data && (data as any).alert) {
+      await sendExternalPush({
+        event: 'system_alert',
+        title: '⚠️ فورم الحجز بيفشل',
+        message: `${(data as any).count_10m} محاولات حجز فاشلة في آخر ١٠ دقايق. راجع الصلاحيات/الاتصال بالسيرفر.`,
+        targetUserIds: ['staff:admin:1', 'staff:manager:5'],
+      });
+    }
+  } catch {
+    // لو العدّاد نفسه وقع، مش هنوقف رسالة الخطأ للعميل.
+  }
+}
+
 
 export interface BookingFormProps {
   defaultService?: string;
@@ -172,11 +192,13 @@ export default function BookingForm({ defaultService, title, description, faultO
         // التنبيه الداخلي تم عبر Push وقناة notifications؛ لا تُرسل تفاصيل الإدارة عبر واتساب.
       } else {
         console.error('[Public booking] Insert error:', insertError);
+        void logBookingFailure((insertError as any)?.code || 'rejected');
         // PostgREST rejection has a code: الطلب اترفض صراحة ولم يُسجَّل. بدون code (شبكة/غير مؤكد): قد يكون وصل، لا نجزم بعدم التسجيل.
         setSubmitError(insertError && (insertError as any).code ? "rejected" : "ambiguous");
       }
     } catch (err: any) {
       console.error('[Public booking] Submit failed:', err);
+      void logBookingFailure('network');
       setSubmitError("ambiguous");
     } finally {
       setIsSubmitting(false);

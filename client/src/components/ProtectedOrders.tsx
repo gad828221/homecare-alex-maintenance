@@ -568,6 +568,7 @@ export default function ProtectedOrders() {
   const [editingPartner, setEditingPartner] = useState<any>(null);
   const [editingCash, setEditingCash] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
+  const [bookingFailures24h, setBookingFailures24h] = useState(0);
   const [showUserModal, setShowUserModal] = useState(false);
   const [editingUserAccount, setEditingUserAccount] = useState<any>(null);
   const [userForm, setUserForm] = useState({ name: '', username: '', password: '', role: 'viewer', is_active: true });
@@ -1604,6 +1605,9 @@ export default function ProtectedOrders() {
         await fetchCashLedger();
         const healthUsers = await fetchAPI('users?select=id,username,name,role,is_active,created_at,phone&order=created_at.desc');
         if (Array.isArray(healthUsers)) setUsers(healthUsers);
+        // عدّاد محاولات الحجز الفاشلة آخر ٢٤ ساعة (وقت + كود خطأ بس، من غير أي بيانات عميل).
+        const healthFailures = await fetchAPI(`booking_failures?select=id&created_at=gt.${encodeURIComponent(new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())}`);
+        if (Array.isArray(healthFailures)) setBookingFailures24h(healthFailures.length);
       }
       if (section === 'permissions') {
         // Explicit columns: select=* fails post-flip (password column revoked).
@@ -6258,7 +6262,7 @@ ${trackingUrl}
               <button type="button" onClick={exportSystemBackup} className="rounded-2xl bg-emerald-600 px-4 py-3 text-xs font-black text-white shadow-lg hover:bg-emerald-500"><Download size={16} className="ml-1 inline" /> تنزيل نسخة احتياطية</button>
             </div>
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              {[[systemHealthStats.totalOrders,'كل الأوردرات'],[systemHealthStats.activeOrders,'الأوردرات النشطة'],[systemHealthStats.archivedOrders,'الأرشيف'],[systemHealthStats.cashEntries,'قيود الخزنة'],[systemHealthStats.technicians,'الفنيون'],[systemHealthStats.activeTechnicians,'الفنيون النشطون'],[systemHealthStats.users,'حسابات المستخدمين'],[systemHealthStats.unreadNotifications,'إشعارات غير مقروءة']].map(([value,label]) => <div key={String(label)} className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><div className="text-2xl font-black text-emerald-300">{value}</div><div className="mt-1 text-[10px] font-bold text-slate-500">{label}</div></div>)}
+              {[[systemHealthStats.totalOrders,'كل الأوردرات'],[systemHealthStats.activeOrders,'الأوردرات النشطة'],[systemHealthStats.archivedOrders,'الأرشيف'],[systemHealthStats.cashEntries,'قيود الخزنة'],[systemHealthStats.technicians,'الفنيون'],[systemHealthStats.activeTechnicians,'الفنيون النشطون'],[systemHealthStats.users,'حسابات المستخدمين'],[systemHealthStats.unreadNotifications,'إشعارات غير مقروءة'],[bookingFailures24h,'محاولات حجز فاشلة (٢٤ ساعة)']].map(([value,label]) => <div key={String(label)} className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><div className="text-2xl font-black text-emerald-300">{value}</div><div className="mt-1 text-[10px] font-bold text-slate-500">{label}</div></div>)}
             </div>
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
               <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 className="font-black text-white">حالة البيانات</h3><p className="mt-2 text-xs font-bold text-emerald-300"><Ic e="✓" /> البيانات محملة داخل اللوحة</p><p className="mt-1 text-[11px] text-slate-500">الأوردرات والخزنة والإشعارات محفوظة دون تغيير.</p></div>
