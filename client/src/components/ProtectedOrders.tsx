@@ -194,7 +194,7 @@ function AdminPermissions({ users, onEdit, onDelete, onToggle, canEdit, onSync }
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-white">{user.name}</h3>
-                  <p className="text-[10px] text-slate-500">@{user.username}</p>
+                  {!String(user.username || '').includes('@') && <p className="text-[10px] text-slate-500">@{user.username}</p>}
                 </div>
               </div>
               <div className={`px-2 py-0.5 rounded-full text-[9px] font-black ${
