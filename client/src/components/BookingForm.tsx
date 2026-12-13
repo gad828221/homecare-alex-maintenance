@@ -1,4 +1,5 @@
 import { useId, useState, useEffect, useRef } from "react";
+import { captureFirstTouchSource, resolveOrderSource } from '../utils/orderSource';
 import {
   MessageCircle, CheckCircle, User, Phone, Wrench, MapPin,
   AlertCircle, Star, ShieldCheck, Clock, Users, Award,
@@ -62,6 +63,10 @@ export default function BookingForm({ defaultService, title, description, faultO
   const [orderNumber, setOrderNumber] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [formStartedAt] = useState(() => Date.now());
+
+  useEffect(() => {
+    captureFirstTouchSource();
+  }, []);
   const bookingStartedRef = useRef(false);
 
   // The anonymous returning-customer phone lookup was removed: post-flip anon
@@ -129,7 +134,8 @@ export default function BookingForm({ defaultService, title, description, faultO
       status: 'pending',
       date: new Date().toLocaleDateString("ar-EG"),
       created_at: new Date().toISOString(),
-      admin_notes: `[مصدر التسجيل: عميل]${additionalPhonesNote}`
+      admin_notes: `[مصدر التسجيل: عميل]${additionalPhonesNote}`,
+      source: resolveOrderSource()
     };
 
     try {
