@@ -5653,6 +5653,20 @@ ${trackingUrl}
               {hint && <p className="mt-1 text-[10px] font-bold text-slate-500">{hint}</p>}
             </div>
           );
+          const pctCard = (label: string, value: number, tone = 'text-white', hint?: string) => (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <p className="text-[11px] font-bold text-slate-400">{label}</p>
+              <p className={'mt-1 text-xl font-black ' + tone}>{(Math.round(value * 10) / 10).toLocaleString('ar-EG')}%</p>
+              {hint && <p className="mt-1 text-[10px] font-bold text-slate-500">{hint}</p>}
+            </div>
+          );
+          const countCard = (label: string, value: number, tone = 'text-white', hint?: string) => (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <p className="text-[11px] font-bold text-slate-400">{label}</p>
+              <p className={'mt-1 text-xl font-black ' + tone}>{Math.round(value).toLocaleString('ar-EG')}</p>
+              {hint && <p className="mt-1 text-[10px] font-bold text-slate-500">{hint}</p>}
+            </div>
+          );
           const sectionTitle = (title: string, hint: string) => (
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className="text-base font-black text-white">{title}</h3>
@@ -5711,8 +5725,8 @@ ${trackingUrl}
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   {card('المصاريف المعروضة', expensesShown, 'text-rose-300', expenseRows.filter((r) => !pnlHiddenCats.includes(r.category)).reduce((t, r) => t + r.count, 0) + ' قيد')}
                   {card('إجمالي كل المصاريف', expenseTotal, 'text-rose-300', expenseRows.reduce((t, r) => t + r.count, 0) + ' قيد')}
-                  {card('نسبة المصاريف من الإيرادات', revenue ? (expensesShown / revenue) * 100 : 0, 'text-amber-300', 'بالمئة')}
-                  {card('نسبة المصاريف من دخل الخزنة', cashIncome ? (expensesShown / cashIncome) * 100 : 0, 'text-amber-300', 'بالمئة')}
+                  {pctCard('نسبة المصاريف من الإيرادات', revenue ? (expensesShown / revenue) * 100 : 0, 'text-amber-300', 'المصاريف ÷ إيراد الأوردرات')}
+                  {pctCard('نسبة المصاريف من دخل الخزنة', cashIncome ? (expensesShown / cashIncome) * 100 : 0, 'text-amber-300', 'المصاريف ÷ دخل الخزنة')}
                 </div>
                 <div className="overflow-x-auto rounded-xl border border-slate-800">
                   <table className="w-full min-w-[640px] text-right text-xs">
@@ -5745,7 +5759,7 @@ ${trackingUrl}
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   {card('توزيعات الأرباح', distributions, 'text-rose-300', partnerRows.length + ' شريك')}
                   {card('صافي حركة الخزنة', cashNet, cashNet >= 0 ? 'text-emerald-300' : 'text-rose-300', 'دخل − مصروفات − توزيعات')}
-                  {card('أوردرات مكتملة', completed.length, 'text-white', 'في الفترة المحددة')}
+                  {countCard('أوردرات مكتملة', completed.length, 'text-white', 'في الفترة المحددة')}
                   {card('متوسط صافي ربح الأوردر', completed.length ? netProfit / completed.length : 0, 'text-white', 'صافي الربح ÷ عدد الأوردرات')}
                 </div>
               </div>
