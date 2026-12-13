@@ -3460,12 +3460,14 @@ ${trackingUrl}
       });
   }, [notifications, notificationCategory, notificationSearch, readNotificationIds, notifView]);
   const notifViewCounts = useMemo(() => {
-    const actionable = notifications.filter(isActionableNotification);
+    // صفوف التدقيق مش جزء من شريط الإشعارات؛ مكانها سجل التعديلات.
+    const feed = notifications.filter(n => !String(n.action || '').startsWith('تدقيق:'));
+    const actionable = feed.filter(isActionableNotification);
     return {
       // الشارة تعد فقط غير المقروء المطلوب إجراء من آخر ٤٨ ساعة؛ الأقدم يظل ظاهراً داخل التبويب
       actionUnread: actionable.filter(n => { const created = new Date(n.created_at).getTime(); return !readNotificationIds.has(Number(n.id)) && (!Number.isFinite(created) || Date.now() - created < 172800000); }).length,
       action: actionable.length,
-      log: notifications.length - actionable.length,
+      log: feed.length - actionable.length,
     };
   }, [notifications, readNotificationIds]);
   const invoiceReviewOrders = useMemo(() => {
