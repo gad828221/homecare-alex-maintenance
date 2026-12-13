@@ -713,7 +713,7 @@ export default function TechnicianPortal() {
   const notifyCustomerContact = async (order: any, method: 'phone' | 'whatsapp') => {
     const methodAr = method === 'phone' ? 'اتصال هاتفي' : 'واتساب';
     const actionTitle = `📞 محاولة تواصل مع العميل (${methodAr})`;
-    notifyAdmin(actionTitle, order);
+    // محاولة التواصل بتتسجل في حركة الأوردر نفسها، ومش بتعمل صف إشعار (كانت من أكبر مصادر الزحمة).
     
     await sendExternalPush({
       event: 'system_alert',
@@ -749,7 +749,8 @@ export default function TechnicianPortal() {
   };
 
   const handleCancel = (order: any, reason: string) => {
-    updateStatus(order.id, 'cancelled', { technician_note: `إلغاء: ${reason}`, action_date: new Date().toISOString() });
+    // إشعار واحد بس للإلغاء: تحديث الحالة بيتخطى إشعار تغيير الحالة لأنه كان بيكرر نفس الحدث.
+    updateStatus(order.id, 'cancelled', { technician_note: `إلغاء: ${reason}`, action_date: new Date().toISOString() }, { notifyManagers: false });
     notifyAdmin("✖️ إلغاء الطلب", order, `السبب: ${reason}`);
   };
 
