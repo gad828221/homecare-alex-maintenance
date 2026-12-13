@@ -9,6 +9,7 @@ import { authedHeaders } from '../lib/authedFetch';
 import { supabase } from '../lib/supabaseClient';
 import ContractInvoicePublic from './ContractInvoicePublic';
 import ContractVisitPublic from './ContractVisitPublic';
+import InvoiceQr from '../components/InvoiceQr';
 
 // قطع الغيار: الخانة تختفي من فاتورة العميل لو القيمة فاضية أو صفر أو "لا توجد"
 const normalizePartsUsed = (value: unknown): string => {
@@ -365,6 +366,10 @@ function InvoicePageNew() {
     setTimeout(() => setLinkCopied(false), 2000);
   };
 
+  // رابط الفاتورة العام (بالتوكن فقط) — نفس الرابط الذي ينسخه زر «نسخ الرابط».
+  const publicToken = new URLSearchParams(window.location.search).get('token') || '';
+  const publicInvoiceUrl = publicToken ? window.location.href : '';
+
   if (loading) return <div className="p-8 text-center">جاري تحميل الفاتورة...</div>;
   if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
   if (!invoice) return <div className="p-8 text-center">لا توجد بيانات</div>;
@@ -493,6 +498,12 @@ function InvoicePageNew() {
               </div>
             )}
           </div>
+
+          {publicInvoiceUrl && (
+            <div className="px-5 pb-2">
+              <InvoiceQr value={publicInvoiceUrl} />
+            </div>
+          )}
 
           <div className="mx-5 border-t border-dashed border-[#d9c6a2] px-2 pb-5 pt-3 text-center text-[11.5px] text-[#5c4a33]">
             <b className="text-[13px] text-[#1c1610]">شكرًا لثقتك بنا</b><br />للدعم: 01278885772 · Maintenance Guide
