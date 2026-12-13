@@ -3445,6 +3445,8 @@ ${trackingUrl}
       return 'system';
     };
     return notifications
+      // صفوف التدقيق بتفضل في سجل التعديلات، ومش بتزحم شريط الإشعارات (كل تعديل كان بيطلع إشعارين).
+      .filter(notification => !String(notification.action || '').startsWith('تدقيق:'))
       .filter(notification => (notifView === 'action') === isActionableNotification(notification))
       .filter(notification => notificationCategory === 'all' || classify(notification) === notificationCategory)
       .filter(notification => !query || `${notification.action || ''} ${notification.details || ''}`.toLowerCase().includes(query))
@@ -3510,7 +3512,10 @@ ${trackingUrl}
       activeTechnicians: technicians.filter(tech => tech.is_active !== false).length,
       users: users.length,
       notifications: notifications.length,
-      unreadNotifications: notifications.filter(notification => !readNotificationIds.has(Number(notification.id))).length,
+      // غير المقروء = آخر ٢٤ ساعة بس، من غير صفوف التدقيق. العد القديم كان بيجمع تاريخ كامل لكل متصفح.
+      unreadNotifications: notifications.filter(notification => !String(notification.action || '').startsWith('تدقيق:')
+        && !readNotificationIds.has(Number(notification.id))
+        && (Date.now() - new Date(notification.created_at || 0).getTime()) < 24 * 60 * 60 * 1000).length,
       lastNotificationAt: lastNotification?.created_at || '',
       lastCashAt: lastCashEntry?.created_at || '',
     };
