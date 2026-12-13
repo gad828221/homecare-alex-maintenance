@@ -17,6 +17,7 @@ import { authedHeaders } from '../lib/authedFetch';
 import { sendExternalPush } from '../utils/pushNotifications';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { formatElapsed, formatOrderDay, formatOrderDateTime, formatOrderDayFull, formatOrderDayShort, getCairoDayString, getElapsedTone, getOrderCreatedValue, parseOrderDate, getEgyptTodayString } from '../utils/orderTiming';
+import { ORDER_SOURCES } from '../utils/orderSource';
 import { createPickupMarker, getPickupTypeLabel, parsePickupReceipt, type PickupReceiptData } from '../utils/pickupReceipt';
 import { mergeCompanyTransferMarker, parseCompanyTransfer } from '../utils/companyTransfer';
 const TechnicianPerformanceAdmin = React.lazy(() => import('./TechnicianPerformanceAdmin'));
@@ -646,7 +647,7 @@ export default function ProtectedOrders() {
     customer_name: '', phone: '', device_type: '', address: '', brand: '', problem_description: '', technician: '',
     status: 'pending', total_amount: 0, parts_cost: 0, transport_cost: 0, net_amount: 0, company_share: 0, technician_share: 0, is_paid: false,
     invoice_approved: false, warranty_period: '6 أشهر', invoice_date: new Date().toISOString().split('T')[0], parts_used: '',
-    date: new Date().toLocaleDateString("ar-EG")
+    date: new Date().toLocaleDateString("ar-EG"), source: 'غير معروف'
   });
   const [previousCustomer, setPreviousCustomer] = useState<any>(null);
   const [customerLookupLoading, setCustomerLookupLoading] = useState(false);
@@ -4825,6 +4826,7 @@ ${trackingUrl}
                             <span className="max-w-full truncate text-[8px] font-black text-slate-500 tracking-tighter uppercase bg-slate-800/80 px-1.5 py-0.5 rounded shadow-inner">#{order.order_number}</span>
                             {shortOrderNumber && shortOrderNumber !== String(order.order_number) && <span className="text-[9px] font-black text-orange-300 bg-orange-500/10 border border-orange-400/20 px-1.5 py-0.5 rounded-md">#{shortOrderNumber}</span>}
                             <span className={`max-w-full truncate text-[9px] font-black px-1.5 py-0.5 rounded-md border ${getOrderSourceLabel(order) === 'أوردر قديم — المصدر غير محفوظ' ? 'text-slate-500 bg-slate-800/60 border-slate-700' : 'text-cyan-300 bg-cyan-500/10 border-cyan-400/20'}`}>سجل بواسطة: {getOrderSourceLabel(order)}</span>
+                            <span className="max-w-full truncate text-[9px] font-black px-1.5 py-0.5 rounded-md border text-violet-300 bg-violet-500/10 border-violet-400/20">المصدر: {String((order as any).source || 'غير معروف')}</span>
                             {getWarrantyStatus(order).status !== 'none' && (
 	                              <div className={`px-1.5 py-0.5 rounded-full text-[7px] font-black bg-${getWarrantyStatus(order).color}-500/20 text-${getWarrantyStatus(order).color}-400 border border-${getWarrantyStatus(order).color}-500/30 flex items-center gap-1`}>
 	                                <ShieldCheck size={8} /> {getWarrantyStatus(order).text}
@@ -5656,6 +5658,7 @@ ${trackingUrl}
             const inRange = (value: any) => { const day = String(value || '').slice(0, 10); return day >= rangeFrom && day <= rangeTo; };
             const completed = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && inRange(order.created_at));
             const sumBy = (list: any[], key: string) => list.reduce((total, item) => total + (Number(item?.[key]) || 0), 0);
+            const numOf = (value: any) => Number(value) || 0;
             const revenue = sumBy(completed, 'total_amount');
             const parts = sumBy(completed, 'parts_cost');
             const transport = sumBy(completed, 'transport_cost');
@@ -5700,6 +5703,17 @@ ${trackingUrl}
             });
             const incomeRows = Array.from(incomeMap.values()).sort((a, b) => b.total - a.total);
 
+            const sourceMap = new Map<string, { source: string; count: number; revenue: number; company: number }>();
+            completed.forEach((order) => {
+              const key = String((order as any).source || '').trim() || 'غير معروف';
+              const current = sourceMap.get(key) || { source: key, count: 0, revenue: 0, company: 0 };
+              current.count += 1;
+              current.revenue += numOf(order.total_amount);
+              current.company += numOf(order.company_share);
+              sourceMap.set(key, current);
+            });
+            const sourceRows = Array.from(sourceMap.values()).sort((a, b) => b.revenue - a.revenue);
+
             const netProfit = revenue - parts - transport - techShare - expenseTotal;
             const cashNet = cashIncome - distributions - expenseTotal;
             const avgOrder = completed.length ? revenue / completed.length : 0;
@@ -5720,7 +5734,7 @@ ${trackingUrl}
             return {
               from: rangeFrom, to: rangeTo, completed, revenue, parts, transport, techShare, companyShare, cashIncome,
               distributions, expenseRows, expenseTotal, partnerRows, visiblePartnerRows, incomeRows, netProfit, cashNet,
-              avgOrder, adsTotal, daysSpan,
+              avgOrder, adsTotal, daysSpan, sourceRows,
               dailyRevenue: revenue / daysSpan,
               dailyAds: adsTotal / daysSpan,
               dailyExpenses: expenseTotal / daysSpan,
@@ -6005,7 +6019,36 @@ ${trackingUrl}
                   </div>
 
                   <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
-                    {sectionTitle('٥) كل شريك خد كام', 'من قيود «توزيع أرباح» في الخزنة داخل الفترة')}
+                    {sectionTitle('٥) الأوردرات حسب المصدر', 'من حقل «مصدر الأوردر» المسجل على كل أوردر — الأوردرات القديمة مسجلة «غير معروف»')}
+                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                      <table className="w-full min-w-[620px] text-right text-xs">
+                        <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">المصدر</th><th className="p-2.5">عدد الأوردرات</th><th className="p-2.5">الإيراد</th><th className="p-2.5">نصيب الشركة</th><th className="p-2.5">متوسط الأوردر</th><th className="p-2.5">من الإيراد</th></tr></thead>
+                        <tbody>
+                          {current.sourceRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">مفيش أوردرات مكتملة في الفترة</td></tr> : current.sourceRows.map((row) => (
+                            <tr key={row.source} className="border-t border-slate-800 text-slate-200">
+                              <td className="p-2.5 font-black text-white">{row.source}</td>
+                              <td className="p-2.5">{row.count}</td>
+                              <td className="p-2.5 text-emerald-300">{money(row.revenue)}</td>
+                              <td className="p-2.5 text-cyan-300">{money(row.company)}</td>
+                              <td className="p-2.5">{money(row.count ? row.revenue / row.count : 0)}</td>
+                              <td className="p-2.5">{pct(row.revenue, revenue)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-[11px] font-bold text-slate-300">
+                      صرف إعلانات جوجل في نفس الفترة: <span className="text-rose-300">{money(current.adsTotal)} ج.م</span>
+                      {(() => {
+                        const adsOrders = current.sourceRows.find((row) => row.source === 'جوجل ادس');
+                        if (!adsOrders || !adsOrders.count) return <span className="text-slate-500"> · مفيش أوردرات مسجلة من جوجل ادس في الفترة</span>;
+                        return <> · أوردرات جوجل ادس: {adsOrders.count} · تكلفة إعلانية لكل أوردر: <span className="text-amber-300">{money(current.adsTotal / adsOrders.count)} ج.م</span> · نصيب الشركة من أوردرات جوجل ادس: <span className="text-cyan-300">{money(adsOrders.company)} ج.م</span></>;
+                      })()}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('٦) كل شريك خد كام', 'من قيود «توزيع أرباح» في الخزنة داخل الفترة')}
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs font-black text-emerald-300">إجمالي التوزيعات في الفترة: {money(distributions)} ج.م</p>
                       {hasOldPartnerNames && knownPartnerNames.size > 0 && (
@@ -6551,6 +6594,13 @@ ${trackingUrl}
                 {formStep === 1 && (
                   <div className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
                     <div className="bg-slate-800/40 p-4 rounded-2xl border border-white/5 space-y-4">
+                      <div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">مصدر الأوردر <span className="font-bold text-slate-600">(اختياري)</span></label>
+                        <select value={String((formData as any).source || 'غير معروف')} onChange={e => handleFormChange('source' as any, e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold focus:border-orange-500 outline-none transition-colors">
+                          {ORDER_SOURCES.map((source) => <option key={source} value={source}>{source}</option>)}
+                        </select>
+                        <p className="mt-1 text-[10px] font-bold text-slate-500">بيتسجل أوتوماتيك لو العميل جه من إعلان أو خريطة، وتقدر تعدّله.</p>
+                      </div>
                       <div>
                         <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">رقم الهاتف</label>
                         <div className="relative">
