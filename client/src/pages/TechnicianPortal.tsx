@@ -18,7 +18,6 @@ import { qrMatrix, qrSvgPath } from '../lib/qr';
 import { supabase } from '../lib/supabaseClient';
 import { authedFetch as fetchAPI } from '../lib/authedFetch';
 import { openWhatsAppDirectly } from '../utils/whatsapp';
-import { mergeWorkStartMarker, parseWorkStart, workStartLabel } from '../utils/workStart';
 import { sendExternalPush } from '../utils/pushNotifications';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { usePwaInstall } from '../hooks/usePwaInstall';
@@ -839,35 +838,6 @@ export default function TechnicianPortal() {
   };
 
   // Moves the order to another stage without a form. Existing stored follow-up fields are kept as they are.
-  // بدء الشغل: بيسجل الوقت، وموقع الفني لو المتصفح سمح. لو الموقع مرفوض يتسجل الوقت بس.
-  const markWorkStart = async (order: any) => {
-    if (parseWorkStart(order.technician_note)) return;
-    const position = await new Promise<GeolocationPosition | null>((resolve) => {
-      if (!navigator.geolocation) { resolve(null); return; }
-      const timer = setTimeout(() => resolve(null), 6000);
-      navigator.geolocation.getCurrentPosition(
-        (pos) => { clearTimeout(timer); resolve(pos); },
-        () => { clearTimeout(timer); resolve(null); },
-        { enableHighAccuracy: true, timeout: 6000, maximumAge: 30000 }
-      );
-    });
-    const note = mergeWorkStartMarker(order.technician_note, {
-      at: new Date().toISOString(),
-      lat: position ? position.coords.latitude : undefined,
-      lng: position ? position.coords.longitude : undefined,
-      accuracy: position ? position.coords.accuracy : undefined,
-    });
-    try {
-      const { error } = await supabase.rpc('tech_update_order', { p_order_id: order.id, p_patch: { technician_note: note } });
-      if (error) throw error;
-      addNotification({ type: 'success', title: '✅ بدأت الشغل', message: position ? `تم تسجيل وقت البدء وموقعك للأوردر ${order.order_number}.` : `تم تسجيل وقت البدء للأوردر ${order.order_number} (الموقع غير متاح).`, duration: 4000 });
-      await fetchData();
-    } catch (e) {
-      console.error('Work start error:', e);
-      addNotification({ type: 'error', title: '⚠️ لم يتم تسجيل بدء الشغل', message: 'حاول تاني من نفس الأوردر.', duration: 5000 });
-    }
-  };
-
   const moveToStage = async (order: any, stage: 'in_progress' | 'ready_collection', nextAction: string) => {
     if (isSavingFollowUp) return;
     setIsSavingFollowUp(true);
@@ -1890,11 +1860,6 @@ export default function TechnicianPortal() {
                           <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">{TECHNICIAN_WORKFLOW.map((step, index) => { const done = workflowStage === 'closed' || index < workflowIndex; const current = index === workflowIndex && workflowStage !== 'closed'; return <React.Fragment key={step.value}><span title={step.label} className={`h-1.5 min-w-0 flex-1 rounded-full ${done ? 'bg-emerald-500' : current ? 'bg-orange-500 animate-pulse' : 'bg-slate-700'}`} />{index < TECHNICIAN_WORKFLOW.length - 1 && <span className="sr-only">{step.label}</span>}</React.Fragment>; })}</div>
                           <span className={`shrink-0 rounded-full px-2 py-1 text-[8px] font-black ${workflowStage === 'closed' ? 'bg-emerald-500/15 text-emerald-700' : 'bg-blue-500/10 text-blue-700'}`}>{workflowStage === 'closed' ? 'مغلق' : `من ${Math.max(1, workflowIndex + 1)} / ${TECHNICIAN_WORKFLOW.length}`}</span>
                         </div>
-                        {workflowStage !== 'closed' && !parseWorkStart(order.technician_note) && (
-                          <button type="button" onClick={() => { void markWorkStart(order); }} className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-emerald-600 px-2.5 py-2.5 text-[11px] font-black text-white transition hover:bg-emerald-700 active:scale-95">
-                            ▶ بدأت الشغل
-                          </button>
-                        )}
                         {workflowStage !== 'closed' && nextWorkflow && <button type="button" onClick={() => workflowStage === 'in_progress' || workflowStage === 'ready_collection' ? openSettleModal(order) : void moveToStage(order, 'in_progress', 'ابدأ التنفيذ')} className="mt-2 flex w-full items-center justify-between gap-2 rounded-lg bg-blue-600 px-2.5 py-2 text-[9px] font-black text-white transition hover:bg-blue-700 active:scale-[0.99]"><span>التالي: {nextWorkflow.label}</span><ChevronDown size={13} /></button>}
                         {workflowStage === 'closed' && <div className="mt-2 rounded-lg bg-emerald-500/10 px-2 py-1.5 text-center text-[9px] font-black text-emerald-700">اكتمل المسار</div>}
                       </div>
@@ -1929,7 +1894,6 @@ export default function TechnicianPortal() {
                           <p className="text-[9px] font-bold text-slate-500 mb-1">تاريخ ووقت الأوردر</p>
                           <p className="text-xs font-black text-slate-200">{formatOrderDay(orderCreatedValue)} - {formatOrderDateTime(orderCreatedValue)}</p>
                           <span className={`mt-2 inline-flex min-w-[145px] justify-center items-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-black tracking-wide ${elapsedToneClass}`} title="المدة منذ تسجيل الأوردر"><Clock size={14} /> منذ {formatElapsed(orderCreatedValue, clockNow)}</span>
-                          {parseWorkStart(order.technician_note) && <span className="mt-2 inline-flex items-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 px-3 py-2 text-[11px] font-black text-emerald-200">{workStartLabel(parseWorkStart(order.technician_note))}</span>}
                         </div>
                       </div>
 

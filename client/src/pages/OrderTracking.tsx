@@ -117,6 +117,16 @@ export default function OrderTracking() {
       </div>
 
       <div className="max-w-2xl mx-auto p-4 sm:p-6 space-y-6">
+        {order.status === 'completed' && (
+          <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
+            <span className="mt-0.5 text-lg leading-none">✅</span>
+            <div>
+              <p className="text-sm font-black text-emerald-900">تم إغلاق الأوردر</p>
+              <p className="mt-1 text-[11.5px] font-bold text-emerald-800">الفاتورة والضمان متاحين من صفحة الفاتورة. لو الأوردر اتقفل من غير ما تحضر، كلّمنا على 01278885772.</p>
+            </div>
+          </div>
+        )}
+
         {/* Live Status Card */}
         <div className="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100 relative overflow-hidden">
           <div className={`absolute top-0 right-0 w-32 h-32 bg-${statusInfo.color}-500/5 rounded-full -mr-16 -mt-16 blur-2xl`}></div>
