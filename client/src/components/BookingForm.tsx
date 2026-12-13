@@ -1,5 +1,5 @@
 import { useId, useState, useEffect, useRef } from "react";
-import { captureFirstTouchSource, resolveOrderSource } from '../utils/orderSource';
+import { captureFirstTouchSource, resolveOrderSource, mergeManualSource, MANUAL_SOURCE_CHOICES } from '../utils/orderSource';
 import {
   MessageCircle, CheckCircle, User, Phone, Wrench, MapPin,
   AlertCircle, Star, ShieldCheck, Clock, Users, Award,
@@ -50,6 +50,7 @@ export default function BookingForm({ defaultService, title, description, faultO
     problem_description: "",
   });
   const [additionalPhones, setAdditionalPhones] = useState<string[]>([]);
+  const [heardAbout, setHeardAbout] = useState("");
   const [selectedFaults, setSelectedFaults] = useState<string[]>([]);
 
   const [isOtherDevice, setIsOtherDevice] = useState(false);
@@ -135,11 +136,12 @@ export default function BookingForm({ defaultService, title, description, faultO
       date: new Date().toLocaleDateString("ar-EG"),
       created_at: new Date().toISOString(),
       admin_notes: `[مصدر التسجيل: عميل]${additionalPhonesNote}`,
-      source: resolveOrderSource()
+      source: mergeManualSource(resolveOrderSource(), heardAbout)
     };
 
     try {
-      const { error: insertError } = await supabase.from('orders').insert([orderToSave]);
+      // الحفظ عبر دالة محددة (SECURITY DEFINER) بدل فتح صلاحية INSERT على جدول orders للـanon.
+      const { error: insertError } = await supabase.rpc('create_public_order', { payload: orderToSave });
 
       if (!insertError) {
         setOrderNumber(newOrderNumber);
@@ -501,6 +503,25 @@ export default function BookingForm({ defaultService, title, description, faultO
                   <input type="tel" value={phone} onChange={(event) => setAdditionalPhones((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} className="min-w-0 flex-1 bg-slate-50 border-2 border-slate-200 rounded-xl px-4 py-3 text-sm text-slate-900 outline-none focus:border-orange-500" placeholder="رقم بديل للتواصل" aria-label={`رقم هاتف إضافي ${index + 1}`} />
                   <button type="button" onClick={() => setAdditionalPhones((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="rounded-xl p-2 text-rose-500 hover:bg-rose-50" aria-label="حذف الرقم الإضافي"><Trash2 className="w-4 h-4" /></button>
                 </div>)}
+              </div>
+
+              <div className="space-y-2">
+                <label htmlFor={`${formId}-heard-about`} className="flex items-center gap-2 text-sm font-black text-slate-700">
+                  <Sparkles className="w-5 h-5 text-orange-600" /> عرفت عننا منين؟ <span className="text-xs font-bold text-slate-400">(اختياري)</span>
+                </label>
+                <select
+                  id={`${formId}-heard-about`}
+                  name="heard_about"
+                  value={heardAbout}
+                  onChange={e => setHeardAbout(e.target.value)}
+                  className="w-full bg-slate-50 border-2 border-slate-200 rounded-2xl px-6 py-4 text-lg text-slate-900 font-medium outline-none focus:border-orange-500 transition-all"
+                >
+                  <option value="">اختار من القائمة — مش إجباري</option>
+                  {MANUAL_SOURCE_CHOICES.map((choice) => (
+                    <option key={choice.value} value={choice.value}>{choice.label}</option>
+                  ))}
+                </select>
+                <p className="text-xs font-bold text-slate-400">بنسأل عشان نعرف نوصل لناس زي حضرتك منين.</p>
               </div>
             </div>
 

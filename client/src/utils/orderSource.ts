@@ -1,13 +1,25 @@
 export const ORDER_SOURCES = [
   'جوجل ادس',
+  'بحث جوجل',
   'خرائط جوجل',
   'فيسبوك',
   'تيك توك',
   'انستجرام',
   'يوتيوب',
+  'حد قالي',
+  'شوفت العربية',
   'عميل قديم',
   'أخرى',
   'غير معروف',
+] as const;
+
+/** الاختيارات اللي بتظهر للعميل في فورم الحجز: «عرفت عننا منين؟». */
+export const MANUAL_SOURCE_CHOICES = [
+  { label: 'جوجل', value: 'بحث جوجل' },
+  { label: 'فيسبوك', value: 'فيسبوك' },
+  { label: 'حد قالي', value: 'حد قالي' },
+  { label: 'شوفت العربية', value: 'شوفت العربية' },
+  { label: 'تاني', value: 'أخرى' },
 ] as const;
 
 export type OrderSource = typeof ORDER_SOURCES[number];
@@ -68,4 +80,15 @@ export function resolveOrderSource(): OrderSource {
     // تجاهل
   }
   return detectSourceFromLocation(window.location.search, document.referrer) || 'غير معروف';
+}
+
+/**
+ * المصدر النهائي للأوردر: إجابة العميل اليدوية بتكمّل بس لما الكشف الأوتوماتيكي
+ * مايعرفش المصدر، عشان إعلان جوجل اللي جاب الزيارة ما يتلغييش.
+ */
+export function mergeManualSource(detected: OrderSource, manualAnswer: string): OrderSource {
+  const manual = String(manualAnswer || '').trim();
+  if (!manual) return detected;
+  if (!detected || detected === 'غير معروف') return manual as OrderSource;
+  return detected;
 }
