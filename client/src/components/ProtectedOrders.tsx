@@ -6124,7 +6124,7 @@ ${trackingUrl}
                       <table className="w-full min-w-[620px] text-right text-xs">
                         <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">المصدر</th><th className="p-2.5">عدد الأوردرات</th><th className="p-2.5">الإيراد</th><th className="p-2.5">نصيب الشركة</th><th className="p-2.5">متوسط الأوردر</th><th className="p-2.5">من الإيراد</th></tr></thead>
                         <tbody>
-                          {current.sourceRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">مفيش أوردرات مكتملة في الفترة</td></tr> : current.sourceRows.map((row) => (
+                          {current.sourceRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">{current.assumedAdsCount > 0 ? 'مفيش أوردرات مصدرها مسجل فعليًا في الفترة — الموجود تقديري في السطر تحت' : 'مفيش أوردرات مكتملة في الفترة'}</td></tr> : current.sourceRows.map((row) => (
                             <tr key={row.source} className="border-t border-slate-800 text-slate-200">
                               <td className="p-2.5 font-black text-white">{row.source}</td>
                               <td className="p-2.5">{row.count}</td>
