@@ -390,6 +390,9 @@ const calculateCashLedgerBalance = (entries: any[]) => entries.reduce((total: nu
 
 // يضاف للدخل اليدوي الجديد فقط؛ القيود القديمة لا تحمل العلامة حتى لا تدخل التوزيعات بأثر رجعي.
 const DISTRIBUTABLE_MANUAL_INCOME_MARKER = '[دخل يدوي قابل للتوزيع]';
+
+// أنواع المصروفات الثابتة — نفس القيم المفروضة بقيد على عمود cash_ledger.category.
+const EXPENSE_CATEGORIES = ['إعلانات', 'إيجار', 'مرتبات', 'مواصلات', 'قطع غيار', 'جمعية', 'مستلزمات', 'أخرى'];
 const CUMULATIVE_DISTRIBUTION_MARKER = 'توزيع تراكمي';
 
 const fetchAllCashLedgerEntries = async () => {
@@ -595,7 +598,7 @@ export default function ProtectedOrders() {
   const [pnlFrom, setPnlFrom] = useState('');
   const [pnlTo, setPnlTo] = useState('');
   const [cashFilterDate, setCashFilterDate] = useState(() => getEgyptTodayString());
-  const [cashForm, setCashForm] = useState({ type: 'expense', amount: 0, description: '', date: new Date().toISOString().split('T')[0] });
+  const [cashForm, setCashForm] = useState({ type: 'expense', amount: 0, description: '', date: new Date().toISOString().split('T')[0], category: '' });
   const [partnerForm, setPartnerForm] = useState({ name: '', share_percentage: 0, phone: '', is_active: true });
   const [searchTerm, setSearchTerm] = useState('');
   // إبقاء الكتابة فورية وتأجيل الفلترة الثقيلة حتى لا يتجمد الكيبورد مع كل حرف.
@@ -1672,10 +1675,12 @@ export default function ProtectedOrders() {
     e.preventDefault();
     if (!canManageCash) return showToast("مدير العمليات لا يملك صلاحية إضافة حركات للخزنة", "error");
     if (isCashDateClosed(String(cashForm.date || '')) && !isAdmin) return showToast('هذا اليوم مغلق ولا يمكن إضافة حركة إلا بواسطة مدير النظام', 'error');
+    if (cashForm.type === 'expense' && !String(cashForm.category || '').trim()) return showToast('اختر نوع المصروف الأول', 'error');
     try {
       const amount = Number(Number(cashForm.amount).toFixed(2));
       const entryData = {
         ...cashForm,
+        category: cashForm.type === 'expense' ? String(cashForm.category || '').trim() : null,
         amount,
         description: cashForm.type === 'income' && !editingCash
           ? `${String(cashForm.description || '').trim()} ${DISTRIBUTABLE_MANUAL_INCOME_MARKER}`.trim()
@@ -1686,7 +1691,7 @@ export default function ProtectedOrders() {
       else await fetchAPI('cash_ledger', { method: 'POST', body: JSON.stringify(entryData) });
       void addAuditLog(editingCash ? 'تعديل حركة خزنة' : 'إضافة حركة خزنة', 'cash_ledger', editingCash?.id || 'new', previousCash || {}, entryData, currentUser?.name || 'المدير');
       await addNotification(editingCash ? 'تعديل حركة خزنة' : 'إضافة حركة خزنة', `تم ${editingCash ? 'تعديل' : 'إضافة'} حركة ${cashForm.type} بقيمة ${amount} ج.م`);
-      setShowCashModal(false); setEditingCash(null); setCashForm({ type: 'expense', amount: 0, description: '', date: new Date().toISOString().split('T')[0] });
+      setShowCashModal(false); setEditingCash(null); setCashForm({ type: 'expense', amount: 0, description: '', date: new Date().toISOString().split('T')[0], category: '' });
       fetchCashLedger();
     } catch (err) { console.error(err); }
   };
@@ -5767,7 +5772,7 @@ ${trackingUrl}
                 <input type="date" value={cashFilterDate} onChange={e=>setCashFilterDate(e.target.value)} className="p-2 bg-slate-800 border border-slate-700 rounded-lg text-white"/>
                 <button onClick={()=>setCashFilterDate(getEgyptTodayString())} className="bg-emerald-700/70 text-white px-3 py-2 rounded-lg text-sm">اليوم</button>
                 <button onClick={()=>setCashFilterDate('')} className="bg-slate-700 text-white px-3 py-2 rounded-lg text-sm">كل السجل</button>
-                {canManageCash && <button onClick={()=>{setEditingCash(null); setCashForm({type:'expense',amount:0,description:'',date:new Date().toISOString().split('T')[0]}); setShowCashModal(true);}} className="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><Plus size={16}/> حركة جديدة</button>}
+                {canManageCash && <button onClick={()=>{setEditingCash(null); setCashForm({type:'expense',amount:0,description:'',date:new Date().toISOString().split('T')[0],category:''}); setShowCashModal(true);}} className="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><Plus size={16}/> حركة جديدة</button>}
                 {isAdmin && <button onClick={closeCashDay} disabled={!cashFilterDate || isCashDateClosed(cashFilterDate)} className="bg-emerald-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"><CheckCircle2 size={16}/> {isCashDateClosed(cashFilterDate) ? 'اليوم مغلق' : 'إغلاق اليوم'}</button>}
               </div>
             </div>
@@ -6555,6 +6560,15 @@ ${trackingUrl}
             <h3 className="text-xl font-bold text-white mb-4">{editingCash ? 'تعديل حركة' : 'إضافة حركة'}</h3>
             <form onSubmit={addCashEntry} className="space-y-4">
               <select value={cashForm.type} onChange={e => setCashForm({...cashForm, type: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"><option value="income">💰 دخل</option><option value="expense">💸 مصروف</option></select>
+              {cashForm.type === 'expense' && (
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-400">نوع المصروف <span className="text-rose-400">*</span></label>
+                  <select value={cashForm.category || ''} onChange={e => setCashForm({...cashForm, category: e.target.value})} required className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
+                    <option value="">— اختر نوع المصروف —</option>
+                    {EXPENSE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+                  </select>
+                </div>
+              )}
               <input type="number" placeholder="المبلغ" value={cashForm.amount} onChange={e => setCashForm({...cashForm, amount: parseFloat(e.target.value)})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
               <input type="text" placeholder="الوصف" value={cashForm.description} onChange={e => setCashForm({...cashForm, description: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
               <input type="date" value={cashForm.date} onChange={e => setCashForm({...cashForm, date: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
