@@ -5711,10 +5711,16 @@ ${trackingUrl}
 
             const sourceMap = new Map<string, { source: string; count: number; revenue: number; company: number }>();
             let assumedAdsCount = 0;
+            let assumedRevenue = 0;
+            let assumedCompany = 0;
             completed.forEach((order) => {
+              if ((order as any).source_assumed) {
+                assumedAdsCount += 1;
+                assumedRevenue += numOf(order.total_amount);
+                assumedCompany += numOf(order.company_share);
+                return;
+              }
               const key = String((order as any).source || '').trim() || 'غير معروف';
-              // الأوردرات القديمة اللي مصدرها اتفترض جوجل ادس بتتقدير المدير — بنعدّها عشان تبان في سطر تحت الجدول.
-              if ((order as any).source_assumed) assumedAdsCount += 1;
               const current = sourceMap.get(key) || { source: key, count: 0, revenue: 0, company: 0 };
               current.count += 1;
               current.revenue += numOf(order.total_amount);
@@ -5743,7 +5749,7 @@ ${trackingUrl}
             return {
               from: rangeFrom, to: rangeTo, completed, revenue, parts, transport, techShare, companyShare, cashIncome,
               distributions, expenseRows, expenseTotal, partnerRows, visiblePartnerRows, incomeRows, netProfit, cashNet,
-              avgOrder, adsTotal, daysSpan, sourceRows, assumedAdsCount,
+              avgOrder, adsTotal, daysSpan, sourceRows, assumedAdsCount, assumedRevenue, assumedCompany,
               dailyRevenue: revenue / daysSpan,
               dailyAds: adsTotal / daysSpan,
               dailyExpenses: expenseTotal / daysSpan,
@@ -5755,12 +5761,12 @@ ${trackingUrl}
 
           const monthlySeries = (() => {
             const scoped = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && (!pnlTech || String(order.technician || '').trim() === pnlTech));
-            const buckets = new Map<string, { month: string; label: string; revenue: number; expenses: number; profit: number }>();
+            const buckets = new Map<string, { month: string; label: string; revenue: number; expenses: number; parts: number; transport: number; tech: number; profit: number }>();
             const touch = (month: string) => {
               if (!buckets.has(month)) {
                 const [year, monthNumber] = month.split('-').map(Number);
                 const label = new Date(year, monthNumber - 1, 1).toLocaleDateString('ar-EG', { month: 'short', year: '2-digit' });
-                buckets.set(month, { month, label, revenue: 0, expenses: 0, profit: 0 });
+                buckets.set(month, { month, label, revenue: 0, expenses: 0, parts: 0, transport: 0, tech: 0, profit: 0 });
               }
               return buckets.get(month)!;
             };
@@ -5769,7 +5775,9 @@ ${trackingUrl}
               if (!month) return;
               const row = touch(month);
               row.revenue += Number(order.total_amount) || 0;
-              row.profit += (Number(order.company_share) || 0);
+              row.parts += Number(order.parts_cost) || 0;
+              row.transport += Number(order.transport_cost) || 0;
+              row.tech += Number(order.technician_share) || 0;
             });
             (pnlLedger || []).forEach((entry) => {
               if (entry.type !== 'expense') return;
@@ -5779,7 +5787,7 @@ ${trackingUrl}
             });
             return Array.from(buckets.values())
               .sort((a, b) => a.month.localeCompare(b.month))
-              .map((row) => ({ ...row, profit: row.revenue - row.expenses }));
+              .map((row) => ({ ...row, profit: row.revenue - row.parts - row.transport - row.tech - row.expenses }));
           })();
 
           const shiftPeriod = (rangeFrom: string, rangeTo: string) => {
@@ -5999,13 +6007,13 @@ ${trackingUrl}
                           <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} tickFormatter={(value: number) => Math.round(value / 1000) + 'k'} />
                           <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 12, direction: 'rtl' }} formatter={(value: any) => Math.round(Number(value)).toLocaleString('ar-EG') + ' ج.م'} />
                           <Legend wrapperStyle={{ fontSize: 11 }} />
-                          <Bar dataKey="profit" name="الربح" fill="#f97316" radius={[6, 6, 0, 0]} />
+                          <Bar dataKey="profit" name="الربح التشغيلي" fill="#f97316" radius={[6, 6, 0, 0]} />
                           <Line type="monotone" dataKey="revenue" name="الإيراد" stroke="#34d399" strokeWidth={2.5} dot={false} />
                           <Line type="monotone" dataKey="expenses" name="المصاريف" stroke="#fb7185" strokeWidth={2.5} dot={false} />
                         </ComposedChart>
                       </ResponsiveContainer>
                     </div>
-                    <p className="text-[10px] font-bold text-slate-500">الربح في الرسم = إيراد الشهر ناقص مصاريف الخزنة في نفس الشهر (مش صافي الربح التشغيلي اللي بيخصم قطع الغيار والمواصلات ونصيب الفنيين).</p>
+                    <p className="text-[10px] font-bold text-slate-500">الربح التشغيلي في الرسم = إيراد الأوردرات ناقص قطع الغيار والمواصلات ونصيب الفنيين ومصاريف الخزنة في نفس الشهر — نفس معادلة كارت «صافي الربح التشغيلي» في القسم اللي تحت.</p>
                   </div>
 
                   <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
@@ -6099,7 +6107,10 @@ ${trackingUrl}
                   <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
                     {sectionTitle('٥) الأوردرات حسب المصدر', isAdmin ? 'من حقل «مصدر الأوردر» المسجل على كل أوردر — الأوردرات القديمة مسجلة «غير معروف»' : 'إجمالي الإيرادات فقط')}
                     {isAdmin && current.assumedAdsCount > 0 && (
-                      <p className="text-[10.5px] font-bold text-slate-500">{current.assumedAdsCount} أوردر قديم اتحول لجوجل ادس بتقدير المدير، مش بتسجيل فعلي.</p>
+                      <div className="rounded-xl border border-amber-400/30 bg-amber-500/5 p-3 text-[11px] font-bold text-amber-200">
+                        تقديري — {current.assumedAdsCount} أوردر قديم اتحول لجوجل ادس بتقدير المدير مش بتسجيل فعلي: إيراد {money(current.assumedRevenue)} ج.م · نصيب شركة {money(current.assumedCompany)} ج.م.
+                        <span className="block text-[10px] font-bold text-amber-300/80">السطر ده مستثنى من الأرقام المؤكدة فوق، ومن تكلفة الأوردر الإعلانية.</span>
+                      </div>
                     )}
                     {!isAdmin ? (
                       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
