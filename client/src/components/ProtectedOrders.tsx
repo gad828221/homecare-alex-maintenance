@@ -600,6 +600,7 @@ export default function ProtectedOrders() {
   const [pnlTo, setPnlTo] = useState('');
   const [pnlHiddenCats, setPnlHiddenCats] = useState<string[]>([]);
   const [pnlShowOldPartners, setPnlShowOldPartners] = useState(false);
+  const [pnlAssumeAds, setPnlAssumeAds] = useState(false);
   const [pnlCompare, setPnlCompare] = useState(false);
   const [pnlFromB, setPnlFromB] = useState('');
   const [pnlToB, setPnlToB] = useState('');
@@ -5706,8 +5707,12 @@ ${trackingUrl}
             const incomeRows = Array.from(incomeMap.values()).sort((a, b) => b.total - a.total);
 
             const sourceMap = new Map<string, { source: string; count: number; revenue: number; company: number }>();
+            let assumedAdsCount = 0;
             completed.forEach((order) => {
-              const key = String((order as any).source || '').trim() || 'غير معروف';
+              const rawSource = String((order as any).source || '').trim() || 'غير معروف';
+              // عرض فقط: لو مدير النظام شغّل الافتراض، «غير معروف» بتتحسب مع جوجل ادس في الجدول — الداتا ما بتتغيرش.
+              const key = pnlAssumeAds && rawSource === 'غير معروف' ? 'جوجل ادس' : rawSource;
+              if (pnlAssumeAds && rawSource === 'غير معروف') assumedAdsCount += 1;
               const current = sourceMap.get(key) || { source: key, count: 0, revenue: 0, company: 0 };
               current.count += 1;
               current.revenue += numOf(order.total_amount);
@@ -5736,7 +5741,7 @@ ${trackingUrl}
             return {
               from: rangeFrom, to: rangeTo, completed, revenue, parts, transport, techShare, companyShare, cashIncome,
               distributions, expenseRows, expenseTotal, partnerRows, visiblePartnerRows, incomeRows, netProfit, cashNet,
-              avgOrder, adsTotal, daysSpan, sourceRows,
+              avgOrder, adsTotal, daysSpan, sourceRows, assumedAdsCount,
               dailyRevenue: revenue / daysSpan,
               dailyAds: adsTotal / daysSpan,
               dailyExpenses: expenseTotal / daysSpan,
@@ -6022,6 +6027,14 @@ ${trackingUrl}
 
                   <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
                     {sectionTitle('٥) الأوردرات حسب المصدر', isAdmin ? 'من حقل «مصدر الأوردر» المسجل على كل أوردر — الأوردرات القديمة مسجلة «غير معروف»' : 'إجمالي الإيرادات فقط')}
+                    {isAdmin && (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <button type="button" onClick={() => setPnlAssumeAds((value) => !value)} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (pnlAssumeAds ? 'border-orange-400 bg-orange-500/20 text-orange-200' : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-500')}>
+                          {pnlAssumeAds ? 'إلغاء افتراض جوجل ادس' : 'اعتبر الأوردرات القديمة جوجل ادس'}
+                        </button>
+                        {pnlAssumeAds && <span className="text-[10.5px] font-bold text-amber-300">{current.assumedAdsCount} أوردر «غير معروف» محسوبين مع جوجل ادس في العرض ده — الداتا زي ما هي.</span>}
+                      </div>
+                    )}
                     {!isAdmin ? (
                       <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
                         <p className="text-[11px] font-bold text-slate-400">إجمالي إيرادات الأوردرات المكتملة</p>
