@@ -598,6 +598,7 @@ export default function ProtectedOrders() {
   const [pnlFrom, setPnlFrom] = useState('');
   const [pnlTo, setPnlTo] = useState('');
   const [pnlHiddenCats, setPnlHiddenCats] = useState<string[]>([]);
+  const [pnlShowOldPartners, setPnlShowOldPartners] = useState(false);
   const [cashFilterDate, setCashFilterDate] = useState(() => getEgyptTodayString());
   const [cashForm, setCashForm] = useState({ type: 'expense', amount: 0, description: '', date: new Date().toISOString().split('T')[0], category: '' });
   const [partnerForm, setPartnerForm] = useState({ name: '', share_percentage: 0, phone: '', is_active: true });
@@ -1065,6 +1066,8 @@ export default function ProtectedOrders() {
     void (async () => {
       const entries = await fetchAllCashLedgerEntries();
       if (!cancelled) setPnlLedger(Array.isArray(entries) ? entries : []);
+      const partnerRows = await fetchAPI('partners?select=*');
+      if (!cancelled && Array.isArray(partnerRows)) setPartners(partnerRows);
     })();
     return () => { cancelled = true; };
   }, [activeTab, pnlLedger]);
@@ -5631,6 +5634,11 @@ ${trackingUrl}
             partnerMap.set(name, current);
           });
           const partnerRows = Array.from(partnerMap.values()).sort((a, b) => b.total - a.total);
+          const knownPartnerNames = new Set((partners || []).map((partner: any) => String(partner?.name || '').trim()).filter(Boolean));
+          const visiblePartnerRows = pnlShowOldPartners || knownPartnerNames.size === 0
+            ? partnerRows
+            : partnerRows.filter((row) => knownPartnerNames.has(String(row.name || '').trim()));
+          const hasOldPartnerNames = partnerRows.some((row) => !knownPartnerNames.has(String(row.name || '').trim()));
 
           const incomeMap = new Map<string, { key: string; total: number; count: number }>();
           ledger.filter((e) => e.type === 'income').forEach((entry) => {
@@ -5762,12 +5770,21 @@ ${trackingUrl}
                   {countCard('أوردرات مكتملة', completed.length, 'text-white', 'في الفترة المحددة')}
                   {card('متوسط صافي ربح الأوردر', completed.length ? netProfit / completed.length : 0, 'text-white', 'صافي الربح ÷ عدد الأوردرات')}
                 </div>
+                <p className="text-[10.5px] font-bold text-slate-500">الربح التشغيلي = نصيب الشركة من الأوردرات ناقص مصاريف الخزنة. صافي حركة الخزنة = اللي دخل الخزنة فعلاً ناقص اللي خرج منها (مصاريف وتوزيعات).</p>
               </div>
 
               <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
                 {sectionTitle('٤) كل شريك خد كام', 'من قيود «توزيع أرباح» في الخزنة داخل الفترة')}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-black text-emerald-300">إجمالي التوزيعات في الفترة: {Math.round(distributions).toLocaleString('ar-EG')} ج.م</p>
+                  {hasOldPartnerNames && knownPartnerNames.size > 0 && (
+                    <button type="button" onClick={() => setPnlShowOldPartners((current) => !current)} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (pnlShowOldPartners ? 'border-slate-600 bg-slate-800 text-slate-200' : 'border-slate-700 bg-slate-900 text-slate-400')}>
+                      {pnlShowOldPartners ? 'اخفي الأسماء القديمة' : 'اعرض الأسماء القديمة'}
+                    </button>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                  {partnerRows.length === 0 ? <p className="text-xs font-bold text-slate-500">مفيش توزيعات في الفترة</p> : partnerRows.map((row) => (
+                  {visiblePartnerRows.length === 0 ? <p className="text-xs font-bold text-slate-500">مفيش توزيعات في الفترة</p> : visiblePartnerRows.map((row) => (
                     <div key={row.name} className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
                       <p className="text-[11px] font-bold text-slate-400">{row.name}</p>
                       <p className="mt-1 text-xl font-black text-emerald-300">{Math.round(row.total).toLocaleString('ar-EG')} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
