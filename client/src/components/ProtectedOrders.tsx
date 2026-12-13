@@ -5882,7 +5882,7 @@ ${trackingUrl}
 
               {pnlCompare ? (
                 <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
-                  {sectionTitle('مقارنة الفترتين', 'أخضر = أحسن، أحمر = أوحش. زيادة أي مصروف بتتحسب أوحش، وزيادة الإيراد والربح بتتحسب أحسن.')}
+                  {sectionTitle('مقارنة الفترتين', 'الفرق = الفترة ب ناقص الفترة أ. أخضر = أحسن، أحمر = أوحش. زيادة أي مصروف بتتحسب أوحش، وزيادة الإيراد والربح بتتحسب أحسن.')}
                   <div className="overflow-x-auto rounded-xl border border-slate-800">
                     <table className="w-full min-w-[720px] text-right text-xs">
                       <thead className="bg-slate-800/80 text-slate-300">
