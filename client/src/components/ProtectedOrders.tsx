@@ -5593,8 +5593,10 @@ ${trackingUrl}
           const cashIncome = ledger.filter((e) => e.type === 'income').reduce((t, e) => t + (Number(e.amount) || 0), 0);
           const distributions = ledger.filter((e) => e.type === 'profit_distribution').reduce((t, e) => t + (Number(e.amount) || 0), 0);
 
-          const expenseCategory = (description: string) => {
-            const text = String(description || '');
+          const expenseCategory = (entry: any) => {
+            const stored = String(entry?.category || '').trim();
+            if (stored) return stored;
+            const text = String(entry?.description || '');
             if (text.includes('اعلان') || text.includes('إعلان')) return 'إعلانات جوجل';
             if (text.includes('ايجار') || text.includes('إيجار') || text.includes('فهمى') || text.includes('لفهمى')) return 'إيجار';
             if (text.includes('جمعي') || text.includes('جمعية')) return 'جمعية';
@@ -5605,7 +5607,7 @@ ${trackingUrl}
           };
           const expenseMap = new Map<string, { category: string; total: number; count: number }>();
           ledger.filter((e) => e.type === 'expense').forEach((entry) => {
-            const key = expenseCategory(entry.description);
+            const key = expenseCategory(entry);
             const current = expenseMap.get(key) || { category: key, total: 0, count: 0 };
             current.total += Number(entry.amount) || 0;
             current.count += 1;
@@ -5728,15 +5730,15 @@ ${trackingUrl}
                     </tbody>
                   </table>
                 </div>
-                <p className="text-[10.5px] font-bold text-slate-500">التجميع من نص وصف القيد (الجدول مفيهوش حقل تصنيف)، فممكن بنود متشابهة تظهر في نفس التصنيف.</p>
+                <p className="text-[10.5px] font-bold text-slate-500">التجميع من «نوع المصروف» المسجل على القيد. القيود القديمة اللي من غير نوع بتتصنّف من نص الوصف لحد ما تتحدّث.</p>
               </div>
 
               <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
-                {sectionTitle('٣) فضل كام', 'من الأوردرات: الإيراد ناقص قطع الغيار والمواصلات ونصيب الفنيين والمصاريف. ومن الخزنة: الدخل ناقص المصروفات والتوزيعات')}
+                {sectionTitle('٣) فضل كام', 'من الأوردرات: الإيراد ناقص قطع الغيار والمواصلات ونصيب الفنيين والمصاريف. نصيب الفنيين هو تكلفة العمالة الحقيقية (نسبة الفني من كل أوردر) ومفيش مرتبات ثابتة. ومن الخزنة: الدخل ناقص المصروفات والتوزيعات')}
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                   {card('قطع الغيار', parts, 'text-amber-300', pct(parts, revenue) + ' من الإيرادات')}
                   {card('المواصلات', transport, 'text-amber-300', pct(transport, revenue) + ' من الإيرادات')}
-                  {card('نصيب الفنيين', techShare, 'text-purple-300', pct(techShare, revenue) + ' من الإيرادات')}
+                  {card('نصيب الفنيين', techShare, 'text-purple-300', pct(techShare, revenue) + ' من الإيرادات · ده تكلفة العمالة الحقيقية مش مرتبات')}
                   {card('صافي الربح التشغيلي', netProfit, netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300', 'بعد خصم المصروفات المعروضة')}
                 </div>
                 <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
