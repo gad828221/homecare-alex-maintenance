@@ -2106,18 +2106,27 @@ export default function TechnicianPortal() {
       )}
 
             {closeShare && (() => {
-              const closeQr = qrMatrix(closeShare.url);
-              const box = closeQr.size + 8;
+              // لو توليد الكود فشل لأي سبب، الشاشة تفضل شغالة وتعرض اللينك بدل ما تفشل بالكامل.
+              let closeQr: ReturnType<typeof qrMatrix> | null = null;
+              try { closeQr = qrMatrix(closeShare.url); } catch { closeQr = null; }
+              const box = closeQr ? closeQr.size + 8 : 0;
               return (
                 <div className="fixed inset-0 z-[120] flex flex-col items-center justify-center gap-3 overflow-y-auto bg-slate-950/95 p-5 text-center backdrop-blur-md" dir="rtl">
                   <p className="text-xl font-black text-white">خلي العميل يسكان الكود ده</p>
                   <p className="text-xs font-bold text-orange-300">المسح بيفعّل الضمان ويفتح للعميل فاتورته</p>
-                  <div className="rounded-3xl bg-white p-3 shadow-2xl">
-                    <svg viewBox={`0 0 ${box} ${box}`} className="h-[min(68vw,300px)] w-[min(68vw,300px)]" shapeRendering="crispEdges" role="img" aria-label="كود QR للعميل">
-                      <rect width={box} height={box} fill="#ffffff" />
-                      <path d={qrSvgPath(closeQr, 4)} fill="#17130e" />
-                    </svg>
-                  </div>
+                  {closeQr ? (
+                    <div className="rounded-3xl bg-white p-3 shadow-2xl">
+                      <svg viewBox={`0 0 ${box} ${box}`} className="h-[min(68vw,300px)] w-[min(68vw,300px)]" shapeRendering="crispEdges" role="img" aria-label="كود QR للعميل">
+                        <rect width={box} height={box} fill="#ffffff" />
+                        <path d={qrSvgPath(closeQr, 4)} fill="#17130e" />
+                      </svg>
+                    </div>
+                  ) : (
+                    <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-white/5 p-4">
+                      <p className="mb-2 text-xs font-black text-slate-300">ابعت اللينك ده للعميل</p>
+                      <p dir="ltr" className="break-all text-[11px] font-bold text-orange-300">{closeShare.url}</p>
+                    </div>
+                  )}
                   <p className="text-[11px] font-bold text-slate-300">أوردر #{closeShare.orderNumber} — {closeShare.customerName}</p>
                   <div className="grid w-full max-w-sm grid-cols-2 gap-3">
                     <button type="button" onClick={() => openWhatsAppDirectly(closeShare.phone, closeShare.message)} className="rounded-2xl bg-green-600 px-3 py-4 text-sm font-black text-white transition active:scale-95">ابعت واتساب</button>
