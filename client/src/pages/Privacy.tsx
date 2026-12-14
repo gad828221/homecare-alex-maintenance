@@ -6,7 +6,7 @@ export default function Privacy() {
   return (
     <div dir="rtl" className="min-h-screen bg-slate-50 text-slate-900">
       <SEO
-        title="سياسة الخصوصية | بيانات الحجز وقياس الإعلانات — Maintenance Guide"
+        title="سياسة الخصوصية | بيانات الحجز وقياس الإعلانات"
         description="إزاي بنستخدم بيانات حجز الصيانة (الاسم ورقم الموبايل والعنوان) في Maintenance Guide، وإزاي بنقيس نتيجة إعلانات جوجل من غير ما نشارك بياناتك، وطرق التواصل معانا."
         keywords="سياسة الخصوصية, خصوصية بيانات العملاء, صيانة أجهزة منزلية الإسكندرية, قياس الإعلانات, Maintenance Guide"
       />
