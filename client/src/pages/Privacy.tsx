@@ -23,7 +23,7 @@ export default function Privacy() {
         </section>
         <section className="space-y-2" aria-labelledby="privacy-share">
           <h2 id="privacy-share" className="text-xl font-bold">مين بيشوف بياناتك</h2>
-          <p>بيانات الحجز بتظهر لفريق استقبال الطلبات والفني المسؤول عن الزيارة بس، عشان يقدروا يتواصلوا معاك وينفذوا الصيانة. مش بنبيع بياناتك ومبنشاركهاش مع أي جهة تانية إلا لو جهة قانونية طلبتها.</p>
+          <p>الوصول لبيانات الحجز مقصور على الموظفين المخوّلين اللي محتاجينها (استقبال الطلبات والفني المسؤول)، ومقدمي الخدمة اللي بيستضيفوا الموقع وقاعدة البيانات، وأي جهة قانونية تطلبها.</p>
         </section>
         <section className="space-y-2" aria-labelledby="privacy-retention">
           <h2 id="privacy-retention" className="text-xl font-bold">مدة الاحتفاظ بالبيانات</h2>
@@ -31,7 +31,7 @@ export default function Privacy() {
         </section>
         <section className="space-y-2" aria-labelledby="privacy-storage">
           <h2 id="privacy-storage" className="text-xl font-bold">ملفات تعريف الارتباط والتخزين المحلي</h2>
-          <p>الموقع بيستخدم تخزين محلي بسيط في متصفحك لحفظ مصدر الزيارة وتفضيلات العرض، عشان تجربتك تبقى أسهل في الزيارة الجاية. التخزين ده مش بيبعت بياناتك لأي جهة تالتة.</p>
+          <p>بنحفظ في متصفحك مصدر الزيارة وتفضيلات العرض، وبنستخدم أدوات قياس من جوجل عشان نعرف عدد الحجوزات الجاية من الإعلانات، من غير ما نبعت اسمك أو رقم موبايلك أو عنوانك.</p>
         </section>
         <section className="space-y-2" aria-labelledby="privacy-rights">
           <h2 id="privacy-rights" className="text-xl font-bold">حقوقك على بياناتك</h2>
