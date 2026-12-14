@@ -4851,7 +4851,7 @@ ${trackingUrl}
                             {collectionPending && <span className="px-2 py-1 rounded-lg text-[8px] font-black border border-amber-200/80 bg-amber-300/30 text-amber-100 shadow-sm animate-pulse">تحتاج تأكيد التحصيل</span>}
                             {!transferPending && recentlyUpdated && <span className="px-2 py-1 rounded-lg text-[8px] font-black border border-emerald-300/50 bg-emerald-400/20 text-emerald-200 shadow-sm animate-pulse">تم التحديث الآن</span>}
                             {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="order-age whitespace-nowrap text-[9px] font-black text-slate-400">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
-                            <div className={`px-2.5 py-1 rounded-full text-[9px] font-black border flex items-center gap-1 shadow-sm ${config.badge}`}>
+                            <div className={`whitespace-nowrap px-2.5 py-1 rounded-full text-[9px] font-black border flex items-center gap-1 shadow-sm ${config.badge}`}>
                               <StatusIcon size={12} strokeWidth={3} />
                               {config.label}
                             </div>
@@ -5319,7 +5319,7 @@ ${trackingUrl}
                         <h3 className="text-md font-bold text-white">{order.customer_name}</h3>
                         <span className="text-[10.5px] font-bold text-slate-400">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
                       </div>
-                      <div className={`shrink-0 px-2 py-1 rounded-lg text-[9px] font-bold border border-${cardColor}-500/30 bg-${cardColor}-500/10 text-${cardColor}-400`}>{config.label}</div>
+                      <div className={`shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-[9px] font-bold border border-${cardColor}-500/30 bg-${cardColor}-500/10 text-${cardColor}-400`}>{config.label}</div>
                     </div>
                     <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="text-[13px] font-black text-indigo-300">💰 {Number(order.total_amount || 0).toLocaleString('ar-EG')} ج.م</span>
