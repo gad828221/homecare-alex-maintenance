@@ -2774,3 +2774,16 @@ html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20
   padding: 6px 10px !important;
   box-sizing: border-box;
 }
+
+/* ==========================================================
+   كارت الأوردر بالشكل الجديد (الشكوى + سطر البيانات الباهت)
+   ========================================================== */
+.manager-light-theme .order-complaint {
+  border: 1px solid #f6dfc4 !important;
+  background: #fff7ed !important;
+  color: #8a4b12 !important;
+}
+.manager-light-theme .order-card-meta { color: #94a3b8 !important; }
+.manager-light-theme .order-card-meta .font-black { color: #b45309 !important; }
+.manager-light-theme .order-phone { color: #0f172a !important; }
+.manager-light-theme .order-age { color: #64748b !important; }

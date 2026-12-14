@@ -4830,16 +4830,13 @@ ${trackingUrl}
 <div className="flex min-w-0 flex-col gap-1">
 						                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
 		                            <h3 className="text-sm sm:text-base font-black text-white group-hover:text-cyan-300 transition-colors leading-tight">{order.customer_name}</h3>
+		                            <span className="text-[10.5px] font-bold text-slate-400">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
 		                            <div className="flex gap-1">
 		                              {previousCustomerPhones.has(normalizeCustomerPhone(order.phone)) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-1.5 py-0.5 text-[8px] font-black text-emerald-300">✨ عميل سابق{customerOrderCounts.get(normalizeCustomerPhone(order.phone)) ? ' · ' + customerOrderCounts.get(normalizeCustomerPhone(order.phone)) : ''}</span>}
 		                              {isNewOrder(order) && <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/20 px-1.5 py-0.5 text-[8px] font-black text-blue-300 animate-pulse">🆕 جديد الآن</span>}
 		                            </div>
 			                          </div>
                           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                            <span className="max-w-full truncate text-[8px] font-black text-slate-500 tracking-tighter uppercase bg-slate-800/80 px-1.5 py-0.5 rounded shadow-inner">#{order.order_number}</span>
-                            {shortOrderNumber && shortOrderNumber !== String(order.order_number) && <span className="text-[9px] font-black text-orange-300 bg-orange-500/10 border border-orange-400/20 px-1.5 py-0.5 rounded-md">#{shortOrderNumber}</span>}
-                            <span className={`max-w-full truncate text-[9px] font-black px-1.5 py-0.5 rounded-md border ${getOrderSourceLabel(order) === 'أوردر قديم — المصدر غير محفوظ' ? 'text-slate-500 bg-slate-800/60 border-slate-700' : 'text-cyan-300 bg-cyan-500/10 border-cyan-400/20'}`}>سجل بواسطة: {getOrderSourceLabel(order)}</span>
-                            <span className="max-w-full truncate text-[9px] font-black px-1.5 py-0.5 rounded-md border text-violet-300 bg-violet-500/10 border-violet-400/20">المصدر: {String((order as any).source || 'غير معروف')}</span>
                             {getWarrantyStatus(order).status !== 'none' && (
 	                              <div className={`px-1.5 py-0.5 rounded-full text-[7px] font-black bg-${getWarrantyStatus(order).color}-500/20 text-${getWarrantyStatus(order).color}-400 border border-${getWarrantyStatus(order).color}-500/30 flex items-center gap-1`}>
 	                                <ShieldCheck size={8} /> {getWarrantyStatus(order).text}
@@ -4853,6 +4850,7 @@ ${trackingUrl}
                           <div className="flex items-center gap-1.5">
                             {collectionPending && <span className="px-2 py-1 rounded-lg text-[8px] font-black border border-amber-200/80 bg-amber-300/30 text-amber-100 shadow-sm animate-pulse">تحتاج تأكيد التحصيل</span>}
                             {!transferPending && recentlyUpdated && <span className="px-2 py-1 rounded-lg text-[8px] font-black border border-emerald-300/50 bg-emerald-400/20 text-emerald-200 shadow-sm animate-pulse">تم التحديث الآن</span>}
+                            {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="order-age whitespace-nowrap text-[9px] font-black text-slate-400">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
                             <div className={`px-2.5 py-1 rounded-full text-[9px] font-black border flex items-center gap-1 shadow-sm ${config.badge}`}>
                               <StatusIcon size={12} strokeWidth={3} />
                               {config.label}
@@ -4880,11 +4878,22 @@ ${trackingUrl}
 	                        </div>
 	                      </div>
 
-                              <div className="order-card-summary mb-3" aria-label="البيانات الأساسية للأوردر">
-                                <div className="order-summary-item"><UserCircle size={16} /><div><span>العميل</span><strong>{order.customer_name || 'بدون اسم'}</strong></div></div>
-                                <div className={`order-summary-item ${noTechnician ? 'order-summary-warning' : ''}`}><Users size={16} /><div><span>الفني</span><strong>{noTechnician ? 'لم يتم التعيين' : order.technician}</strong></div></div>
-                                <div className="order-summary-item"><Cpu size={16} /><div><span>الجهاز</span><strong>{order.device_type || 'غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</strong></div></div>
-                                <div className="order-summary-item"><Clock size={16} /><div><span>التاريخ والوقت</span><strong>{formatOrderDateTime(orderCreatedValue)}</strong></div></div>
+                              {(() => {
+                                // الشكوى هي أهم حاجة في الكارت: تظهر كاملة في صندوق كهرماني بدل المربعات المقطوعة.
+                                const complaint = String(order.problem_description || '').replace(/\s+/g, ' ').trim();
+                                if (!complaint) return null;
+                                return <div className="order-complaint mb-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[11.5px] font-black leading-relaxed text-amber-200">{complaint}</div>;
+                              })()}
+                              <div className="order-card-meta mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] font-bold text-slate-500">
+                                <span>#{order.order_number}</span>
+                                <span>·</span>
+                                <span>المصدر: {String((order as any).source || 'غير معروف')}</span>
+                                <span>·</span>
+                                <span>سجل بواسطة: {getOrderSourceLabel(order)}</span>
+                                <span>·</span>
+                                <span className={noTechnician ? 'font-black text-amber-400' : ''}>الفني: {noTechnician ? 'لم يتم التعيين' : order.technician}</span>
+                                <span>·</span>
+                                <span>{formatOrderDateTime(orderCreatedValue)}</span>
                               </div>
 <OrderFollowUpSummary
                                 followUp={followUp}
@@ -5048,9 +5057,10 @@ ${trackingUrl}
 	                        <div className="space-y-3 relative z-10 pt-3 border-t border-white/5">
 	                          {/* Primary Actions Row */}
 	                          <div className="flex items-center justify-between gap-2">
-	                            <div className="flex gap-2">
-	                              <a onClick={(e) => e.stopPropagation()} href={`tel:${order.phone}`} className="w-9 h-9 bg-blue-600/90 hover:bg-blue-600 text-white rounded-xl flex items-center justify-center shadow-md active:scale-90 transition-all border border-white/10" title="اتصال"><Phone size={16} /></a>
-	                              <button onClick={(e) => { e.stopPropagation(); sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`); }} className="w-9 h-9 bg-emerald-600/90 hover:bg-emerald-600 text-white rounded-xl flex items-center justify-center shadow-md active:scale-90 transition-all border border-white/10" title="واتساب"><Send size={16} /></button>
+	                            <div className="flex items-center gap-2">
+	                              <span dir="ltr" className="order-phone text-[12px] font-black text-slate-200">{order.phone}</span>
+	                              <a onClick={(e) => e.stopPropagation()} href={`tel:${order.phone}`} className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-[11px] font-black text-white shadow-md active:scale-95 transition-all" title="اتصال"><Phone size={14} /> اتصال</a>
+	                              <button onClick={(e) => { e.stopPropagation(); sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`); }} className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-black text-white shadow-md active:scale-95 transition-all" title="واتساب"><Send size={14} /> واتساب</button>
                               {canEditDelete() && (
                                 <div className="relative">
                                   <button
