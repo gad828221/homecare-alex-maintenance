@@ -5306,28 +5306,39 @@ ${trackingUrl}
                   completed: { color: 'emerald', label: '✅ مكتمل' },
                   cancelled: { color: 'rose', label: '❌ ملغي' },
                   deferred: { color: 'purple', label: '⏰ مؤجل' },
-                  inspected: { color: 'cyan', label: '🔍 تم الكشف' }
+                  inspected: { color: 'cyan', label: '🔍 تم الكشف' },
+                  returned: { color: 'rose', label: '↩️ مرتجع' }
                 };
                 const config = statusConfig[order.status] || { color: 'slate', label: order.status };
                 const cardColor = config.color;
 
                 return (
                   <div key={order.id} className="bg-slate-900/50 rounded-[1.25rem] border border-slate-800 p-3 opacity-90 hover:opacity-100 transition-all hover:border-indigo-500/50">
-                    <div className="flex justify-between items-start mb-4">
-                      <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
                         <h3 className="text-md font-bold text-white">{order.customer_name}</h3>
-                        <span className="text-[9px] font-bold text-slate-600 uppercase tracking-widest">#{order.order_number}</span>
+                        <span className="text-[10.5px] font-bold text-slate-400">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
                       </div>
-                      <div className={`px-2 py-1 rounded-lg text-[9px] font-bold border border-${cardColor}-500/30 bg-${cardColor}-500/10 text-${cardColor}-400`}>{config.label}</div>
+                      <div className={`shrink-0 px-2 py-1 rounded-lg text-[9px] font-bold border border-${cardColor}-500/30 bg-${cardColor}-500/10 text-${cardColor}-400`}>{config.label}</div>
                     </div>
-                    <div className="space-y-2 text-xs text-slate-400">
-                      <p>🔧 {order.device_type} - {order.brand}</p>
-                      <p>📍 {order.address || 'بدون عنوان'}</p>
-                      <p>⏰ {(() => { const settled = getOrderSettlementValue(order); const registered = new Date(order.created_at || order.date).toLocaleDateString('ar-EG'); return settled ? `تصفّى ${formatOrderDayFull(settled)} · سُجّل ${registered}` : registered; })()}</p>
-                      <p className="text-indigo-400 font-bold">💰 {order.total_amount} ج.م</p>
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="text-[13px] font-black text-indigo-300">💰 {Number(order.total_amount || 0).toLocaleString('ar-EG')} ج.م</span>
+                      <span className="text-[10px] font-bold text-slate-400">{(() => { const settled = getOrderSettlementValue(order); const registered = new Date(order.created_at || order.date).toLocaleDateString('ar-EG'); return settled ? `اتقفل ${formatOrderDayFull(settled)} · سُجّل ${registered}` : `سُجّل ${registered}`; })()}</span>
+                    </div>
+                    {(() => {
+                      const complaint = String(order.problem_description || '').replace(/\s+/g, ' ').trim();
+                      if (!complaint) return null;
+                      return <div className="order-complaint mt-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[11px] font-black leading-relaxed text-amber-200">{complaint}</div>;
+                    })()}
+                    <div className="order-card-meta mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] font-bold text-slate-500">
+                      <span>#{order.order_number}</span>
+                      <span>·</span>
+                      <span>الفني: {order.technician && order.technician !== '-' ? order.technician : 'غير محدد'}</span>
+                      {order.address ? <><span>·</span><span className="truncate">{order.address}</span></> : null}
                     </div>
                     <div className="mt-4 pt-4 border-t border-slate-800 flex gap-2">
-                      {!isViewer && <a href={`tel:${order.phone}`} className="flex-1 bg-slate-800 text-white py-2 rounded-xl text-center text-[10px] font-bold">اتصال</a>}
+                      {!isViewer && <a href={`tel:${order.phone}`} className="flex-1 bg-blue-600 text-white py-2 rounded-xl text-center text-[10px] font-black">اتصال</a>}
+                      {!isViewer && <button type="button" onClick={() => sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`)} className="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-center text-[10px] font-black">واتساب</button>}
                       <a href={invoiceHref(order)} target="_blank" rel="noreferrer" className="flex-1 bg-orange-600/20 border border-orange-500/30 text-orange-300 py-2 rounded-xl text-center text-[10px] font-black hover:bg-orange-600 hover:text-white">فاتورة وتعديل</a>
 		                      {canEditDelete() && (
 	                        <button
