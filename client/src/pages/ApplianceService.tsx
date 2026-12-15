@@ -2,6 +2,7 @@ import SEO from "@/components/SEO";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BookingForm from "@/components/BookingForm";
+import { brandAppliancePages } from "./brandApplianceData";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, ChevronDown, Clock, Phone, ShieldCheck, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -217,7 +218,12 @@ export const applianceServices: Record<string, ApplianceServiceData> = {
 
 export default function ApplianceService({ service }: { service: ApplianceServiceData }) {
   const Icon = service.icon;
-  const brandLinks = BRANDS_BY_SERVICE[service.slug] ?? [];
+  const brandLinks = [
+    ...(BRANDS_BY_SERVICE[service.slug] ?? []),
+    ...brandAppliancePages
+      .filter((page) => page.applianceSlug === service.slug)
+      .map((page) => ({ name: `${page.appliance} ${page.brand}`, slug: page.slug })),
+  ];
   const schema = {
     "@context": "https://schema.org",
     "@type": "Service",
