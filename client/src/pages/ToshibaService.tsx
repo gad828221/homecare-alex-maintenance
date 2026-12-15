@@ -7,6 +7,22 @@ import Footer from "@/components/Footer";
 import BookingForm from "@/components/BookingForm";
 import { Star, CheckCircle, Zap, ShieldCheck, Clock, Award, Phone, MessageCircle, MapPin } from "lucide-react";
 
+const toshibaFaqs: { q: string; a: string }[] = [
+  { q: "مين بيصلح أجهزة توشيبا في الإسكندرية؟", a: "Maintenance Guide خدمة صيانة أجهزة منزلية مستقلة في الإسكندرية، وبتعمل صيانة أجهزة توشيبا بزيارة منزلية في كل مناطق المحافظة والساحل الشمالي. الطلبات بتتستقبل ٢٤ ساعة على 01278885772." },
+  { q: "بتصلحوا ثلاجات توشيبا؟", a: "أيوه، بنفحص ثلاجات توشيبا ونحدد سبب العطل قبل الإصلاح: التبريد، الفريزر، الديفروست، أو أي عطل في الدورة. وبنشرح نوع القطعة وتكلفتها قبل ما نبدأ." },
+  { q: "بتصلحوا غسالات توشيبا؟", a: "أيوه، بنفحص غسالات توشيبا الأوتوماتيك وفوق الأوتوماتيك: سحب الميه والصرف والعصر والاهتزاز ورسائل الخطأ، والفني بيحدد السبب بالفحص." },
+  { q: "بتصلحوا تكييفات توشيبا؟", a: "أيوه، بنعمل فحص وتنظيف وصيانة تكييفات توشيبا السبليت، وبنفحص سبب ضعف التبريد والتسريب قبل أي شحن فريون." },
+  { q: "قطع الغيار أصلية؟", a: "بنستخدم قطع أصلية أو بديلة حسب المتاح وحالة الجهاز، وبنوضح نوع القطعة وتكلفتها قبل الإصلاح عشان تقرر قبل ما نبدأ." },
+  { q: "إنتو وكيل توشيبا أو مركز معتمد؟", a: "لأ. إحنا متخصصين في أجهزة توشيبا، لكن Maintenance Guide خدمة صيانة مستقلة، ومش وكيل رسمي ولا مركز معتمد من توشيبا ولا من أي ماركة تانية." },
+  { q: "فيه ضمان على الإصلاح؟", a: "أيوه، مع كل إصلاح بتاخد شهادة ضمان رقمية، والمدة بتتحدد لكل حالة — ٦ شهور أو سنة — وبتتكتب على الشهادة بتاريخ البداية والانتهاء." },
+];
+
+const toshibaFaqSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: toshibaFaqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+
 export default function ToshibaService() {
   useEffect(() => {
     // Dynamic SEO Update - Policy Compliant
@@ -49,6 +65,7 @@ export default function ToshibaService() {
     <>
       <SEO title="صيانة توشيبا بالإسكندرية | إصلاح أجهزة Toshiba في المنزل" description="خدمة صيانة توشيبا في الإسكندرية لإصلاح الثلاجات والغسالات والتكييفات في المنزل. احجز موعدك وسنتواصل معك لتأكيد التفاصيل." keywords="صيانة توشيبا الإسكندرية, صيانة ثلاجة توشيبا, صيانة غسالة توشيبا, إصلاح توشيبا" />
       <div className="min-h-screen flex flex-col bg-white overflow-x-hidden">
+      <script type="application/ld+json">{JSON.stringify(toshibaFaqSchema)}</script>
       <Header />
 
       {/* HERO SECTION - GOOGLE ADS HIGH CONVERSION */}
@@ -209,6 +226,25 @@ export default function ToshibaService() {
               </span>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* TOSHIBA FAQ - GEO / AI ANSWER SECTION */}
+      <section className="py-20 bg-slate-50" aria-labelledby="toshiba-faq-heading">
+        <div className="container mx-auto px-4 max-w-4xl text-right">
+          <h2 id="toshiba-faq-heading" className="mb-3 text-3xl font-black text-slate-900 md:text-4xl">أسئلة الناس بتسألها عن صيانة توشيبا</h2>
+          <p className="mb-10 text-lg font-bold text-slate-600">إجابات مباشرة عن الأجهزة والماركة والضمان، ولو سؤالك مش موجود اتصل على 01278885772.</p>
+          <div className="space-y-7">
+            {toshibaFaqs.map((faq) => (
+              <div key={faq.q}>
+                <h3 className="mb-2 text-xl font-black text-slate-900">{faq.q}</h3>
+                <p className="text-lg font-bold leading-relaxed text-slate-600">{faq.a}</p>
+              </div>
+            ))}
+          </div>
+          <p className="mt-10 text-base font-bold leading-relaxed text-slate-600">
+            Maintenance Guide خدمة صيانة مستقلة، مش تابعة ولا ممثلة رسميًا لأي ماركة. بنستخدم قطع أصلية أو بديلة حسب الحالة، وبنوضح النوع والتكلفة قبل الإصلاح.
+          </p>
         </div>
       </section>
 
