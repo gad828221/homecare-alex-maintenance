@@ -57,6 +57,36 @@
   ],
   "redirects": [
     {
+      "source": "/air-conditioner-fresh",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-unionaire",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-tornado",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-toshiba",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-fresh",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-white-whale",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
       "source": "/agami-service",
       "destination": "/service-areas",
       "statusCode": 301
