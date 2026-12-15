@@ -161,6 +161,7 @@ export default function Footer() {
               <a href="/sidi-bishr-service" className="hover:text-orange-400 underline underline-offset-4">صيانة أجهزة منزلية في سيدي بشر</a>
               <a href="/articles/fridge-not-cooling" className="hover:text-orange-400 underline underline-offset-4">التلاجة مش بتبرد كويس؟ الأسباب وإمتى تحتاج فني</a>
               <a href="/articles/washer-not-draining" className="hover:text-orange-400 underline underline-offset-4">الغسالة مش بتصرف الميه؟ الأسباب وإمتى تحتاج فني</a>
+              <a href="/answers" className="hover:text-orange-400 underline underline-offset-4">أسئلة وأجوبة عن صيانة الأجهزة المنزلية</a>
             </div>
           </nav>
           <div className="text-center text-gray-400 text-sm mb-8">
