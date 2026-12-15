@@ -167,16 +167,16 @@ export default function Answers() {
       <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
       <Header />
       <main>
-        <section className="bg-slate-900 py-20 lg:py-28">
-          <div className="container mx-auto px-4 text-right">
+        <section className="bg-slate-900 py-16 lg:py-24">
+          <div className="container mx-auto max-w-5xl px-4 text-right">
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/20 px-4 py-2 font-black text-orange-200">
               <Wrench className="h-5 w-5" /> أسئلة وأجوبة
             </div>
-            <h1 className="mb-7 max-w-4xl text-4xl font-black leading-tight text-white md:text-6xl">
-              أسئلة الناس بتسألها<br />
-              <span className="text-orange-500">عن صيانة الأجهزة المنزلية في الإسكندرية</span>
+            <h1 className="mb-6 max-w-full text-[clamp(1.55rem,4vw,3rem)] font-black leading-[1.3] text-white [overflow-wrap:anywhere]">
+              <span className="block">أسئلة الناس بتسألها</span>
+              <span className="block text-orange-500">عن صيانة الأجهزة المنزلية في الإسكندرية</span>
             </h1>
-            <p className="max-w-3xl text-lg font-bold leading-relaxed text-slate-300 md:text-2xl">
+            <p className="max-w-3xl text-[clamp(1rem,1.7vw,1.35rem)] font-bold leading-relaxed text-slate-300">
               إجابات مباشرة عن الأجهزة والماركات، وتكلفة الكشف، وقطع الغيار، والضمان، والفروع، ومناطق الخدمة. لو سؤالك مش موجود، اتصل على 01278885772.
             </p>
           </div>
