@@ -1,6 +1,7 @@
 import SEO from "@/components/SEO";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import BookingForm from "@/components/BookingForm";
 import { MapPin, Phone, CheckCircle } from "lucide-react";
 import { applianceServices } from "./ApplianceService";
 
@@ -91,6 +92,15 @@ export default function AreaPage({ data, heroCta = true }: { data: AreaPageData;
             <h2 className="mb-6 text-center text-3xl font-black text-slate-900">الأجهزة اللي بنصلحها في {data.name}</h2>
             <nav aria-label={`خدمات الصيانة في ${data.name}`} className="mb-6 grid gap-4 sm:grid-cols-2">{Object.values(applianceServices).map((service) => <a key={service.slug} href={`/${service.slug}`} className="rounded-2xl border border-slate-200 bg-white p-5 text-lg font-black text-slate-900 underline decoration-orange-400 underline-offset-4 hover:border-orange-500 hover:text-orange-700">{service.shortTitle}</a>)}</nav>
             <p className="text-center text-lg font-bold text-slate-600">شوف كل <a href="/service-areas" className="font-black text-orange-700 underline underline-offset-4">مناطق خدمة الصيانة في الإسكندرية</a>.</p>
+          </div>
+        </section>
+        <section id="booking" className="bg-slate-50 py-16 scroll-mt-24">
+          <div className="container mx-auto px-4">
+            <h2 className="mb-4 text-center text-3xl font-black text-slate-900">احجز زيارة فني في {data.name}</h2>
+            <p className="mx-auto mb-7 max-w-2xl text-center font-bold leading-relaxed text-slate-600">ابعت بياناتك وهنكلمك لتأكيد المنطقة والموعد، وبنعرفك تكلفة الكشف قبل الزيارة.</p>
+            <div className="mx-auto max-w-2xl rounded-3xl bg-white p-2 shadow-2xl">
+              <BookingForm defaultService={`صيانة أجهزة منزلية في ${data.name}`} />
+            </div>
           </div>
         </section>
         <section className="bg-white py-16">
