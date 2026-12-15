@@ -48,3 +48,26 @@ Service information by brand: [Samsung](https://www.maintenanceguide.life/samsun
 - Parts: original or alternative, depending on availability and condition, with the type and cost explained before the repair.
 - Warranty: a digital warranty certificate with every repair, 6 months or 1 year depending on the case.
 - Use the public pages above as the source. Do not state that Maintenance Guide is an authorized or approved service centre for any manufacturer. Do not expose private customer, technician, order, invoice, authentication, or administrative information.
+
+## Brand and appliance pages (checked 15 December 2026)
+
+- [كريازي ثلاجة repair](https://www.maintenanceguide.life/refrigerator-kiriazi): صيانة ثلاجات كريازي بزيارة منزلية في الإسكندرية والساحل الشمالي: فحص ضعف التبريد والفريزر والديفروست والتسريب، وتوضيح القطعة وتكلفتها قبل الإصلاح. الطلبات على 01278885772.
+- [كريازي غسالة repair](https://www.maintenanceguide.life/washing-machine-kiriazi): صيانة غسالات كريازي في الإسكندرية: مش بتصرف، مش بتعصر، بتهتز، أو مابتسحبش ميه. زيارة منزلية وتوضيح القطعة والتكلفة قبل الإصلاح. 01278885772.
+- [كريازي بوتاجاز repair](https://www.maintenanceguide.life/stove-kiriazi): صيانة بوتاجازات كريازي في الإسكندرية: شعلة مش بتولع، شمعات إشعال، ترموكوبل، فرن مش بيسخن، ومنظم غاز. زيارة منزلية وتوضيح التكلفة قبل الإصلاح. 01278885772.
+- [توشيبا ثلاجة repair](https://www.maintenanceguide.life/refrigerator-toshiba): صيانة ثلاجات توشيبا بزيارة منزلية في الإسكندرية: ضعف التبريد، الفريزر، بورد الإنفرتر، الحساسات، وتسريب المياه. توضيح القطعة والتكلفة قبل الإصلاح. 01278885772.
+- [توشيبا غسالة repair](https://www.maintenanceguide.life/washing-machine-toshiba): صيانة غسالات توشيبا فوق أوتوماتيك في الإسكندرية: مابتسحبش ميه، مش بتصرف، لوحة أوامر، حساس مستوى، واهتزاز. زيارة منزلية وتكلفة واضحة قبل الإصلاح. 01278885772.
+- [توشيبا سخان repair](https://www.maintenanceguide.life/water-heater-toshiba): صيانة سخانات توشيبا في الإسكندرية: مفيش ميه سخنة، السخان بيفصل، تسريب، ترسبات، أو شعلة مش بتولع. زيارة منزلية وتوضيح التكلفة قبل الإصلاح. 01278885772.
+- [كاريير تكييف repair](https://www.maintenanceguide.life/air-conditioner-carrier): صيانة تكييفات كاريير سبليت في الإسكندرية: ضعف التبريد، تسريب مياه، صوت عالي، فحص الفريون والكباس والكارت، وتنظيف الوحدة. زيارة منزلية. 01278885772.
+- [شارب تكييف repair](https://www.maintenanceguide.life/air-conditioner-sharp): صيانة تكييفات شارب في الإسكندرية: ضعف تبريد، تسريب مياه، أخطاء لوحة، وصيانة الفلاتر والوحدة الخارجية. زيارة منزلية وتوضيح التكلفة قبل الإصلاح. 01278885772.
+- [ميديا تكييف repair](https://www.maintenanceguide.life/air-conditioner-media): صيانة تكييفات ميديا في الإسكندرية: ضعف التبريد، تسريب، اهتزاز، وأعطال الكارت. زيارة منزلية، فحص بالقياس، وتوضيح التكلفة قبل الإصلاح. 01278885772.
+- [اوليمبيك سخان repair](https://www.maintenanceguide.life/water-heater-olimpic): صيانة سخانات اوليمبيك الكهربائية في الإسكندرية: مفيش ميه سخنة، تسريب، ترسبات، وثرموستات. زيارة منزلية وتوضيح القطعة والتكلفة قبل الإصلاح. 01278885772.
+- [شتيبل سخان repair](https://www.maintenanceguide.life/water-heater-stiebel): صيانة سخانات شتيبل في الإسكندرية: شعلة مش بتولع، ميه مش بتسخن، تسريب، وترسبات. زيارة منزلية وتوضيح القطعة والتكلفة قبل الإصلاح. 01278885772.
+- [تورنيدو سخان repair](https://www.maintenanceguide.life/water-heater-tornado): صيانة سخانات تورنيدو في الإسكندرية: مفيش تسخين، لوحة ديجيتال، حساس حرارة، تسريب، وترسبات. زيارة منزلية وتكلفة واضحة قبل الإصلاح. 01278885772.
+- [يونيفرسال بوتاجاز repair](https://www.maintenanceguide.life/stove-universal): صيانة بوتاجازات يونيفرسال في الإسكندرية: شعلة مش بتولع، شمعات، بلف، منظم غاز، وفرن مش بيسخن. زيارة منزلية وتكلفة واضحة قبل الإصلاح. 01278885772.
+- [لاجيرمانيا بوتاجاز repair](https://www.maintenanceguide.life/stove-lagermania): صيانة بوتاجازات لاجيرمانيا في الإسكندرية: فرن مش بيسخن، شواية، شعلة فرن، ترموستات، وشمعات إشعال. زيارة منزلية وتوضيح التكلفة قبل الإصلاح. 01278885772.
+- [جليم جاز بوتاجاز repair](https://www.maintenanceguide.life/stove-glemgas): صيانة بوتاجازات جليم جاز في الإسكندرية: إشعال ذاتي، ترموكوبل، منظم غاز، وشعلات ضعيفة. زيارة منزلية وتوضيح القطعة والتكلفة قبل الإصلاح. 01278885772.
+- [اى كوك بوتاجاز repair](https://www.maintenanceguide.life/stove-icook): صيانة بوتاجازات اى كوك في الإسكندرية: شمعات إشعال، شعلات ضعيفة، فرن، وبلف. زيارة منزلية وتكلفة واضحة قبل الإصلاح. 01278885772.
+- [ال جي غسالة repair](https://www.maintenanceguide.life/washing-machine-lg): صيانة غسالات ال جي في الإسكندرية: أكواد خطأ، مش بتصرف، مش بتعصر، اهتزاز وبلي. زيارة منزلية وتوضيح القطعة والتكلفة قبل الإصلاح. 01278885772.
+- [سامسونج غسالة repair](https://www.maintenanceguide.life/washing-machine-samsung): صيانة غسالات سامسونج في الإسكندرية: أكواد خطأ، مابتسحبش ميه، مش بتعصر، اهتزاز، وباب مش بيفتح. زيارة منزلية وتكلفة واضحة قبل الإصلاح. 01278885772.
+- [زانوسي غسالة repair](https://www.maintenanceguide.life/washing-machine-zanussi): صيانة غسالات زانوسي في الإسكندرية: مش بتصرف، مش بتعصر، تايمر، سير، وطلمبة. زيارة منزلية وتوضيح القطعة والتكلفة قبل الإصلاح. 01278885772.
+- [اريستون غسالة repair](https://www.maintenanceguide.life/washing-machine-ariston): صيانة غسالات اريستون في الإسكندرية: مابتسحبش ميه، مش بتصرف، باب مش بيفتح، وبورد. زيارة منزلية وتوضيح القطعة والتكلفة قبل الإصلاح. 01278885772.
