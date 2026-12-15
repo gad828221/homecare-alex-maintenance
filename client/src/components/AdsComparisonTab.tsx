@@ -87,6 +87,16 @@ const CONVERSION_CARDS = [
   { id: 'calls', label: 'المكالمات', test: (name: string) => /واتس|whatsapp|اتصال/i.test(name) === false && /مكالم|هاتف|phone|call/i.test(name) },
 ];
 
+type AnalyticsSummary = {
+  available: true;
+  day: string;
+  activeUsers: number;
+  sessions: number;
+  engagementSecondsPerSession: number | null;
+  sources: { source: string; sessions: number }[];
+  events: { call_click: number; whatsapp_click: number; booking_submit: number };
+};
+
 type Note = { kind: 'warn' | 'info' | 'good'; text: string };
 
 export default function AdsComparisonTab({ userRole }: { userRole?: string | null }) {
@@ -94,6 +104,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   const [day, setDay] = useState(cairoToday());
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [analytics, setAnalytics] = useState<{day: string; data: AnalyticsSummary | null} | null>(null);
   const [tablesReady, setTablesReady] = useState(true);
   const [hourly, setHourly] = useState<any[]>([]);
   const [weekHourly, setWeekHourly] = useState<any[]>([]);
@@ -146,6 +157,28 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   }, [day, weekStart, range.startISO, range.endISO, weekRange.startISO]);
 
   useEffect(() => { if (canSee) void load(); }, [canSee, load]);
+
+  useEffect(() => {
+    if (!canSee) return;
+    const controller = new AbortController();
+    setAnalytics(null);
+    void (async () => {
+      let data: AnalyticsSummary | null = null;
+      try {
+        const { data: auth } = await supabase.auth.getSession();
+        if (auth.session && !controller.signal.aborted) {
+          const response = await fetch(`/api/analytics-summary?day=${encodeURIComponent(day)}`, {
+            headers: { Authorization: `Bearer ${auth.session.access_token}` }, signal: controller.signal,
+          });
+          const payload = response.ok ? await response.json() : null;
+          if (payload?.available === true && payload.day === day) data = payload;
+        }
+      } catch { /* An unconfigured or unavailable connection must not look like zero traffic. */ }
+      if (!controller.signal.aborted) setAnalytics({ day, data });
+    })();
+    return () => controller.abort();
+  }, [canSee, day]);
+  const analyticsForDay = analytics?.day === day ? analytics.data : null;
 
   const hasGoogle = hourly.length > 0 || conversions.length > 0;
   // فيه صفوف بالساعة جوه النافذة؟ لو لأ (بيانات يومية بس) بنعرض شرطة بدل صفر مضلل.
@@ -357,6 +390,26 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
           <p className="mt-1 text-[10px] font-bold text-slate-500">{hasGoogle ? `${fmt(totalImpressions)} ظهور · ${money(totalCost)}` : 'مفيش بيانات'}</p>
         </div>
       </div>
+
+      <section className={box} aria-label="زيارات الموقع من Google Analytics">
+        <h3 className="text-sm font-black text-white">زيارات الموقع من Google Analytics</h3>
+        <p className="mt-1 text-xs text-slate-400">كل مصادر الزيارات لليوم المحدد. الجلسات ونقرات الإعلانات مش نفس المقياس، والبيانات ممكن تتأخر ٢٤–٤٨ ساعة.</p>
+        {analytics?.day !== day ? <p className="mt-3 text-sm text-slate-300">جاري تحميل التحليلات…</p> : !analyticsForDay
+          ? <p className="mt-3 text-sm font-bold text-amber-300">غير متاح</p>
+          : <>
+            <dl className="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-3">
+              {[
+                ['مستخدمون نشطون', fmt(analyticsForDay.activeUsers)],
+                ['الجلسات', fmt(analyticsForDay.sessions)],
+                ['متوسط التفاعل لكل جلسة', analyticsForDay.engagementSecondsPerSession === null ? '—' : `${fmt(analyticsForDay.engagementSecondsPerSession)} ثانية`],
+                ['ضغطات الاتصال', fmt(analyticsForDay.events.call_click)],
+                ['ضغطات واتساب', fmt(analyticsForDay.events.whatsapp_click)],
+                ['إرسال الحجز', fmt(analyticsForDay.events.booking_submit)],
+              ].map(([label, value]) => <div key={label} className="rounded-lg bg-slate-950 p-2"><dt className="text-slate-400">{label}</dt><dd className="mt-1 font-black text-slate-100">{value}</dd></div>)}
+            </dl>
+            {analyticsForDay.sources.length > 0 && <div className="mt-3"><h4 className="text-xs font-bold text-slate-300">أهم مصادر الجلسات</h4><ul className="mt-1 grid gap-1 sm:grid-cols-2">{analyticsForDay.sources.map(row => <li key={row.source} className="flex justify-between gap-2 rounded bg-slate-950 px-2 py-1 text-xs text-slate-200"><bdi className="min-w-0 break-all">{row.source}</bdi><span>{fmt(row.sessions)}</span></li>)}</ul></div>}
+          </>}
+      </section>
 
       {conversionValues.unmatched.length > 0 && (
         <div className={`${box} text-xs font-bold text-slate-300`}>
