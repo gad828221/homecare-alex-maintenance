@@ -1522,9 +1522,15 @@ export default function ProtectedOrders() {
     const incomeToday = todayOrders.filter(o => o.status === 'completed').reduce((sum, o) => sum + (o.total_amount || 0), 0);
     const pendingCount = orders.filter(o => o.status === 'pending' || o.status === 'in-progress').length;
     const delayedCount = orders.filter(o => isDelayed(o)).length;
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const stillOpen = new Set(['pending', 'in-progress', 'in_progress', 'inspected', 'deferred', 'returned']);
+    const staleReminderCount = [...orders, ...archivedOrders].filter(order => {
+      const registeredAt = parseOrderDate(order.created_at);
+      return !order.deleted_at && stillOpen.has(String(order.status)) && registeredAt !== null && registeredAt.getTime() < sevenDaysAgo;
+    }).length;
     const noTechCount = orders.filter(o => !o.technician || o.technician === '-' || o.technician === '').length;
 
-    const message = `📊 *ملخص سير العمل اليومي* 📊\n━━━━━━━━━━━━━━━━━━━━━━\n📅 *التاريخ:* ${new Date().toLocaleDateString('ar-EG')}\n\n✅ *إحصائيات الإنجاز:* \n🔹 طلبات جديدة: ${todayOrders.length}\n🔹 طلبات مكتملة: ${completedToday}\n💰 إجمالي التحصيل: ${incomeToday.toLocaleString()} ج.م\n\n⚠️ *حالة الطلبات القائمة:* \n🔸 قيد العمل: ${pendingCount}\n🚨 طلبات متأخرة: ${delayedCount}\n👤 بدون فني: ${noTechCount}\n━━━━━━━━━━━━━━━━━━━━━━\n🚀 *نعمل معاً لتقديم أفضل خدمة عملاء.*`;
+    const message = `📊 *ملخص سير العمل اليومي* 📊\n━━━━━━━━━━━━━━━━━━━━━━\n📅 *التاريخ:* ${new Date().toLocaleDateString('ar-EG')}\n\n✅ *إحصائيات الإنجاز:* \n🔹 طلبات جديدة: ${todayOrders.length}\n🔹 طلبات مكتملة: ${completedToday}\n💰 إجمالي التحصيل: ${incomeToday.toLocaleString()} ج.م\n\n⚠️ *حالة الطلبات القائمة:* \n🔸 قيد العمل: ${pendingCount}\n🚨 طلبات متأخرة: ${delayedCount}\n👤 بدون فني: ${noTechCount}\n📌 أوردرات لسه مفتوحة بعد ٧ أيام: ${staleReminderCount} (للعلم فقط)\n━━━━━━━━━━━━━━━━━━━━━━\n🚀 *نعمل معاً لتقديم أفضل خدمة عملاء.*`;
 
     // إرسال Push أولًا حتى لا يتعطل التقرير إذا تأخر حفظ سجل الإشعارات.
     const signedInStaff = readAuthSession().user;

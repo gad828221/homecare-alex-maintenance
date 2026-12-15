@@ -1,0 +1,42 @@
+// Local only: npm install @electric-sql/pglite in a test environment.
+import { PGlite } from '@electric-sql/pglite';
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+const db = new PGlite();
+try {
+  await db.exec(`create role anon; create role authenticated; create role service_role;
+    create table orders(id integer primary key,order_number text,status text default 'pending',created_at timestamp,deleted_at timestamp,is_paid bool default false,invoice_approved bool default false,profit_added_to_cash bool default false,profit_distributed_to_partners bool default false,invoice_date date,receipt_updated_at timestamp,completed_at timestamp,actual_completion_date text,profit_added_date date,parts_used text,total_amount numeric default 0,expenses numeric default 0,parts_cost numeric default 0,transport_cost numeric default 0,net_amount numeric default 0,company_share numeric default 0,technician_share numeric default 0,inspection_amount numeric default 0,deposit_amount numeric default 0,technician_note text);
+    create table cash_ledger(id integer, related_order_id integer, description text, amount numeric);
+    create table device_receipts(order_id integer, order_number text);
+    insert into orders(id,order_number,created_at) select id,'MG-'||id,timezone('UTC',now())-interval '31 days' from generate_series(1,12) as id;
+    update orders set technician_note='  existing multiline'||chr(10)||'text  ' where id=1;
+    update orders set created_at=timezone('UTC',now())-interval '29 days' where id=2;
+    update orders set total_amount=200 where id=3;
+    update orders set deposit_amount=1 where id=4;
+    update orders set invoice_approved=true where id=5;
+    update orders set is_paid=true where id=6;
+    update orders set status='completed' where id=7;
+    update orders set parts_used='recorded parts' where id=8;
+    update orders set profit_added_to_cash=true where id=9;
+    insert into device_receipts values (10,'MG-10');
+    insert into cash_ledger values (1,null,'legacy entry: MG-11',0),(2,12,'linked entry',20);`);
+  const migration = await readFile(process.argv[2] ?? new URL('../db/stale-orders/01-install.sql', import.meta.url), 'utf8');
+  await db.exec(migration);
+  const run = (sql) => db.query(sql).then(res => res.rows);
+  const orderBefore = await run('select * from orders order by id');
+  const ledgerBefore = await run('select * from cash_ledger order by id');
+  const receiptsBefore = await run('select * from device_receipts');
+  assert.deepEqual(await run("select order_id from public.mg_stale_order_candidates(timezone('UTC',now()))"), [{order_id:1}]);
+  assert.deepEqual(await run('select * from orders order by id'), orderBefore);
+  await db.exec('set role authenticated');
+  await assert.rejects(run('select public.mg_cancel_stale_orders()'), /permission denied/);
+  await db.exec('reset role');
+  assert.deepEqual(await run('select order_id from public.mg_cancel_stale_orders()'), [{order_id:1}]);
+  assert.deepEqual(await run('select order_id from public.mg_cancel_stale_orders()'), []);
+  const after = await run('select * from orders order by id');
+  assert.deepEqual(after.slice(1), orderBefore.slice(1));
+  assert.deepEqual(after[0], {...orderBefore[0],status:'cancelled',technician_note:'  existing multiline\ntext  \nلم يتم الرد من قبل الفني — تم غلقها بواسطة مدير النظام'});
+  assert.deepEqual(await run('select * from cash_ledger order by id'), ledgerBefore);
+  assert.deepEqual(await run('select * from device_receipts'), receiptsBefore);
+  console.log('PASS: dry run, one eligible cancellation, 11 exclusions, note fidelity, repeated-run safety, ledger and receipt integrity, permission denial.');
+} finally { await db.close(); }
