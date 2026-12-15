@@ -2632,6 +2632,32 @@ export default function ProtectedOrders() {
     }
   };
 
+  // الأوردرات اللي بتتقفل بالقاعدة الآلية (٣٠ يوم بدون نشاط) — إعادة الفتح في خطوة واحدة.
+  const STALE_AUTO_CLOSE_MARKER = 'لا يوجد نشاط على الأوردر منذ ٣٠ يومًا — تم غلقها بواسطة مدير النظام';
+  const isAutoClosedStaleOrder = (order: any) => ['cancelled', 'canceled'].includes(String(order?.status || '').toLowerCase())
+    && String(order?.technician_note || '').includes(STALE_AUTO_CLOSE_MARKER);
+
+  const reopenAutoClosedOrder = async (order: any) => {
+    if (!canEditDelete()) return showToast('ليس لديك صلاحية', 'error');
+    const cleanedNote = String(order.technician_note || '')
+      .split('\n')
+      .filter((line) => line.trim() !== STALE_AUTO_CLOSE_MARKER)
+      .join('\n')
+      .trim();
+    try {
+      await fetchAPI(`orders?id=eq.${order.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'pending', technician_note: cleanedNote || null })
+      });
+      void addAuditLog('إعادة فتح أوردر مغلق آليًا', 'orders', order.id, order, { ...order, status: 'pending', technician_note: cleanedNote || null }, currentUser?.name || 'مدير النظام');
+      showToast('تمت إعادة فتح الأوردر', 'success');
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      showToast('تعذر إعادة فتح الأوردر', 'error');
+    }
+  };
+
   const pingTechnician = async (techName: string) => {
     if (!techName || techName === '-' || techName === '') {
       showToast("يرجى تعيين فني أولاً", "error");
@@ -5162,6 +5188,9 @@ ${trackingUrl}
 
                             {canEditDelete() && (
                               <button type="button" onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }} className="flex-1 h-9 bg-orange-600/20 hover:bg-orange-600 text-orange-300 hover:text-white rounded-lg text-[9px] font-black border border-orange-500/30 flex items-center justify-center gap-1.5 transition-all active:scale-95" title="تحويل الأوردر إلى فني آخر"><UserPlus size={14} /> تحويل لفني آخر</button>
+                            )}
+                            {canEditDelete() && isAutoClosedStaleOrder(order) && (
+                              <button type="button" onClick={() => void reopenAutoClosedOrder(order)} className="flex-1 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white rounded-lg text-[9px] font-black border border-emerald-500/30 flex items-center justify-center gap-1.5 transition-all active:scale-95" title="إرجاع الأوردر لحالة قيد الانتظار وإزالة سبب الإغلاق الآلي"><RotateCcw size={14} /> إعادة فتح</button>
                             )}
 	                            {order.status === 'completed' ? (
 	                              <button onClick={() => window.open(invoiceHref(order), '_blank')} className="flex-1 h-9 bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white rounded-lg text-[9px] font-black border border-blue-500/20 flex items-center justify-center gap-1.5 transition-all active:scale-95"><FileCheck size={14} /> فاتورة وتعديل</button>
