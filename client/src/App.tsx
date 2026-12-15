@@ -61,7 +61,7 @@ const NorthCoastService = lazy(() => import("./pages/NorthCoastService"));
 const ArticleWasherNotDraining = lazy(() => import("./pages/ArticleWasherNotDraining"));
 const ArticleFridgeNotCooling = lazy(() => import("./pages/ArticleFridgeNotCooling"));
 const StaffRuntime = lazy(() => import("./components/StaffRuntime"));
-import { brandAppliancePages } from "./pages/brandApplianceData";
+import { brandAppliancePages } from "./pages/brandApplianceIndex";
 const BrandApplianceRoute = lazy(() => import("./pages/BrandAppliancePage").then((m) => ({ default: m.BrandApplianceRoute })));
 
 function LoadingFallback() {
