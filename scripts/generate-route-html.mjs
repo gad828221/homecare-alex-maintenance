@@ -50,7 +50,7 @@ try {
   for (const route of routes) {
     await page.goto(origin + route, { waitUntil: 'networkidle0', timeout: 45000 });
     await page.waitForSelector('#root h1', { timeout: 20000 });
-    const noFormRoutes = new Set(['/service-areas', '/montaza-service', '/sidi-bishr-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/privacy']);
+    const noFormRoutes = new Set(['/service-areas', '/montaza-service', '/sidi-bishr-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/privacy', '/answers']);
     if (!noFormRoutes.has(route)) await page.waitForSelector('#root input, #root select', { timeout: 20000 });
     const snapshot = await page.evaluate(() => {
       const root = document.getElementById('root').cloneNode(true);
