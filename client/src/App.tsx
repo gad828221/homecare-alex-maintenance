@@ -26,6 +26,7 @@ const PUBLIC_PATHS = new Set([
   '/refrigerator-service', '/washing-machine-service', '/air-conditioner-service',
   '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/answers',
   ...brandAppliancePages.map((page) => `/${page.slug}`),
+  ...areaPages.map((page) => `/${page.slug}`),
 ]);
 
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -62,6 +63,8 @@ const ArticleWasherNotDraining = lazy(() => import("./pages/ArticleWasherNotDrai
 const ArticleFridgeNotCooling = lazy(() => import("./pages/ArticleFridgeNotCooling"));
 const StaffRuntime = lazy(() => import("./components/StaffRuntime"));
 import { brandAppliancePages } from "./pages/brandApplianceIndex";
+import { areaPages } from "./pages/areaPagesData";
+const AreaPageRoute = lazy(() => import("./pages/AreaPageRoute"));
 const BrandApplianceRoute = lazy(() => import("./pages/BrandAppliancePage").then((m) => ({ default: m.BrandApplianceRoute })));
 
 function LoadingFallback() {
@@ -108,6 +111,9 @@ function Router() {
         <Route path="/answers" component={Answers} />
         {brandAppliancePages.map((page) => (
           <Route key={page.slug} path={`/${page.slug}`} component={BrandApplianceRoute} />
+        ))}
+        {areaPages.map((page) => (
+          <Route key={page.slug} path={`/${page.slug}`} component={AreaPageRoute} />
         ))}
         <Route path="/orders" component={ProtectedOrders} />
         <Route path="/login" component={Login} />
