@@ -268,8 +268,8 @@ function AppContent() {
 
   // إخفاء أزرار الاتصال في صفحات الإدارة والعمل
   const hideFloatingButtons = [
-    "/orders", "/tech-portal", "/data-entry", "/login"
-  ].includes(currentPath);
+    "/orders", "/tech-portal", "/data-entry", "/login", "/answers"
+  ].includes(currentPath.replace(/\/+$/, "") || "/");
 
   return (
     <>
