@@ -159,6 +159,7 @@ export default function Footer() {
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
               <a href="/montaza-service" className="hover:text-orange-400 underline underline-offset-4">صيانة أجهزة منزلية في المنتزه</a>
               <a href="/sidi-bishr-service" className="hover:text-orange-400 underline underline-offset-4">صيانة أجهزة منزلية في سيدي بشر</a>
+              <a href="/north-coast-service" className="hover:text-orange-400 underline underline-offset-4">صيانة أجهزة منزلية في الساحل الشمالي</a>
               <a href="/articles/fridge-not-cooling" className="hover:text-orange-400 underline underline-offset-4">التلاجة مش بتبرد كويس؟ الأسباب وإمتى تحتاج فني</a>
               <a href="/articles/washer-not-draining" className="hover:text-orange-400 underline underline-offset-4">الغسالة مش بتصرف الميه؟ الأسباب وإمتى تحتاج فني</a>
               <a href="/answers" className="hover:text-orange-400 underline underline-offset-4">أسئلة وأجوبة عن صيانة الأجهزة المنزلية</a>
