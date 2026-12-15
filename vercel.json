@@ -57,6 +57,11 @@
   ],
   "redirects": [
     {
+      "source": "/stove-toshiba",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
       "source": "/air-conditioner-fresh",
       "destination": "/air-conditioner-service",
       "statusCode": 301
