@@ -24,7 +24,8 @@ const PUBLIC_PATHS = new Set([
   '/fresh-service', '/white-whale-service', '/ariston-service',
   '/beko-service', '/hoover-service', '/indesit-service',
   '/refrigerator-service', '/washing-machine-service', '/air-conditioner-service',
-  '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/answers'
+  '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/answers',
+  ...brandAppliancePages.map((page) => `/${page.slug}`),
 ]);
 
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -60,6 +61,8 @@ const NorthCoastService = lazy(() => import("./pages/NorthCoastService"));
 const ArticleWasherNotDraining = lazy(() => import("./pages/ArticleWasherNotDraining"));
 const ArticleFridgeNotCooling = lazy(() => import("./pages/ArticleFridgeNotCooling"));
 const StaffRuntime = lazy(() => import("./components/StaffRuntime"));
+import { brandAppliancePages } from "./pages/brandApplianceData";
+const BrandApplianceRoute = lazy(() => import("./pages/BrandAppliancePage").then((m) => ({ default: m.BrandApplianceRoute })));
 
 function LoadingFallback() {
   return (
@@ -103,6 +106,9 @@ function Router() {
         <Route path="/articles/washer-not-draining" component={ArticleWasherNotDraining} />
         <Route path="/articles/fridge-not-cooling" component={ArticleFridgeNotCooling} />
         <Route path="/answers" component={Answers} />
+        {brandAppliancePages.map((page) => (
+          <Route key={page.slug} path={`/${page.slug}`} component={BrandApplianceRoute} />
+        ))}
         <Route path="/orders" component={ProtectedOrders} />
         <Route path="/login" component={Login} />
         <Route path="/tech-portal" component={TechPortal} />
