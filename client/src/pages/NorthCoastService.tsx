@@ -24,5 +24,5 @@ const data: AreaPageData = {
 };
 
 export default function NorthCoastService() {
-  return <AreaPage data={data} />;
+  return <AreaPage data={data} heroCta />;
 }
