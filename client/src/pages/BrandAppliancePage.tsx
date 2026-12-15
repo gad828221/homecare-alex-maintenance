@@ -3,7 +3,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BookingForm from "@/components/BookingForm";
 import { CheckCircle, ChevronDown, Clock, MapPin, Phone, ShieldCheck, Wrench } from "lucide-react";
-import { brandAppliancePages, type BrandApplianceData } from "./brandApplianceData";
+import { brandAppliancePages } from "./brandApplianceIndex";
+import type { BrandApplianceData } from "./brandApplianceData";
 
 const SITE = "https://www.maintenanceguide.life";
 
