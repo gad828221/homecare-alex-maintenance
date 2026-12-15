@@ -24,7 +24,7 @@ const PUBLIC_PATHS = new Set([
   '/fresh-service', '/white-whale-service', '/ariston-service',
   '/beko-service', '/hoover-service', '/indesit-service',
   '/refrigerator-service', '/washing-machine-service', '/air-conditioner-service',
-  '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling'
+  '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/answers'
 ]);
 
 const Privacy = lazy(() => import("./pages/Privacy"));
@@ -53,6 +53,7 @@ const HooverService = lazy(() => import("./pages/HooverService"));
 const IndesitService = lazy(() => import("./pages/IndesitService"));
 const ApplianceServiceRoute = lazy(() => import("./pages/ApplianceServiceRoute"));
 const ServiceAreas = lazy(() => import("./pages/ServiceAreas"));
+const Answers = lazy(() => import("./pages/Answers"));
 const MontazaService = lazy(() => import("./pages/MontazaService"));
 const SidiBishrService = lazy(() => import("./pages/SidiBishrService"));
 const ArticleWasherNotDraining = lazy(() => import("./pages/ArticleWasherNotDraining"));
@@ -99,6 +100,7 @@ function Router() {
         <Route path="/sidi-bishr-service" component={SidiBishrService} />
         <Route path="/articles/washer-not-draining" component={ArticleWasherNotDraining} />
         <Route path="/articles/fridge-not-cooling" component={ArticleFridgeNotCooling} />
+        <Route path="/answers" component={Answers} />
         <Route path="/orders" component={ProtectedOrders} />
         <Route path="/login" component={Login} />
         <Route path="/tech-portal" component={TechPortal} />
@@ -266,8 +268,8 @@ function AppContent() {
 
   // إخفاء أزرار الاتصال في صفحات الإدارة والعمل
   const hideFloatingButtons = [
-    "/orders", "/tech-portal", "/data-entry", "/login"
-  ].includes(currentPath);
+    "/orders", "/tech-portal", "/data-entry", "/login", "/answers"
+  ].includes(currentPath.replace(/\/+$/, "") || "/");
 
   return (
     <>
