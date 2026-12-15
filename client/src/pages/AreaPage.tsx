@@ -19,7 +19,7 @@ export interface AreaPageData {
   faqs: { q: string; a: string }[];
 }
 
-export default function AreaPage({ data }: { data: AreaPageData }) {
+export default function AreaPage({ data, heroCta = false }: { data: AreaPageData; heroCta?: boolean }) {
   const url = `https://www.maintenanceguide.life/${data.slug}`;
   const services = Object.values(applianceServices).map((service) => ({
     "@type": "Service",
@@ -65,6 +65,12 @@ export default function AreaPage({ data }: { data: AreaPageData }) {
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/20 px-4 py-2 font-black text-orange-200"><MapPin className="h-5 w-5" /> خدمة منزلية في {data.name}</div>
             <h1 className="mb-7 max-w-4xl text-4xl font-black leading-tight text-white md:text-6xl">{data.h1a}<br /><span className="text-orange-500">{data.h1b}</span></h1>
             <p className="max-w-3xl text-lg font-bold leading-relaxed text-slate-300 md:text-2xl">{data.intro}</p>
+            {heroCta && (
+              <div className="mt-8 flex flex-wrap gap-4">
+                <a href="/#booking-form" className="inline-flex items-center justify-center rounded-2xl bg-orange-600 px-8 py-5 text-lg font-black text-white shadow-xl hover:bg-orange-700">احجز فني الآن</a>
+                <a href="tel:01278885772" className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-white/20 bg-white/10 px-8 py-5 text-lg font-black text-white hover:bg-white/20"><Phone className="h-5 w-5" /> اتصل الآن</a>
+              </div>
+            )}
           </div>
         </section>
         <section className="bg-slate-50 py-16">
