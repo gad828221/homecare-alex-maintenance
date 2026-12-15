@@ -2,7 +2,7 @@ import SEO from "@/components/SEO";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BookingForm from "@/components/BookingForm";
-import { brandAppliancePages } from "./brandApplianceData";
+import { brandAppliancePages } from "./brandApplianceIndex";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, ChevronDown, Clock, Phone, ShieldCheck, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
