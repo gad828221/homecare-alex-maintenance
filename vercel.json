@@ -1,7 +1,13 @@
 {
   "crons": [
-    { "path": "/api/technician-inactivity", "schedule": "0 3 * * *" },
-    { "path": "/api/weekly-financial-report", "schedule": "0 17 * * 4" }
+    {
+      "path": "/api/technician-inactivity",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/weekly-financial-report",
+      "schedule": "0 17 * * 4"
+    }
   ],
   "headers": [
     {
@@ -51,6 +57,206 @@
   ],
   "redirects": [
     {
+      "source": "/refrigerator-smouha",
+      "destination": "/refrigerator-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/refrigerator-sidi-gaber",
+      "destination": "/refrigerator-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/refrigerator-agami",
+      "destination": "/refrigerator-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/refrigerator-mandara",
+      "destination": "/refrigerator-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/refrigerator-san-stefano",
+      "destination": "/refrigerator-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/refrigerator-cleopatra",
+      "destination": "/refrigerator-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/refrigerator-miami",
+      "destination": "/refrigerator-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/refrigerator-asafra",
+      "destination": "/refrigerator-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-smouha",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-sidi-gaber",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-agami",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-mandara",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-san-stefano",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-cleopatra",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-miami",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/washing-machine-asafra",
+      "destination": "/washing-machine-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-smouha",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-sidi-gaber",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-agami",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-mandara",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-san-stefano",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-cleopatra",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-miami",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/air-conditioner-asafra",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-smouha",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-sidi-gaber",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-agami",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-mandara",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-san-stefano",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-cleopatra",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-miami",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-asafra",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-smouha",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-sidi-gaber",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-agami",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-mandara",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-san-stefano",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-cleopatra",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-miami",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-asafra",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
       "source": "/:path((?!api/).+)/",
       "destination": "/:path",
       "permanent": true
@@ -63,4 +269,3 @@
     }
   ]
 }
-
