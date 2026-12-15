@@ -19,6 +19,7 @@
 - [Questions and answers](https://www.maintenanceguide.life/answers): direct answers to the questions customers ask most, including who repairs washing machines in Alexandria, which appliances and brands are covered, diagnosis cost, spare parts, warranty, branches, and service areas.
 - [Service areas](https://www.maintenanceguide.life/service-areas): the Alexandria districts covered, including Smouha, Sidi Gaber, Sidi Bishr, Loran, San Stefano, Miami, Asafra, Mandara, Montaza, Agami, Moharam Bek, Raml Station, Cleopatra, Camp Caesar, Rushdy, Fleming, Ibrahimia, Manshia and Maamoura.
 - [Montaza service](https://www.maintenanceguide.life/montaza-service) · [Sidi Bishr service](https://www.maintenanceguide.life/sidi-bishr-service): area pages for east Alexandria.
+- [North Coast service](https://www.maintenanceguide.life/north-coast-service): home visits along the North Coast, including El Alamein, Marina, Sidi Abdel Rahman, Ras El Hekma and Dabaa.
 
 ## Services
 
