@@ -97,6 +97,11 @@ type FollowUpData = {
 };
 const EMPTY_FOLLOW_UP: FollowUpData = { stage: 'new', nextAction: '', followUpDate: '', blocker: '', owner: '' };
 const FOLLOW_UP_MARKER = 'بيانات المتابعة:';
+// حماية تكرار أرباح الأوردر: القيد الحقيقي في قاعدة البيانات (trigger على cash_ledger)
+// بيرفض أي قيد أرباح تاني لنفس الأوردر، والرسالة دي بقت تظهر للمستخدم زي ما هي.
+const DUPLICATE_ORDER_PROFIT_MESSAGE = 'أرباح الأوردر ده مسجلة بالفعل';
+const isDuplicateOrderProfitError = (err: unknown) => String((err as any)?.message || err || '').includes(DUPLICATE_ORDER_PROFIT_MESSAGE);
+
 const getFollowUpData = (adminNotes: any): FollowUpData => {
   const text = String(adminNotes || '');
   const match = text.match(/\[بيانات المتابعة:\s*(\{.*?\})\]/);
@@ -1716,7 +1721,10 @@ export default function ProtectedOrders() {
       await addNotification(editingCash ? 'تعديل حركة خزنة' : 'إضافة حركة خزنة', `تم ${editingCash ? 'تعديل' : 'إضافة'} حركة ${cashForm.type} بقيمة ${amount} ج.م`);
       setShowCashModal(false); setEditingCash(null); setCashForm({ type: 'expense', amount: 0, description: '', date: new Date().toISOString().split('T')[0], category: '' });
       fetchCashLedger();
-    } catch (err) { console.error(err); }
+    } catch (err) {
+      console.error(err);
+      showToast(isDuplicateOrderProfitError(err) ? DUPLICATE_ORDER_PROFIT_MESSAGE : 'تعذر حفظ حركة الخزنة', 'error');
+    }
   };
 
   const deleteCashEntry = async (id: number) => {
@@ -1810,7 +1818,7 @@ export default function ProtectedOrders() {
       return true;
     } catch (err: any) {
       console.error('فشل إضافة أرباح الأوردر للخزنة:', err);
-      showToast('تعذر اعتماد ربح الأوردر للخزنة؛ لم تكتمل العملية', 'error');
+      showToast(isDuplicateOrderProfitError(err) ? DUPLICATE_ORDER_PROFIT_MESSAGE : 'تعذر اعتماد ربح الأوردر للخزنة؛ لم تكتمل العملية', 'error');
       return false;
     } finally {
       cashProfitLocksRef.current.delete(orderId);
