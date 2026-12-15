@@ -57,6 +57,56 @@
   ],
   "redirects": [
     {
+      "source": "/agami-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/cleopatra-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/miami-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/asafra-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/abu-qir-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/dakheila-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/ganaklis-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/moharam-bek-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/attarin-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
+      "source": "/manshia-service",
+      "destination": "/service-areas",
+      "statusCode": 301
+    },
+    {
       "source": "/refrigerator-smouha",
       "destination": "/refrigerator-service",
       "statusCode": 301
