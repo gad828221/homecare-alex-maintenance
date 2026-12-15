@@ -1522,9 +1522,15 @@ export default function ProtectedOrders() {
     const incomeToday = todayOrders.filter(o => o.status === 'completed').reduce((sum, o) => sum + (o.total_amount || 0), 0);
     const pendingCount = orders.filter(o => o.status === 'pending' || o.status === 'in-progress').length;
     const delayedCount = orders.filter(o => isDelayed(o)).length;
+    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const stillOpen = new Set(['pending', 'in-progress', 'in_progress', 'inspected', 'deferred', 'returned']);
+    const staleReminderCount = [...orders, ...archivedOrders].filter(order => {
+      const registeredAt = parseOrderDate(order.created_at);
+      return !order.deleted_at && stillOpen.has(String(order.status)) && registeredAt !== null && registeredAt.getTime() < sevenDaysAgo;
+    }).length;
     const noTechCount = orders.filter(o => !o.technician || o.technician === '-' || o.technician === '').length;
 
-    const message = `📊 *ملخص سير العمل اليومي* 📊\n━━━━━━━━━━━━━━━━━━━━━━\n📅 *التاريخ:* ${new Date().toLocaleDateString('ar-EG')}\n\n✅ *إحصائيات الإنجاز:* \n🔹 طلبات جديدة: ${todayOrders.length}\n🔹 طلبات مكتملة: ${completedToday}\n💰 إجمالي التحصيل: ${incomeToday.toLocaleString()} ج.م\n\n⚠️ *حالة الطلبات القائمة:* \n🔸 قيد العمل: ${pendingCount}\n🚨 طلبات متأخرة: ${delayedCount}\n👤 بدون فني: ${noTechCount}\n━━━━━━━━━━━━━━━━━━━━━━\n🚀 *نعمل معاً لتقديم أفضل خدمة عملاء.*`;
+    const message = `📊 *ملخص سير العمل اليومي* 📊\n━━━━━━━━━━━━━━━━━━━━━━\n📅 *التاريخ:* ${new Date().toLocaleDateString('ar-EG')}\n\n✅ *إحصائيات الإنجاز:* \n🔹 طلبات جديدة: ${todayOrders.length}\n🔹 طلبات مكتملة: ${completedToday}\n💰 إجمالي التحصيل: ${incomeToday.toLocaleString()} ج.م\n\n⚠️ *حالة الطلبات القائمة:* \n🔸 قيد العمل: ${pendingCount}\n🚨 طلبات متأخرة: ${delayedCount}\n👤 بدون فني: ${noTechCount}\n📌 أوردرات لسه مفتوحة بعد ٧ أيام: ${staleReminderCount} (للعلم فقط)\n━━━━━━━━━━━━━━━━━━━━━━\n🚀 *نعمل معاً لتقديم أفضل خدمة عملاء.*`;
 
     // إرسال Push أولًا حتى لا يتعطل التقرير إذا تأخر حفظ سجل الإشعارات.
     const signedInStaff = readAuthSession().user;
@@ -2623,6 +2629,32 @@ export default function ProtectedOrders() {
       showToast('تعذر إخفاء بعض الأوردرات القديمة', 'error');
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // الأوردرات اللي بتتقفل بالقاعدة الآلية (٣٠ يوم بدون نشاط) — إعادة الفتح في خطوة واحدة.
+  const STALE_AUTO_CLOSE_MARKER = 'لا يوجد نشاط على الأوردر منذ ٣٠ يومًا — تم غلقها بواسطة مدير النظام';
+  const isAutoClosedStaleOrder = (order: any) => ['cancelled', 'canceled'].includes(String(order?.status || '').toLowerCase())
+    && String(order?.technician_note || '').includes(STALE_AUTO_CLOSE_MARKER);
+
+  const reopenAutoClosedOrder = async (order: any) => {
+    if (!canEditDelete()) return showToast('ليس لديك صلاحية', 'error');
+    const cleanedNote = String(order.technician_note || '')
+      .split('\n')
+      .filter((line) => line.trim() !== STALE_AUTO_CLOSE_MARKER)
+      .join('\n')
+      .trim();
+    try {
+      await fetchAPI(`orders?id=eq.${order.id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: 'pending', technician_note: cleanedNote || null })
+      });
+      void addAuditLog('إعادة فتح أوردر مغلق آليًا', 'orders', order.id, order, { ...order, status: 'pending', technician_note: cleanedNote || null }, currentUser?.name || 'مدير النظام');
+      showToast('تمت إعادة فتح الأوردر', 'success');
+      fetchData();
+    } catch (err) {
+      console.error(err);
+      showToast('تعذر إعادة فتح الأوردر', 'error');
     }
   };
 
@@ -5156,6 +5188,9 @@ ${trackingUrl}
 
                             {canEditDelete() && (
                               <button type="button" onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }} className="flex-1 h-9 bg-orange-600/20 hover:bg-orange-600 text-orange-300 hover:text-white rounded-lg text-[9px] font-black border border-orange-500/30 flex items-center justify-center gap-1.5 transition-all active:scale-95" title="تحويل الأوردر إلى فني آخر"><UserPlus size={14} /> تحويل لفني آخر</button>
+                            )}
+                            {canEditDelete() && isAutoClosedStaleOrder(order) && (
+                              <button type="button" onClick={() => void reopenAutoClosedOrder(order)} className="flex-1 h-9 bg-emerald-600/20 hover:bg-emerald-600 text-emerald-300 hover:text-white rounded-lg text-[9px] font-black border border-emerald-500/30 flex items-center justify-center gap-1.5 transition-all active:scale-95" title="إرجاع الأوردر لحالة قيد الانتظار وإزالة سبب الإغلاق الآلي"><RotateCcw size={14} /> إعادة فتح</button>
                             )}
 	                            {order.status === 'completed' ? (
 	                              <button onClick={() => window.open(invoiceHref(order), '_blank')} className="flex-1 h-9 bg-blue-600/20 hover:bg-blue-600 text-blue-400 hover:text-white rounded-lg text-[9px] font-black border border-blue-500/20 flex items-center justify-center gap-1.5 transition-all active:scale-95"><FileCheck size={14} /> فاتورة وتعديل</button>
