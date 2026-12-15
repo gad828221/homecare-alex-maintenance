@@ -19,7 +19,7 @@ export interface AreaPageData {
   faqs: { q: string; a: string }[];
 }
 
-export default function AreaPage({ data, heroCta = false }: { data: AreaPageData; heroCta?: boolean }) {
+export default function AreaPage({ data, heroCta = true }: { data: AreaPageData; heroCta?: boolean }) {
   const url = `https://www.maintenanceguide.life/${data.slug}`;
   const services = Object.values(applianceServices).map((service) => ({
     "@type": "Service",
