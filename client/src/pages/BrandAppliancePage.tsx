@@ -1,0 +1,165 @@
+import SEO from "@/components/SEO";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import BookingForm from "@/components/BookingForm";
+import { CheckCircle, ChevronDown, Clock, MapPin, Phone, ShieldCheck, Wrench } from "lucide-react";
+import { brandAppliancePages, type BrandApplianceData } from "./brandApplianceData";
+
+const SITE = "https://www.maintenanceguide.life";
+
+export default function BrandAppliancePage({ page }: { page: BrandApplianceData }) {
+  const url = `${SITE}/${page.slug}`;
+  const serviceSchema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: `${page.appliance} ${page.brand} — صيانة في الإسكندرية`,
+    serviceType: "Appliance Repair Service",
+    provider: { "@id": `${SITE}/#business` },
+    areaServed: [
+      { "@type": "City", name: "Alexandria" },
+      { "@type": "Place", name: "North Coast, Egypt" },
+    ],
+    description: page.description,
+    url,
+    mainEntityOfPage: url,
+  };
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: page.faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.q,
+      acceptedAnswer: { "@type": "Answer", text: faq.a },
+    })),
+  };
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: page.applianceLabel, item: `${SITE}/${page.applianceSlug}` },
+      { "@type": "ListItem", position: 3, name: `${page.appliance} ${page.brand}`, item: url },
+    ],
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-white" dir="rtl">
+      <SEO title={page.title} description={page.description} keywords={`صيانة ${page.appliance} ${page.brand} الإسكندرية, تصليح ${page.appliance} ${page.brand}, فني ${page.appliance} ${page.brand}`} />
+      <script type="application/ld+json">{JSON.stringify(serviceSchema)}</script>
+      <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+      <script type="application/ld+json">{JSON.stringify(breadcrumbSchema)}</script>
+      <Header />
+      <main>
+        <section className="bg-slate-900 py-20 lg:py-28">
+          <div className="container mx-auto px-4 text-right">
+            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/20 px-4 py-2 font-black text-orange-200">
+              <MapPin className="h-5 w-5" /> {page.appliance} {page.brand} — خدمة منزلية
+            </div>
+            <h1 className="mb-7 max-w-4xl text-4xl font-black leading-tight text-white md:text-6xl">
+              {page.h1a}<br /><span className="text-orange-500">{page.h1b}</span>
+            </h1>
+            <p className="mb-8 max-w-3xl text-lg font-bold leading-relaxed text-slate-300 md:text-2xl">{page.intro}</p>
+            <div className="mt-2 flex flex-wrap gap-4">
+              <a href="#booking" className="inline-flex items-center justify-center rounded-2xl bg-orange-600 px-8 py-5 text-lg font-black text-white shadow-xl hover:bg-orange-700">احجز فني الآن</a>
+              <a href="tel:01278885772" className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-white/20 bg-white/10 px-8 py-5 text-lg font-black text-white hover:bg-white/20"><Phone className="h-5 w-5" /> اتصل الآن</a>
+            </div>
+            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-black text-orange-100 md:text-base">
+              <span className="inline-flex items-center gap-2"><ShieldCheck className="h-5 w-5 shrink-0 text-orange-400" /> ضمان ٦ شهور على الإصلاح (سنة في حالات)</span>
+              <span className="inline-flex items-center gap-2"><Wrench className="h-5 w-5 shrink-0 text-orange-400" /> قطع غيار أصلية أو بديلة</span>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white py-16">
+          <div className="container mx-auto max-w-4xl px-4 text-right">
+            <h2 className="mb-5 text-3xl font-black text-slate-900">الفحص في {page.appliance} {page.brand} بيبدأ منين؟</h2>
+            <p className="text-lg font-bold leading-relaxed text-slate-600">{page.angle}</p>
+          </div>
+        </section>
+
+        <section className="bg-slate-50 py-16">
+          <div className="container mx-auto px-4">
+            <h2 className="mb-8 text-center text-3xl font-black text-slate-900">أعطال {page.appliance} {page.brand} اللي بنشوفها</h2>
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {page.faults.map((fault) => (
+                <div key={fault.title} className="rounded-3xl bg-white p-6 text-right shadow-lg shadow-slate-200/50">
+                  <CheckCircle className="mb-3 h-7 w-7 text-orange-600" />
+                  <h3 className="mb-2 text-lg font-black leading-relaxed text-slate-900">{fault.title}</h3>
+                  <p className="font-bold leading-relaxed text-slate-600">{fault.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-white py-16">
+          <div className="container mx-auto max-w-4xl px-4 text-right">
+            <h2 className="mb-6 text-3xl font-black text-slate-900">طريقة الشغل خطوة بخطوة</h2>
+            <ol className="space-y-4">
+              {page.steps.map((step, index) => (
+                <li key={step} className="flex items-start gap-4 rounded-2xl bg-slate-50 p-5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-600 font-black text-white">{index + 1}</span>
+                  <span className="text-lg font-bold leading-relaxed text-slate-700">{step}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-8 grid gap-4 sm:grid-cols-3">
+              <div className="rounded-2xl border border-slate-200 p-5 text-center"><Clock className="mx-auto mb-2 h-7 w-7 text-orange-600" /><p className="font-black text-slate-900">حجز سريع</p><p className="font-bold text-slate-600">نتواصل لتأكيد الموعد</p></div>
+              <div className="rounded-2xl border border-slate-200 p-5 text-center"><ShieldCheck className="mx-auto mb-2 h-7 w-7 text-orange-600" /><p className="font-black text-slate-900">ضمان مكتوب</p><p className="font-bold text-slate-600">شهادة رقمية بعد الإصلاح</p></div>
+              <div className="rounded-2xl border border-slate-200 p-5 text-center"><Wrench className="mx-auto mb-2 h-7 w-7 text-orange-600" /><p className="font-black text-slate-900">قطعة واضحة</p><p className="font-bold text-slate-600">نوعها وتكلفتها قبل البدء</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-slate-50 py-14">
+          <div className="container mx-auto max-w-4xl px-4 text-right">
+            <h2 className="mb-4 text-2xl font-black text-slate-900">صفحات بتفيدك قبل الحجز</h2>
+            <ul className="space-y-3 text-lg font-bold leading-relaxed text-slate-700">
+              <li>كل تفاصيل <a href={`/${page.applianceSlug}`} className="font-black text-orange-700 underline underline-offset-4">{page.applianceLabel} في الإسكندرية</a> والأعطال اللي بنعالجها.</li>
+              <li>أجوبة سريعة لأكتر الأسئلة تكرارًا في <a href="/answers" className="font-black text-orange-700 underline underline-offset-4">صفحة الأسئلة والأجوبة</a>.</li>
+              <li>المناطق اللي بنوصلها في <a href="/service-areas" className="font-black text-orange-700 underline underline-offset-4">مناطق خدمة الصيانة</a>، بما فيها <a href="/montaza-service" className="font-black text-orange-700 underline underline-offset-4">المنتزه</a> و<a href="/sidi-bishr-service" className="font-black text-orange-700 underline underline-offset-4">سيدي بشر</a> و<a href="/north-coast-service" className="font-black text-orange-700 underline underline-offset-4">الساحل الشمالي</a>.</li>
+              <li>لو الجهاز ماركة تانية، ابدأ من صفحة الجهاز وهتلاقي الماركات اللي بنشتغل عليها.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section className="bg-white py-16">
+          <div className="container mx-auto px-4">
+            <div className="mx-auto max-w-3xl">
+              <h2 className="mb-8 text-center text-3xl font-black text-slate-900">أسئلة شائعة عن {page.appliance} {page.brand}</h2>
+              <div className="space-y-4">
+                {page.faqs.map((faq) => (
+                  <details key={faq.q} className="group rounded-2xl bg-slate-50 p-5 shadow-sm">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-lg font-black text-slate-900 [&::-webkit-details-marker]:hidden">
+                      <span>{faq.q}</span>
+                      <ChevronDown className="h-5 w-5 shrink-0 text-orange-600 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+                    </summary>
+                    <p className="mt-3 leading-8 font-bold text-slate-600">{faq.a}</p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="booking" className="bg-slate-50 py-16 scroll-mt-24 md:py-20">
+          <div className="container mx-auto px-4">
+            <h2 className="mb-4 text-center text-3xl font-black text-slate-900 md:text-4xl">احجز {page.appliance} {page.brand} الآن</h2>
+            <p className="mx-auto mb-7 max-w-2xl text-center font-bold leading-relaxed text-slate-600">أرسل بياناتك وسنتواصل معك لتأكيد المنطقة والموعد والتفاصيل قبل بدء الإصلاح.</p>
+            <div className="mx-auto max-w-2xl rounded-3xl bg-white p-2 shadow-2xl">
+              <BookingForm defaultService={`صيانة ${page.appliance} ${page.brand}`} />
+            </div>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+export function BrandApplianceRoute({ slug }: { slug?: string }) {
+  const key = slug || (typeof window === "undefined" ? "" : window.location.pathname.replace(/^\//, "").replace(/\/$/, ""));
+  const page = brandAppliancePages.find((entry) => entry.slug === key);
+  if (!page) return null;
+  return <BrandAppliancePage page={page} />;
+}
