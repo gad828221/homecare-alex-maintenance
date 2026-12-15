@@ -18,6 +18,7 @@ export interface AreaPageData {
   branchTitle: string;
   branchText: string;
   faqs: { q: string; a: string }[];
+  faults?: { title: string; text: string }[];
 }
 
 export default function AreaPage({ data, heroCta = true }: { data: AreaPageData; heroCta?: boolean }) {
@@ -74,6 +75,21 @@ export default function AreaPage({ data, heroCta = true }: { data: AreaPageData;
             )}
           </div>
         </section>
+        {data.faults && (
+          <section className="bg-white py-16">
+            <div className="container mx-auto max-w-4xl px-4 text-right">
+              <h2 className="mb-6 text-3xl font-black text-slate-900">أشهر الأعطال اللي بنستقبلها في {data.name}</h2>
+              <div className="grid gap-5">
+                {data.faults.map((f) => (
+                  <div key={f.title} className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+                    <h3 className="mb-2 text-xl font-black text-slate-900">{f.title}</h3>
+                    <p className="text-lg font-bold leading-relaxed text-slate-600">{f.text}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
         <section className="bg-slate-50 py-16">
           <div className="container mx-auto px-4">
             <h2 className="mb-6 text-center text-3xl font-black text-slate-900">المناطق اللي بنزورها في {data.name}</h2>
