@@ -29,9 +29,7 @@ language sql stable security definer set search_path=public,pg_catalog as $$
     )::timestamptz as last_activity_at
   ) a
   where o.deleted_at is null
-    and o.status = 'pending'
-    and nullif(trim(coalesce(o.technician,'')),'') is null
-    and nullif(trim(coalesce(o.assigned_technician,'')),'') is null
+    and o.status in ('pending','in-progress','in_progress','inspected','deferred')
     and o.completed_at is null
     and o.actual_completion_date is null
     and o.profit_added_date is null
