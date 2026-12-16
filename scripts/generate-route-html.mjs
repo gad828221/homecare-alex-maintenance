@@ -67,7 +67,7 @@ try {
     });
     const canonical = `https://www.maintenanceguide.life${route}`;
     if (snapshot.words < 200 || snapshot.links < 10 || snapshot.canonical !== canonical) throw new Error(`Incomplete snapshot: ${route}`);
-    if (!noFormRoutes.has(route) && !snapshot.root.includes('بنعرفك تكلفة الكشف قبل الزيارة')) throw new Error(`Fee line missing: ${route}`);
+    if (!noFormRoutes.has(route) && !snapshot.root.includes('وبنقولك القطعة وتكلفتها قبل أي إصلاح')) throw new Error(`Booking intro missing: ${route}`);
     let html = template;
     html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title data-rh="true">${esc(snapshot.title)}</title>`);
     for (const meta of snapshot.metas) {
