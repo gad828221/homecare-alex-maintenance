@@ -4388,7 +4388,7 @@ ${trackingUrl}
         <div className="mg-subnav-wrap relative border-b border-[#D8DEE6] bg-[#F8FAFC]">
           <div role="tablist" aria-label="أقسام التبويب" className="mg-subnav flex w-full min-w-0 flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar px-2 py-1.5">
             {mgActiveGroup.sections.map(section => (
-              <button key={section} type="button" role="tab" aria-selected={activeTab === section} onClick={() => mgOpenSection(section)} className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[10px] font-black leading-none transition ${activeTab === section ? 'border-orange-500 bg-orange-600 text-white shadow' : 'border-slate-300 bg-white text-slate-600 hover:border-orange-400 hover:text-orange-700'}`}>{mgSectionLabel(section)}</button>
+              <button key={section} type="button" role="tab" aria-selected={activeTab === section} onClick={() => mgOpenSection(section)} className={`w-auto min-w-max shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1.5 text-[10px] font-black leading-none transition ${activeTab === section ? 'border-orange-500 bg-orange-600 text-white shadow' : 'border-slate-300 bg-white text-slate-600 hover:border-orange-400 hover:text-orange-700'}`}>{mgSectionLabel(section)}</button>
             ))}
           </div>
           <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-l from-[#F8FAFC] to-transparent" />
