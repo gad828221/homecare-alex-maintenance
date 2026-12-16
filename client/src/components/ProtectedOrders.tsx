@@ -4994,9 +4994,10 @@ ${trackingUrl}
 
                             {/* صف ٣: شيبس موحّد */}
                             <div className="mc-chips">
-                              {collectionPending && <span className="mc-chip mc-chip--alert">تحتاج تأكيد التحصيل</span>}
+                              {order.is_paid
+                                ? <><span className="mc-chip mc-chip--paid">محصل</span>{collectionPending && <span className="mc-chip mc-chip--alert">بانتظار اعتماد التحصيل</span>}</>
+                                : (collectionPending || order.status === 'completed') ? <span className="mc-chip mc-chip--collect">يحتاج تحصيل</span> : null}
                               {Number((order as any).deposit_amount) > 0 && <span className="mc-chip mc-chip--deposit">عربون: {Number((order as any).deposit_amount).toLocaleString('ar-EG')} ج.م</span>}
-                              {order.is_paid ? <span className="mc-chip mc-chip--paid">محصل</span> : order.status === 'completed' ? <span className="mc-chip mc-chip--collect">يحتاج تحصيل</span> : null}
                               {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="mc-chip mc-chip--age">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
                               {recentlyUpdated && <span className="mc-chip mc-chip--new">تم التحديث الآن</span>}
                               {isNewOrder(order) && <span className="mc-chip mc-chip--new">جديد</span>}
