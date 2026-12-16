@@ -3,7 +3,7 @@
 export function customerSafeNote(raw: unknown): string {
   return String(raw || '')
     .replace(/\[\s*بيانات المتابعة[\s\S]*$/g, '')
-    .replace(/\[[^\]]*(?:مصدر التسجيل|سجل بواسطة|مسجل بواسطة|بيانات المتابعة)[^\]]*\]/g, '')
+    .replace(/\[[^\]]*(?:مصدر التسجيل|سجل بواسطة|مسجل بواسطة|بيانات المتابعة|سبب بدون ضمان)[^\]]*\]/g, '')
     .replace(/\{[^{}]*(?:nextAction|followUpDate|blocker|owner)[^{}]*\}/g, '')
     .trim();
 }
