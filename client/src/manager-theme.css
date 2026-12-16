@@ -2787,3 +2787,42 @@ html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20
 .manager-light-theme .order-card-meta .font-black { color: #b45309 !important; }
 .manager-light-theme .order-phone { color: #0f172a !important; }
 .manager-light-theme .order-age { color: #64748b !important; }
+
+
+/* ==========================================================
+   بطاقة الأوردر — تصميم ديسمبر ٢٠٢٦
+   ========================================================== */
+.mc-card .mc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.mc-card .mc-name { font-size: 16px; font-weight: 800; line-height: 1.35; color: #0f172a !important; margin: 0; }
+.mc-card .mc-badge { display: inline-flex; align-items: center; justify-content: center; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 11px; font-weight: 700; color: #ffffff !important; white-space: nowrap; flex-shrink: 0; }
+.mc-card .mc-badge--done { background: #15803D; }
+.mc-card .mc-badge--pending { background: #B45309; }
+.mc-card .mc-badge--cancel { background: #475569; }
+.mc-card .mc-device { margin-top: 3px; font-size: 13px; font-weight: 600; color: #334155 !important; }
+.mc-card .mc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.mc-card .mc-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 10px; border-radius: 12px; font-size: 11px; font-weight: 600; color: #ffffff !important; white-space: nowrap; }
+.mc-card .mc-chip--alert { background: #B91C1C; }
+.mc-card .mc-chip--collect { background: #C2410C; }
+.mc-card .mc-chip--paid { background: #15803D; }
+.mc-card .mc-chip--deposit { background: #6D28D9; }
+.mc-card .mc-chip--age { background: #475569; }
+.mc-card .mc-chip--new { background: #1D4ED8; }
+.mc-card .mc-chip--soft { background: #F1F5F9; color: #334155 !important; }
+.mc-card .mc-divider { height: 1px; background: #E2E8F0; margin: 10px 0; }
+.mc-card .mc-warranty { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #334155 !important; }
+.mc-card .mc-warranty--active { background: #DCFCE7; color: #166534 !important; padding: 4px 9px; border-radius: 10px; }
+.mc-card .mc-warranty--active svg { color: #166534 !important; }
+.mc-card .mc-warranty--expired { color: #B91C1C !important; }
+.mc-card .mc-warranty--expired svg { color: #B91C1C !important; }
+.mc-card .mc-problem { margin-top: 9px; font-size: 13px; font-weight: 700; line-height: 1.65; color: #0f172a !important; }
+.mc-card .mc-meta { margin-top: 9px; font-size: 11px; font-weight: 600; color: #64748B !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-card .mc-meta span { color: #64748B !important; }
+.mc-card .mc-actions { display: flex; align-items: center; gap: 8px; margin-top: 11px; overflow-x: auto; padding-bottom: 2px; -webkit-overflow-scrolling: touch; }
+.mc-card .mc-actions::-webkit-scrollbar { display: none; }
+.mc-card .mc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; padding: 0 12px; border-radius: 10px; font-size: 11.5px; font-weight: 700; white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
+.mc-card .mc-btn--plain { background: #F1F5F9; color: #0f172a !important; font-weight: 800; }
+.mc-card .mc-btn--call { background: #2563EB; color: #ffffff !important; }
+.mc-card .mc-btn--wa { background: #059669; color: #ffffff !important; }
+.mc-card .mc-btn--edit { background: #EA580C; color: #ffffff !important; }
+.mc-card .mc-btn--del { background: #ffffff; border-color: #FCA5A5; color: #B91C1C !important; }
+.mc-card .mc-btn--track { background: #ffffff; border-color: #CBD5E1; color: #0f172a !important; }
