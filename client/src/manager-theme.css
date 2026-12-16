@@ -2817,10 +2817,10 @@ html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20
 .mc-card .mc-problem { margin-top: 9px; font-size: 13px; font-weight: 700; line-height: 1.65; color: #0f172a !important; }
 .mc-card .mc-meta { margin-top: 9px; font-size: 11px; font-weight: 600; color: #64748B !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mc-card .mc-meta span { color: #64748B !important; }
-.mc-card .mc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 11px; overflow: visible; }
-.mc-card .mc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 9px; border-radius: 9px; font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
+.mc-card .mc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 11px; overflow: visible; }
+.mc-card .mc-btn { display: inline-flex; align-items: center; justify-content: center; gap: 4px; height: 32px; padding: 0 7px; border-radius: 9px; font-size: 11px; font-weight: 700; white-space: nowrap; flex-shrink: 0; border: 1px solid transparent; }
 .mc-card .mc-btn--icon { width: 32px; padding: 0; }
-.mc-card .mc-btn--plain { background: #F1F5F9; color: #0f172a !important; font-weight: 800; padding: 0 8px; font-size: 10.5px; }
+.mc-card .mc-btn--plain { background: #F1F5F9; color: #0f172a !important; font-weight: 800; padding: 0 6px; font-size: 10px; letter-spacing: 0; }
 .mc-card .mc-btn--call { background: #2563EB; color: #ffffff !important; }
 .mc-card .mc-btn--wa { background: #059669; color: #ffffff !important; }
 .mc-card .mc-btn--edit { background: #EA580C; color: #ffffff !important; }
