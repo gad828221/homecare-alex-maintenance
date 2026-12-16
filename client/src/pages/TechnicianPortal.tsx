@@ -24,6 +24,7 @@ import { usePwaInstall } from '../hooks/usePwaInstall';
 import { formatElapsed, formatOrderDay, formatOrderDateTime, getElapsedTone, getOrderCreatedValue, parseOrderDate } from '../utils/orderTiming';
 import { createPickupMarker, getPickupTypeLabel, type PickupType, type PickupReceiptData } from '../utils/pickupReceipt';
 import { mergeCompanyTransferMarker } from '../utils/companyTransfer';
+import { NO_WARRANTY_VALUE, NO_WARRANTY_REASON_PRESETS, WARRANTY_PRESETS, setWarrantyReasonMarker } from '../utils/warranty';
 import { getTechnicianDisplayName, getTechnicianPhotoUrl, parseTechnicianProfileNotification, profileNotificationPayload } from '../utils/technicianProfile';
 import { ORDER_WORKFLOW_ACTIONS, ORDER_WORKFLOW_STAGES, getOrderWorkflowIndex, normalizeOrderWorkflowStage } from '../utils/orderWorkflow';
 
@@ -202,6 +203,9 @@ export default function TechnicianPortal() {
     parts_used: ''
   });
   const [settlementMode, setSettlementMode] = useState<'repair' | 'visit'>('repair');
+  const [warrantyReason, setWarrantyReason] = useState('');
+  const [customWarranty, setCustomWarranty] = useState('');
+  const [warrantyCustomMode, setWarrantyCustomMode] = useState(false);
   const [companyTransferConfirmed, setCompanyTransferConfirmed] = useState(false);
 
   const [pickupForm, setPickupForm] = useState({
@@ -1088,6 +1092,9 @@ export default function TechnicianPortal() {
       parts_used: mode === 'visit' ? 'لا توجد — رسوم زيارة فقط' : ''
     });
     setCompanyTransferConfirmed(false);
+    setWarrantyReason('');
+    setCustomWarranty('');
+    setWarrantyCustomMode(false);
     setShowSettleModal(true);
   };
 
@@ -1137,8 +1144,29 @@ export default function TechnicianPortal() {
     });
 
     const isInspectionVisit = settlementMode === 'visit' || selectedOrder.status === 'inspected';
+    if (!isInspectionVisit && !String(settleForm.warranty_period || '').trim()) {
+      addNotification({
+        type: 'error',
+        title: '⚠️ مدة الضمان مطلوبة',
+        message: 'اختار مدة الضمان من الاختيارات السريعة أو اكتب المدة بنفسك قبل إرسال التصفية.',
+        duration: 0
+      });
+      return;
+    }
+    if (!isInspectionVisit && settleForm.warranty_period === NO_WARRANTY_VALUE && !warrantyReason.trim()) {
+      addNotification({
+        type: 'error',
+        title: '⚠️ اكتب سبب بدون ضمان',
+        message: 'اختيار «بدون ضمان» محتاج سبب قصير (مثال: العميل رفض الضمان) عشان يظهر في التقارير.',
+        duration: 0
+      });
+      return;
+    }
     const settlementFollowUp = { stage: 'closed', nextAction: '', followUpDate: '', blocker: '', owner: techName };
-    const settlementAdminNotes = `${removeTechnicianFollowUpMarker(selectedOrder.admin_notes)}${buildTechnicianFollowUpMarker(settlementFollowUp)}`.trim();
+    const settlementAdminNotes = setWarrantyReasonMarker(
+      `${removeTechnicianFollowUpMarker(selectedOrder.admin_notes)}${buildTechnicianFollowUpMarker(settlementFollowUp)}`,
+      !isInspectionVisit && settleForm.warranty_period === NO_WARRANTY_VALUE ? warrantyReason : ''
+    ).trim();
     const settlementData = {
       ...settleForm,
       admin_notes: settlementAdminNotes,
@@ -1218,6 +1246,9 @@ export default function TechnicianPortal() {
     setOldPartsPreview("");
     setNewPartsPreview("");
     setCompanyTransferConfirmed(false);
+    setWarrantyReason('');
+    setCustomWarranty('');
+    setWarrantyCustomMode(false);
     addNotification({ type: 'success', title: '✅ تم إرسال التصفية', message: 'تم تسجيل تحويل نصيب الشركة وإبلاغ المدير. ستتم إضافة المبلغ للخزنة بعد تأكيد استلامه من الإدارة.', duration: 7000 });
   };
 
@@ -2184,32 +2215,45 @@ export default function TechnicianPortal() {
                     <label className="text-xs font-bold text-orange-400 mb-1.5 block">🛡️ تفاصيل الضمان والفاتورة</label>
                     <div className="space-y-3">
                       <div>
-                        <label className="text-[10px] text-slate-500 block mb-1">فترة الضمان</label>
-                        <select 
-                          value={settleForm.warranty_period} 
-                          onChange={e => handleSettleChange('warranty_period', e.target.value)}
-                          className="w-full bg-slate-800 rounded-xl px-3 py-2 text-white border border-slate-700 outline-none text-sm"
-                        >
-                          <option value="بدون ضمان">بدون ضمان</option>
-                          <option value="1 شهر">1 شهر</option>
-                          <option value="شهرين">شهرين</option>
-                          <option value="3 أشهر">3 أشهر</option>
-                          <option value="4 أشهر">4 أشهر</option>
-                          <option value="6 أشهر">6 أشهر</option>
-                          <option value="1 سنة">1 سنة</option>
-                          <option value="2 سنة">2 سنة</option>
-                          <option value="custom">مخصص (يدوي)...</option>
-                        </select>
-                        {settleForm.warranty_period === 'custom' && (
-                          <div className="mt-2">
-                            <input 
-                              type="text" 
-                              placeholder="اكتب مدة الضمان هنا..." 
-                              className="w-full bg-slate-800 border border-orange-500/50 rounded-xl px-3 py-2 text-white text-xs"
-                              onChange={(e) => handleSettleChange('warranty_period', e.target.value)}
-                            />
-                          </div>
-                        )}
+                        <label className="text-[10px] text-slate-500 block mb-1">مدة الضمان</label>
+                        {(() => {
+                          const inspection = settlementMode === 'visit' || selectedOrder?.status === 'inspected';
+                          const selectWarranty = (value: string) => { handleSettleChange('warranty_period', value); setWarrantyCustomMode(false); };
+                          return (
+                            <>
+                              <div className="flex flex-wrap gap-1.5">
+                                {WARRANTY_PRESETS.map(preset => (
+                                  <button key={preset.value} type="button" onClick={() => selectWarranty(preset.value)} className={`rounded-full border px-2.5 py-1 text-[10px] font-black transition ${!warrantyCustomMode && settleForm.warranty_period === preset.value ? 'border-orange-400 bg-orange-600 text-white' : 'border-slate-600 bg-slate-800 text-slate-300 hover:border-orange-400'}`}>{preset.label}</button>
+                                ))}
+                                <button type="button" onClick={() => { setWarrantyCustomMode(true); handleSettleChange('warranty_period', customWarranty); }} className={`rounded-full border px-2.5 py-1 text-[10px] font-black transition ${warrantyCustomMode ? 'border-orange-400 bg-orange-600 text-white' : 'border-slate-600 bg-slate-800 text-slate-300 hover:border-orange-400'}`}>مدة تانية</button>
+                                <button type="button" onClick={() => selectWarranty(NO_WARRANTY_VALUE)} className={`rounded-full border px-2.5 py-1 text-[10px] font-black transition ${settleForm.warranty_period === NO_WARRANTY_VALUE ? 'border-rose-400 bg-rose-600 text-white' : 'border-slate-600 bg-slate-800 text-slate-300 hover:border-rose-400'}`}>بدون ضمان</button>
+                              </div>
+                              {warrantyCustomMode && (
+                                <input
+                                  type="text"
+                                  value={customWarranty}
+                                  onChange={(e) => { setCustomWarranty(e.target.value); handleSettleChange('warranty_period', e.target.value); }}
+                                  placeholder="اكتب المدة، مثال: 18 شهر أو سنة ونص"
+                                  className="mt-2 w-full bg-slate-800 border border-orange-500/50 rounded-xl px-3 py-2 text-white text-xs"
+                                />
+                              )}
+                              {inspection && settleForm.warranty_period === NO_WARRANTY_VALUE && (
+                                <p className="mt-2 rounded-xl border border-orange-400/30 bg-orange-500/10 px-3 py-2 text-[10px] font-bold text-orange-200">كشف/زيارة فقط: الضمان بيتسجل «بدون ضمان» تلقائيًا، ومش محتاج سبب.</p>
+                              )}
+                              {!inspection && settleForm.warranty_period === NO_WARRANTY_VALUE && (
+                                <div className="mt-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-2.5">
+                                  <p className="text-[10px] font-black text-rose-200">سبب بدون ضمان (مطلوب ويظهر في التقارير)</p>
+                                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                    {NO_WARRANTY_REASON_PRESETS.map(reason => (
+                                      <button key={reason} type="button" onClick={() => setWarrantyReason(reason)} className={`rounded-full border px-2.5 py-1 text-[10px] font-black transition ${warrantyReason === reason ? 'border-rose-300 bg-rose-600 text-white' : 'border-slate-600 bg-slate-800 text-slate-300 hover:border-rose-400'}`}>{reason}</button>
+                                    ))}
+                                  </div>
+                                  <input value={warrantyReason} onChange={(e) => setWarrantyReason(e.target.value)} placeholder="أو اكتب سبب قصير" className="mt-2 w-full bg-slate-800 border border-rose-500/40 rounded-xl px-3 py-2 text-white text-xs" />
+                                </div>
+                              )}
+                            </>
+                          );
+                        })()}
                       </div>
                       <div>
                         <label className="text-[10px] text-slate-500 block mb-1">قطع الغيار (تظهر في الفاتورة)</label>

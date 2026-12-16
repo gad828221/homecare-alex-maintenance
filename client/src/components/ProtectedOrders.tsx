@@ -21,6 +21,7 @@ import { ORDER_SOURCES } from '../utils/orderSource';
 import { ComposedChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { createPickupMarker, getPickupTypeLabel, parsePickupReceipt, type PickupReceiptData } from '../utils/pickupReceipt';
 import { mergeCompanyTransferMarker, parseCompanyTransfer } from '../utils/companyTransfer';
+import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWarrantyReason, parseWarrantyMonths, setWarrantyReasonMarker } from '../utils/warranty';
 const TechnicianPerformanceAdmin = React.lazy(() => import('./TechnicianPerformanceAdmin'));
 import { Zap as IcZap, Wrench as IcWrench, Search as IcSearch, CheckCircle2 as IcCheckCircle2, XCircle as IcXCircle, Clock as IcClock, AlertTriangle as IcAlertTriangle, AlertCircle as IcAlertCircle, Wallet as IcWallet, Receipt as IcReceipt, BarChart3 as IcBarChart3, Building2 as IcBuilding2, Download as IcDownload, Calendar as IcCalendar, Check as IcCheck, Bell as IcBell, Star as IcStar, Settings as IcSettings, Car as IcCar, Sparkles as IcSparkles, FolderOpen as IcFolderOpen } from 'lucide-react';
 const EMOJI_ICONS: Record<string, any> = { '⚡': IcZap, '🔧': IcWrench, '🔍': IcSearch, '✅': IcCheckCircle2, '❌': IcXCircle, '⏰': IcClock, '⚠️': IcAlertTriangle, '🚨': IcAlertCircle, '💰': IcWallet, '💸': IcReceipt, '📊': IcBarChart3, '🏢': IcBuilding2, '📎': IcDownload, '📅': IcCalendar, '✓': IcCheck, '🔔': IcBell, '⭐': IcStar, '⚙️': IcSettings, '🚗': IcCar, '✨': IcSparkles, '🗂️': IcFolderOpen };
@@ -543,6 +544,7 @@ export default function ProtectedOrders() {
   const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads' | 'pnl'>('orders');
+  const [managerWarrantyReason, setManagerWarrantyReason] = useState('');
   // أسماء العميل والفني لكل تقييم (للمدير فقط، بدون أرقام هواتف)
   const [feedbackOrders, setFeedbackOrders] = useState<Record<string, { customer_name?: string; technician?: string }>>({});
   const [showOrderModal, setShowOrderModal] = useState(false);
@@ -903,6 +905,13 @@ export default function ProtectedOrders() {
     return Array.from(grouped.values()).map((row) => ({ ...row, success: row.total ? Math.round((row.completed / row.total) * 100) : 0 })).sort((a, b) => b.total - a.total || b.completed - a.completed);
   }, [reportRows]);
   const detailedStageReport = useMemo(() => [...OPERATION_STAGES.map((stage) => ({ ...stage, total: reportRows.filter((order) => getFollowUpData(order.admin_notes).stage === stage.value).length, active: reportRows.filter((order) => getFollowUpData(order.admin_notes).stage === stage.value && !['completed', 'cancelled', 'canceled'].includes(String(order.status || '').toLowerCase())).length })), { value: '__unclassified__', label: 'غير مصنف', total: reportRows.filter((order) => !getFollowUpData(order.admin_notes).stage).length, active: reportRows.filter((order) => !getFollowUpData(order.admin_notes).stage).length }], [reportRows]);
+  // أوردرات «بدون ضمان» وأسبابها — بتظهر في تقرير الفترة عشان المدير يراجع الحالات الاستثنائية.
+  const noWarrantyReport = useMemo(() => reportRows
+    .filter((order: any) => String(order.status || '').toLowerCase() === 'completed' && String(order.warranty_period || '').includes('بدون'))
+    .map((order: any) => ({
+      order,
+      reason: getWarrantyReason(order.admin_notes) || (String(order.parts_used || '').includes('كشف/زيارة') ? 'كشف/زيارة فقط' : ''),
+    })), [reportRows]);
 
   const [toast, setToast] = useState<{ message: string; type: 'success' | 'error' | 'info' } | null>(null);
   const showToast = (message: string, type: 'success' | 'error' | 'info' = 'info') => {
@@ -1038,6 +1047,13 @@ export default function ProtectedOrders() {
       if (ctx.state === 'suspended') ctx.resume();
     }
   }, []);
+
+  useEffect(() => {
+    if (!showOrderModal) return;
+    const notes = (editingOrder as any)?.admin_notes || (formData as any)?.admin_notes || '';
+    setManagerWarrantyReason(getWarrantyReason(notes));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showOrderModal, (editingOrder as any)?.id]);
 
   useEffect(() => {
     if (userRole === 'viewer' && viewerBlockedTabs.includes(activeTab)) {
@@ -1467,16 +1483,10 @@ export default function ProtectedOrders() {
     const orderDate = parseOrderDate(dateSource);
     if (!orderDate) return { status: 'none', text: 'تاريخ غير صالح', color: 'slate' };
 
-    let months = 6;
-    if (order.warranty_period?.includes('سنة')) {
-      const match = order.warranty_period.match(/(\d+)/);
-      months = match ? parseInt(match[1]) * 12 : 12;
-    } else if (order.warranty_period?.includes('شهر')) {
-      const match = order.warranty_period.match(/(\d+)/);
-      if (match) months = parseInt(match[1]);
-    } else if (order.warranty_period === 'بدون ضمان') {
+    if (order.warranty_period === 'بدون ضمان') {
       return { status: 'none', text: 'بدون ضمان', color: 'slate' };
     }
+    const months = parseWarrantyMonths(order.warranty_period) || 6;
 
     const endDate = new Date(orderDate);
     endDate.setMonth(endDate.getMonth() + months);
@@ -1502,14 +1512,7 @@ export default function ProtectedOrders() {
     const dateSource = order.invoice_date || order.completed_at || order.created_at || order.date;
     const start = parseOrderDate(dateSource);
     if (!start) return null;
-    let months = 6;
-    if (order.warranty_period?.includes('سنة')) {
-      const match = order.warranty_period.match(/(\d+)/);
-      months = match ? parseInt(match[1]) * 12 : 12;
-    } else if (order.warranty_period?.includes('شهر')) {
-      const match = order.warranty_period.match(/(\d+)/);
-      if (match) months = parseInt(match[1]);
-    }
+    const months = parseWarrantyMonths(order.warranty_period) || 6;
     const end = new Date(start);
     end.setMonth(end.getMonth() + months);
     const fmt = (value: Date) => new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: '2-digit', month: '2-digit', year: 'numeric' }).format(value);
@@ -2889,7 +2892,8 @@ ${trackingUrl}
     const cleanAdditionalPhones = additionalPhones.map((phone) => phone.trim()).filter(Boolean).filter((phone, index, phones) => phones.indexOf(phone) === index && phone !== String(formData.phone || '').trim());
     const additionalPhonesMarker = cleanAdditionalPhones.length ? `\n[أرقام إضافية للعميل: ${cleanAdditionalPhones.join(' | ')}]` : '';
     const baseNotes = existingAdminNotes || (!editingOrder ? sourceMarker : '');
-    const adminNotesWithSource = `${baseNotes}${additionalPhonesMarker}${buildFollowUpMarker(followUpForm)}`.trim();
+    const warrantyValueForNotes = String((formData as any).warranty_period || '');
+    const adminNotesWithSource = setWarrantyReasonMarker(`${baseNotes}${additionalPhonesMarker}${buildFollowUpMarker(followUpForm)}`, warrantyValueForNotes.includes('بدون') ? managerWarrantyReason : '').trim();
     const orderToSave: any = { ...formData, device_type: finalDevice, brand: finalBrand, admin_notes: adminNotesWithSource, order_number: editingOrder ? editingOrder.order_number : `MG-${Date.now()}` };
     try {
       if (editingOrder && ['completed', 'inspected'].includes(String(orderToSave.status)) && !String(orderToSave.technician || '').trim()
@@ -3624,6 +3628,35 @@ ${trackingUrl}
       collected: todayOrders.filter((order) => Boolean(order.is_paid)).length,
     };
   }, [orders]);
+  // ملخص كل ٤ ساعات: حاجتين بس — أوردرات خلصت ولسه محتاجة تحصيل، وزيارات النهاردة اللي لسه ما اتعملتش.
+  // الشغل بيتم عند العميل في البيت، فمفيش «جاهز للاستلام» في الملخص ده.
+  const fourHourSummary = useMemo(() => {
+    const today = getEgyptTodayString();
+    const collectionPending = orders
+      .filter((order: any) => isCollectionPending(order))
+      .sort((a: any, b: any) => getOrderActivityTime(a) - getOrderActivityTime(b));
+    const visitsPending = orders.filter((order: any) => {
+      if (order.deleted_at) return false;
+      const status = String(order.status || '').toLowerCase();
+      if (['completed', 'cancelled', 'canceled', 'inspected', 'returned'].includes(status)) return false;
+      if (isOrderToday(order)) return true;
+      return getFollowUpData(order.admin_notes).followUpDate === today;
+    });
+    return {
+      collectionPending,
+      collectionAmount: collectionPending.reduce((sum: number, order: any) => sum + (Number(order.total_amount) || 0), 0),
+      visitsPending,
+    };
+  }, [orders]);
+  const summaryStatusLabel = (status: any) => {
+    const key = String(status || '').toLowerCase();
+    if (key === 'in-progress' || key === 'in_progress') return 'قيد التنفيذ';
+    if (key === 'deferred') return 'مؤجل';
+    if (key === 'inspected') return 'تم الكشف';
+    if (key === 'pending') return 'معلق';
+    return String(status || 'مفتوح');
+  };
+
   const managerPriorityQueue = useMemo(() => {
     const today = getEgyptTodayString();
     return dateFilteredOrders.filter((order) => !['completed', 'cancelled', 'canceled'].includes(String(order.status || '').toLowerCase())).map((order) => {
@@ -4153,6 +4186,28 @@ ${trackingUrl}
     }
   };
 
+    // ١٩ قسم → ٩ تبويبات: كل تبويب بيجمع الأقسام اللي بتتفتح مع بعض في يوم الشغل.
+    const mgCanSeeSection = (id: string) => {
+      if (['technicians', 'performance', 'reports', 'pnl', 'partners', 'invoicesReview', 'repeatCustomers', 'feedback'].includes(id)) return userRole !== 'viewer';
+      if (['contracts', 'inquiries'].includes(id)) return userRole === 'admin' || userRole === 'manager';
+      if (['ads', 'permissions', 'systemHealth'].includes(id)) return userRole === 'admin';
+      return true;
+    };
+    const mgNavGroups = MG_NAV_GROUPS.map((group) => ({ ...group, sections: group.sections.filter(mgCanSeeSection) })).filter((group) => group.sections.length > 0);
+    const mgActiveGroup = mgNavGroups.find((group) => group.sections.includes(activeTab)) || mgNavGroups[0];
+    const mgSectionLabel = (id: string) => {
+      if (id === 'archived') return `الأرشيف (${archivedOrders.length})`;
+      if (id === 'invoicesReview') return invoiceReviewOrders.length ? `الفواتير (${invoiceReviewOrders.length})` : 'الفواتير';
+      if (id === 'repeatCustomers') return `المتكررون (${repeatCustomers.length})`;
+      if (id === 'notifications') return `الإشعارات${notifViewCounts.actionUnread > 0 ? ` (${notifViewCounts.actionUnread})` : ''}`;
+      return MG_SECTION_LABELS[id] || id;
+    };
+    const mgOpenSection = (section: string) => {
+      playNavigationClick();
+      if (section === 'archived') { setFilterStatus('all'); setFilterTechnician(''); setArchiveDateFilter(''); setArchiveSearchTerm(''); setVisibleArchivedCount(15); }
+      setActiveTab(section as any);
+    };
+
     if (!initialLoadComplete) {
       return <div className="min-h-screen bg-[#F4F6F8] flex items-center justify-center text-slate-700" dir="rtl"><div className="rounded-2xl border border-slate-800 bg-slate-900 px-6 py-5 text-sm font-black shadow-2xl">جاري تحميل بيانات لوحة المدير…</div></div>;
     }
@@ -4284,47 +4339,37 @@ ${trackingUrl}
       <style>{".manager-sticky-workspace .mg-nav-tab[role=tab]{width:4.1rem;height:4.4rem;padding:2px 0}.mg-nav-label{font-size:10px;line-height:1.1;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}.mg-nav-badge{position:absolute;top:3px;right:5px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:#e11d48;color:#fff;font-size:10px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff}@media (max-width:639px){.manager-sticky-workspace [role=tablist].mg-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;border-top:1px solid #D8DEE6;border-bottom:0;box-shadow:0 -8px 24px rgba(2,8,23,.35);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.manager-sticky-workspace .mg-nav-tab[role=tab]{width:3.9rem;height:4.1rem}#manager-dashboard{padding-bottom:6rem}.fixed.bottom-4.z-\\[70\\]{bottom:6.2rem!important}}"}</style>
       {/* Compact icon navigation: one section at a time to keep the dashboard short on mobile. */}
       <div role="tablist" aria-label="أقسام لوحة المدير" className="mg-nav border-b border-[#D8DEE6] bg-white/95 px-2.5 py-2.5 shadow-[0_12px_35px_rgba(2,8,23,0.45)] backdrop-blur-xl overflow-x-auto no-scrollbar flex gap-2">
-        {[
-          { id: 'orders', label: 'الأوردرات', icon: <ClipboardList size={16} />, color: 'orange' },
-	          { id: 'archived', label: `الأرشيف (${archivedOrders.length})`, icon: <Archive size={16} />, color: 'indigo' },
-          { id: 'technicians', label: 'الفنيين', icon: <Users size={16} />, color: 'orange', hide: userRole === 'viewer' },
-          { id: 'reports', label: 'التقارير', icon: <FileCheck size={16} />, color: 'orange', hide: userRole === 'viewer' },
-          { id: 'pnl', label: 'الأرباح والخسائر', icon: <BarChart3 size={16} />, color: 'emerald', hide: userRole === 'viewer' },
-          { id: 'repeatCustomers', label: `المتكررون (${repeatCustomers.length})`, icon: <Star size={16} />, color: 'emerald', hide: userRole === 'viewer' },
-          { id: 'invoicesReview', label: 'الفواتير', icon: <Printer size={16} />, color: 'orange', hide: userRole === 'viewer' },
-          { id: 'cash', label: 'الخزنة', icon: <Wallet size={16} />, color: 'emerald' },
-          { id: 'contracts', label: 'العقود', icon: <FileCheck size={16} />, color: 'orange', hide: userRole !== 'admin' && userRole !== 'manager' },
-          { id: 'inquiries', label: 'الاستفسارات', icon: <Inbox size={16} />, color: 'orange', hide: userRole !== 'admin' && userRole !== 'manager' },
-          { id: 'ads', label: 'إعلانات جوجل', icon: <Megaphone size={16} />, color: 'orange', hide: userRole !== 'admin' },
-          { id: 'partners', label: 'الشركاء', icon: <Users size={16} />, color: 'orange', hide: userRole === 'viewer' },
-          { id: 'notifications', label: `الإشعارات${notifViewCounts.actionUnread > 0 ? ` (${notifViewCounts.actionUnread})` : ''}`, icon: <Bell size={16} />, color: 'blue' },
-          { id: 'systemHealth', label: 'صحة النظام', icon: <ShieldCheck size={16} />, color: 'emerald', hide: userRole !== 'admin' },
-          { id: 'feedback', label: 'التقييمات', icon: <Star size={16} />, color: 'yellow', hide: !canEditDelete() },
-          { id: 'permissions', label: 'الصلاحيات', icon: <ShieldCheck size={16} />, color: 'orange', hide: userRole !== 'admin' },
-          { id: 'analytics', label: 'الإحصائيات', icon: <BarChart3 size={16} />, color: 'orange' },
-          { id: 'performance', label: 'أداء الفنيين', icon: <SlidersHorizontal size={16} />, color: 'orange', hide: userRole === 'viewer' }
-        ].filter(tab => !tab.hide).map(tab => (
+        {mgNavGroups.map(group => (
           <button
-            key={tab.id}
-            onClick={() => { playNavigationClick(); if (tab.id === 'archived') { setFilterStatus('all'); setFilterTechnician(''); setArchiveDateFilter(''); setArchiveSearchTerm(''); setVisibleArchivedCount(15); } setActiveTab(tab.id as any); }}
+            key={group.id}
+            onClick={() => mgOpenSection(group.sections[0])}
             type="button"
-            title={tab.label}
-            aria-label={tab.label}
-            aria-selected={activeTab === tab.id}
+            title={group.label}
+            aria-label={group.label}
+            aria-selected={mgActiveGroup?.id === group.id}
             role="tab"
             className={`mg-nav-tab group relative shrink-0 flex flex-col items-center justify-center gap-0.5 w-[4.1rem] h-[4.4rem] rounded-[1.2rem] border text-xs font-black transition-all duration-300 active:scale-90 active:rotate-2 ${
-              activeTab === tab.id 
-                ? `border-orange-300/70 bg-gradient-to-br from-orange-500 to-orange-700 text-white shadow-[0_0_24px_rgba(249,115,22,0.38)]` 
+              mgActiveGroup?.id === group.id
+                ? `border-orange-300/70 bg-gradient-to-br from-orange-500 to-orange-700 text-white shadow-[0_0_24px_rgba(249,115,22,0.38)]`
                 : 'border-slate-700/80 bg-gradient-to-br from-[#18243a] to-[#111b2e] text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:-translate-y-0.5 hover:border-slate-500 hover:text-white hover:shadow-[0_0_18px_rgba(59,130,246,0.15)]'
             }`}
           >
-            <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl transition ${activeTab === tab.id ? 'bg-white/15 text-white' : 'bg-slate-950/20 text-slate-400 group-hover:text-slate-200'}`}>
-              {React.cloneElement(tab.icon as React.ReactElement<any>, { size: 20, strokeWidth: activeTab === tab.id ? 2.5 : 2 })}
+            <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl transition ${mgActiveGroup?.id === group.id ? 'bg-white/15 text-white' : 'bg-slate-950/20 text-slate-400 group-hover:text-slate-200'}`}>
+              {React.cloneElement(group.icon as React.ReactElement<any>, { size: 20, strokeWidth: mgActiveGroup?.id === group.id ? 2.5 : 2 })}
             </span>
-            <span className="mg-nav-label">{MG_NAV_SHORT[tab.id] || tab.label}</span>{(tab.id === 'orders' ? navOpenOrders : tab.id === 'notifications' ? notifViewCounts.actionUnread : 0) > 0 && <span className="mg-nav-badge">{Math.min(tab.id === 'orders' ? navOpenOrders : notifViewCounts.actionUnread, 99)}</span>}<span className="pointer-events-none absolute -bottom-1 left-1/2 z-40 hidden -translate-x-1/2 translate-y-full whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[9px] font-black text-white shadow-xl group-hover:block">{tab.label}</span>
+            <span className="mg-nav-label">{group.label}</span>
+            {(() => { const badge = group.id === 'orders' ? navOpenOrders : group.id === 'notifications' ? notifViewCounts.actionUnread : 0; return badge > 0 ? <span className="mg-nav-badge">{Math.min(badge, 99)}</span> : null; })()}
+            <span className="pointer-events-none absolute -bottom-1 left-1/2 z-40 hidden -translate-x-1/2 translate-y-full whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[9px] font-black text-white shadow-xl group-hover:block">{group.sections.map(mgSectionLabel).join(' · ')}</span>
           </button>
         ))}
       </div>
+      {mgActiveGroup && mgActiveGroup.sections.length > 1 && (
+        <div role="tablist" aria-label="أقسام التبويب" className="mg-subnav flex gap-2 overflow-x-auto no-scrollbar border-b border-[#D8DEE6] bg-[#F8FAFC] px-2.5 py-2">
+          {mgActiveGroup.sections.map(section => (
+            <button key={section} type="button" role="tab" aria-selected={activeTab === section} onClick={() => mgOpenSection(section)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-black transition ${activeTab === section ? 'border-orange-500 bg-orange-600 text-white shadow' : 'border-slate-300 bg-white text-slate-600 hover:border-orange-400 hover:text-orange-700'}`}>{mgSectionLabel(section)}</button>
+          ))}
+        </div>
+      )}
 
       {activeTab === 'orders' && !showDeleted && <TechnicianDistributionBar
         cards={technicianOrderCards}
@@ -4340,6 +4385,54 @@ ${trackingUrl}
 		        {/* تبويب الأوردرات */}
 		        {activeTab === 'orders' && (
                   <div className="space-y-3 sm:space-y-4">
+                {/* ملخص كل ٤ ساعات — حاجتين بس */}
+                {!showDeleted && !searchTerm && !filterTechnician && (
+                  <section className="rounded-[1.5rem] border border-emerald-400/30 bg-slate-950/45 p-4 shadow-lg" aria-label="ملخص كل ٤ ساعات">
+                    <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <h3 className="flex items-center gap-2 text-sm font-black text-white"><Clock size={17} className="text-emerald-300" /> ملخص كل ٤ ساعات</h3>
+                        <p className="mt-1 text-[10px] font-bold text-slate-500">حاجتين بس: أوردرات خلصت ولسه محتاجة تحصيل، وزيارات النهاردة اللي لسه ما اتعملتش.</p>
+                      </div>
+                      <button type="button" onClick={() => { void fetchData(); }} className="shrink-0 rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-[10px] font-black text-slate-300 transition hover:bg-slate-700 active:scale-95"><RefreshCw size={13} className={`ml-1 inline ${loading ? 'animate-spin' : ''}`} /> تحديث</button>
+                    </div>
+                    <div className="grid gap-2 lg:grid-cols-2">
+                      <div className="rounded-2xl border border-amber-400/30 bg-amber-500/5 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-black text-amber-200">خلصت ولسه محتاجة تحصيل</span>
+                          <span className="rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-black text-amber-100">{fourHourSummary.collectionPending.length}</span>
+                        </div>
+                        <p className="mt-1 text-[10px] font-bold text-slate-400">إجمالي {fourHourSummary.collectionAmount.toLocaleString('ar-EG')} ج.م · بانتظار تأكيد الاستلام</p>
+                        <div className="mt-2 space-y-1.5">
+                          {fourHourSummary.collectionPending.slice(0, 5).map((order: any) => (
+                            <button key={`summary-collection-${order.id}`} type="button" onClick={() => openPriorityOrder(order)} className="flex w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-900/70 px-2.5 py-2 text-right transition hover:border-amber-400/50">
+                              <span className="min-w-0"><span className="block truncate text-[11px] font-black text-white">#{order.order_number} — {order.customer_name}</span><span className="block truncate text-[9px] font-bold text-slate-400">{order.technician && order.technician !== '-' ? order.technician : 'بدون فني'} · {Number(order.total_amount || 0).toLocaleString('ar-EG')} ج.م</span></span>
+                              <span className="shrink-0 rounded-lg bg-slate-950/50 px-2 py-1 text-[9px] font-black text-slate-300">فتح</span>
+                            </button>
+                          ))}
+                          {fourHourSummary.collectionPending.length === 0 && <p className="rounded-xl border border-dashed border-slate-700 px-2.5 py-3 text-center text-[10px] font-bold text-slate-500">مفيش تحصيل معلّق</p>}
+                          {fourHourSummary.collectionPending.length > 5 && <p className="text-center text-[10px] font-black text-amber-200">و{fourHourSummary.collectionPending.length - 5} كمان</p>}
+                        </div>
+                      </div>
+                      <div className="rounded-2xl border border-sky-400/30 bg-sky-500/5 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-black text-sky-200">زيارات النهاردة اللي لسه ما اتعملتش</span>
+                          <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-black text-sky-100">{fourHourSummary.visitsPending.length}</span>
+                        </div>
+                        <p className="mt-1 text-[10px] font-bold text-slate-400">أوردرات النهاردة (أو متابعة النهاردة) ولسه مفتوحة</p>
+                        <div className="mt-2 space-y-1.5">
+                          {fourHourSummary.visitsPending.slice(0, 5).map((order: any) => (
+                            <button key={`summary-visits-${order.id}`} type="button" onClick={() => openPriorityOrder(order)} className="flex w-full items-center justify-between gap-2 rounded-xl border border-white/10 bg-slate-900/70 px-2.5 py-2 text-right transition hover:border-sky-400/50">
+                              <span className="min-w-0"><span className="block truncate text-[11px] font-black text-white">#{order.order_number} — {order.customer_name}</span><span className="block truncate text-[9px] font-bold text-slate-400">{order.technician && order.technician !== '-' ? order.technician : 'بدون فني'} · {summaryStatusLabel(order.status)}</span></span>
+                              <span className="shrink-0 rounded-lg bg-slate-950/50 px-2 py-1 text-[9px] font-black text-slate-300">فتح</span>
+                            </button>
+                          ))}
+                          {fourHourSummary.visitsPending.length === 0 && <p className="rounded-xl border border-dashed border-slate-700 px-2.5 py-3 text-center text-[10px] font-bold text-slate-500">مفيش زيارات معلّقة النهاردة</p>}
+                          {fourHourSummary.visitsPending.length > 5 && <p className="text-center text-[10px] font-black text-sky-200">و{fourHourSummary.visitsPending.length - 5} كمان</p>}
+                        </div>
+                      </div>
+                    </div>
+                  </section>
+                )}
                 {!showDeleted && !searchTerm && !filterTechnician && reviewQueue.length > 0 && <section className="rounded-[1.5rem] border border-slate-600/40 bg-slate-950/45 p-4" aria-label="أوردرات للمراجعة">
                   <button type="button" onClick={() => setShowReviewQueue((value) => !value)} className="flex w-full items-center justify-between gap-3 text-right"><span><span className="block text-sm font-black text-white">للمراجعة</span><span className="mt-1 block text-[10px] font-bold text-slate-400">أوردرات مفتوحة بلا حركة منذ 30 يومًا أو أكثر، للعرض فقط</span></span><span className="shrink-0 rounded-full bg-slate-700 px-3 py-1 text-sm font-black text-slate-100">{reviewQueue.length}</span></button>
                   {showReviewQueue && <div className="mt-3 grid gap-2 md:grid-cols-2">{reviewQueue.map(({ order, days, hasMoney }: any) => <div key={`review-${order.id}`} className="rounded-xl border border-white/10 bg-slate-900/70 px-3 py-2"><div className="flex items-center justify-between gap-2"><span className="truncate text-xs font-black text-white">{String(order.customer_name || '').trim() || 'عميل'}</span><span className="shrink-0 text-[10px] font-black text-rose-300">{days} يوم</span></div><div className="mt-1 text-[10px] font-bold text-slate-400">#{order.order_number} · {order.technician && order.technician !== '-' ? order.technician : 'بدون فني'} · {order.status}{hasMoney ? ' · فيه معاملة مالية' : ''}</div></div>)}</div>}
@@ -5496,6 +5589,13 @@ ${trackingUrl}
             </div>
 
             <div className="rounded-2xl border border-cyan-500/20 bg-slate-950/50 p-4 space-y-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-base font-black text-white">حالة الأوردرات حسب المرحلة</h3><p className="mt-1 text-[11px] text-slate-500">توزيع الفترة المحددة حسب مراحل التشغيل. الإيراد الصافي = الفاتورة − قطع الغيار − المواصلات − نصيب الفني.</p></div><span className="rounded-full bg-cyan-500/10 px-3 py-1 text-[10px] font-black text-cyan-200">{reportRows.length} أوردر</span></div><div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">{detailedStageReport.map((stage) => <div key={stage.value} className={`rounded-xl border p-3 ${stage.value === '__unclassified__' ? 'border-amber-400/20 bg-amber-500/5' : 'border-slate-800 bg-slate-900/80'}`}><p className="truncate text-[10px] font-bold text-slate-400">{stage.label}</p><p className="mt-1 text-xl font-black text-cyan-300">{stage.total}</p><p className="mt-1 text-[9px] font-bold text-emerald-300">نشط: {stage.active}</p></div>)}</div><div className="overflow-x-auto rounded-xl border border-slate-800"><table className="w-full min-w-[760px] text-right text-xs"><thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-3">الفني</th><th className="p-3">الإجمالي</th><th className="p-3">مكتمل</th><th className="p-3">متابعة</th><th className="p-3">ملغي</th><th className="p-3">الإنجاز</th><th className="p-3">الإيراد الصافي</th><th className="p-3">نصيبه</th></tr></thead><tbody>{detailedTechnicianReport.length === 0 ? <tr><td colSpan={8} className="p-6 text-center text-slate-500">لا توجد بيانات للفترة</td></tr> : detailedTechnicianReport.map((row) => <tr key={row.name} className="border-t border-slate-800 text-slate-200"><td className={`p-3 font-black ${row.name === 'بدون فني' ? 'text-amber-300' : 'text-white'}`}>{row.name}</td><td className="p-3 font-black">{row.total}</td><td className="p-3 text-emerald-300">{row.completed}</td><td className="p-3 text-blue-300">{row.pending}</td><td className="p-3 text-rose-300">{row.cancelled}</td><td className={`p-3 font-black ${row.success >= 70 ? 'text-emerald-300' : 'text-amber-300'}`}>{row.success}%</td><td className="p-3">{row.revenue.toLocaleString()} ج.م</td><td className="p-3 text-purple-300">{row.share.toLocaleString()} ج.م</td></tr>)}</tbody></table></div></div>
+
+            <div className="rounded-2xl border border-rose-500/20 bg-slate-950/50 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-base font-black text-white">أوردرات بدون ضمان وأسبابها</h3><p className="mt-1 text-[11px] text-slate-500">الضمان الافتراضي إجباري؛ «بدون ضمان» بتتسجل بسبب قصير من الفني أو المدير.</p></div><span className="rounded-full bg-rose-500/10 px-3 py-1 text-[10px] font-black text-rose-200">{noWarrantyReport.length} أوردر</span></div>
+              {noWarrantyReport.length === 0 ? <p className="rounded-xl border border-dashed border-slate-800 px-3 py-6 text-center text-xs font-bold text-slate-500">مفيش أوردرات بدون ضمان في الفترة دي</p> : (
+                <div className="overflow-x-auto rounded-xl border border-slate-800"><table className="w-full min-w-[640px] text-right text-xs"><thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-3">الأوردر</th><th className="p-3">العميل</th><th className="p-3">الفني</th><th className="p-3">السبب</th><th className="p-3">التاريخ</th></tr></thead><tbody>{noWarrantyReport.map(({ order, reason }: any) => <tr key={`no-warranty-${order.id}`} className="border-t border-slate-800 text-slate-200"><td className="p-3 font-black text-white">#{order.order_number}</td><td className="p-3">{order.customer_name}</td><td className="p-3 text-orange-300">{order.technician || 'بدون فني'}</td><td className={`p-3 font-black ${reason ? 'text-rose-300' : 'text-amber-300'}`}>{reason || 'بدون سبب مسجل'}</td><td className="p-3 text-slate-400">{formatOrderDay(order.created_at || order.date)}</td></tr>)}</tbody></table></div>
+              )}
+            </div>
 
             <div className="rounded-2xl border border-orange-500/20 bg-slate-950/50 p-4 space-y-4">
               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -6946,14 +7046,24 @@ ${trackingUrl}
                         <div className="grid grid-cols-2 gap-3">
                           <div>
                             <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">فترة الضمان</label>
-                            <select value={formData.warranty_period || '6 أشهر'} onChange={e => handleFormChange('warranty_period', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-[11px] text-white font-bold outline-none">
-                              <option value="بدون ضمان">بدون ضمان</option>
-                              <option value="1 شهر">1 شهر</option>
-                              <option value="3 أشهر">3 أشهر</option>
-                              <option value="6 أشهر">6 أشهر</option>
-                              <option value="1 سنة">1 سنة</option>
-                              <option value="custom">مخصص...</option>
-                            </select>
+                            <div className="flex flex-wrap gap-1.5">
+                              {WARRANTY_PRESETS.map(preset => (
+                                <button key={preset.value} type="button" onClick={() => handleFormChange('warranty_period', preset.value)} className={`rounded-full border px-2.5 py-1 text-[10px] font-black transition ${(formData.warranty_period || '') === preset.value ? 'border-orange-400 bg-orange-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-orange-400'}`}>{preset.label}</button>
+                              ))}
+                              <button type="button" onClick={() => handleFormChange('warranty_period', NO_WARRANTY_VALUE)} className={`rounded-full border px-2.5 py-1 text-[10px] font-black transition ${(formData.warranty_period || '') === NO_WARRANTY_VALUE ? 'border-rose-400 bg-rose-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-400'}`}>بدون ضمان</button>
+                            </div>
+                            <input value={formData.warranty_period || ''} onChange={e => handleFormChange('warranty_period', e.target.value)} placeholder="أو اكتب المدة بنفسك، مثال: 18 شهر" className="mt-2 w-full bg-slate-950/50 border border-slate-800 rounded-xl p-2.5 text-[11px] text-white font-bold outline-none focus:border-orange-500" />
+                            {String(formData.warranty_period || '').includes('بدون') && (
+                              <div className="mt-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-2">
+                                <p className="text-[10px] font-black text-rose-200">سبب بدون ضمان (بيظهر في التقارير)</p>
+                                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                  {NO_WARRANTY_REASON_PRESETS.map(reason => (
+                                    <button key={reason} type="button" onClick={() => setManagerWarrantyReason(reason)} className={`rounded-full border px-2 py-0.5 text-[9px] font-black transition ${managerWarrantyReason === reason ? 'border-rose-300 bg-rose-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-400'}`}>{reason}</button>
+                                  ))}
+                                </div>
+                                <input value={managerWarrantyReason} onChange={e => setManagerWarrantyReason(e.target.value)} placeholder="أو اكتب سبب قصير" className="mt-1.5 w-full bg-slate-950/50 border border-slate-800 rounded-lg p-2 text-[10px] text-white font-bold outline-none" />
+                              </div>
+                            )}
                           </div>
                           <div>
                             <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">تاريخ الفاتورة</label>
@@ -7161,6 +7271,20 @@ ${trackingUrl}
 }
 
 const MG_NAV_SHORT: Record<string, string> = { orders: 'الأوردرات', archived: 'الأرشيف', technicians: 'الفنيين', reports: 'التقارير', repeatCustomers: 'المتكررون', invoicesReview: 'الفواتير', cash: 'الخزنة', partners: 'الشركاء', notifications: 'الإشعارات', systemHealth: 'الصحة', feedback: 'التقييمات', permissions: 'الصلاحيات', analytics: 'إحصائيات', performance: 'الأداء', contracts: 'العقود', inquiries: 'الاستفسارات', ads: 'الإعلانات' };
+// ٩ تبويبات للوحة الإدارة. كل تبويب بيجمع الأقسام المرتبطة ببعض في الشغل اليومي،
+// والترتيب من الشغل اليومي (أوردرات → خزنة → إشعارات) للإدارة والتقارير في الآخر.
+const MG_NAV_GROUPS: { id: string; label: string; icon: any; sections: string[] }[] = [
+  { id: 'orders', label: 'الأوردرات', icon: <ClipboardList size={16} />, sections: ['orders', 'archived', 'invoicesReview'] },
+  { id: 'cash', label: 'الخزنة', icon: <Wallet size={16} />, sections: ['cash'] },
+  { id: 'notifications', label: 'الإشعارات', icon: <Bell size={16} />, sections: ['notifications'] },
+  { id: 'technicians', label: 'الفنيين', icon: <Users size={16} />, sections: ['technicians', 'performance'] },
+  { id: 'reports', label: 'التقارير', icon: <FileCheck size={16} />, sections: ['reports', 'pnl', 'partners', 'analytics'] },
+  { id: 'customers', label: 'العملاء', icon: <Star size={16} />, sections: ['repeatCustomers', 'feedback'] },
+  { id: 'contracts', label: 'العقود', icon: <ClipboardList size={16} />, sections: ['contracts'] },
+  { id: 'marketing', label: 'التسويق', icon: <Megaphone size={16} />, sections: ['inquiries', 'ads'] },
+  { id: 'settings', label: 'الإعدادات', icon: <ShieldCheck size={16} />, sections: ['permissions', 'systemHealth'] },
+];
+const MG_SECTION_LABELS: Record<string, string> = { orders: 'الأوردرات', archived: 'الأرشيف', invoicesReview: 'الفواتير', cash: 'الخزنة', notifications: 'الإشعارات', technicians: 'الفنيين', performance: 'أداء الفنيين', reports: 'التقارير', pnl: 'الأرباح والخسائر', partners: 'الشركاء', analytics: 'الإحصائيات', repeatCustomers: 'المتكررون', feedback: 'التقييمات', contracts: 'العقود', inquiries: 'الاستفسارات', ads: 'إعلانات جوجل', permissions: 'الصلاحيات', systemHealth: 'صحة النظام' };
 
 type Stats = { total: number; pending: number; active: number; collection: number };
 type Props = {

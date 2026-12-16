@@ -7,6 +7,22 @@
     {
       "path": "/api/weekly-financial-report",
       "schedule": "0 17 * * 4"
+    },
+    {
+      "path": "/api/ops-summary",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/ops-summary",
+      "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/ops-summary",
+      "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/ops-summary",
+      "schedule": "0 18 * * *"
     }
   ],
   "headers": [
