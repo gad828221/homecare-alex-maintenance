@@ -198,7 +198,7 @@ export default function ArticleFridgeNotCooling() {
             <section className="rounded-3xl bg-slate-900 p-8 text-right">
               <h2 className="mb-4 text-3xl font-black text-white">إزاي بنشتغل</h2>
               <p className="mb-4 text-lg font-bold leading-relaxed text-slate-300">
-                الفني بيفحص في البيت ويحدد سبب العطل، ضاغط أو ثرموستات أو مروحة أو دائرة تبريد، ويوضحلك التكلفة ونوع القطعة قبل ما يبدأ الإصلاح. وبنعرفك تكلفة الكشف قبل الزيارة، وبتتخصم من الإصلاح لو وافقت عليه.
+                الفني بيفحص في البيت ويحدد سبب العطل، ضاغط أو ثرموستات أو مروحة أو دائرة تبريد، ويوضحلك التكلفة ونوع القطعة قبل ما يبدأ الإصلاح. وبنقولك القطعة وتكلفتها قبل التنفيذ، ومفيش شغل بيتم من غير موافقتك.
               </p>
               <p className="mb-8 text-sm font-bold leading-relaxed text-slate-400">
                 المقال معلومات عامة، وتحديد العطل الفعلي بيتم بالفحص.
