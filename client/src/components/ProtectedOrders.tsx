@@ -10,7 +10,7 @@ import {
   Copy, Check, Trash, Bell,   DollarSign,
   Download, X, Printer, UserPlus, UserMinus, LogOut, Send, Play, LogIn,
   RotateCcw, Clock, MapPin, Star, Cpu, ShieldCheck, Wrench, UserCircle, Wallet,
-  ClipboardList, FileCheck, Camera, Navigation, ExternalLink, Pin, PinOff, History, MessageCircle, Sun, Moon, Archive, BarChart3, Megaphone, Inbox
+  ClipboardList, FileCheck, Camera, Navigation, ExternalLink, Pin, PinOff, History, MessageCircle, Sun, Moon, Archive, BarChart3, Megaphone, Inbox, Menu
 } from "lucide-react";
 import { supabase } from '../lib/supabaseClient';
 import { authedHeaders } from '../lib/authedFetch';
@@ -545,6 +545,7 @@ export default function ProtectedOrders() {
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
   const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads' | 'pnl'>('orders');
   const [managerWarrantyReason, setManagerWarrantyReason] = useState('');
+  const [showMoreNav, setShowMoreNav] = useState(false);
   // أسماء العميل والفني لكل تقييم (للمدير فقط، بدون أرقام هواتف)
   const [feedbackOrders, setFeedbackOrders] = useState<Record<string, { customer_name?: string; technician?: string }>>({});
   const [showOrderModal, setShowOrderModal] = useState(false);
@@ -4196,10 +4197,10 @@ ${trackingUrl}
     const mgNavGroups = MG_NAV_GROUPS.map((group) => ({ ...group, sections: group.sections.filter(mgCanSeeSection) })).filter((group) => group.sections.length > 0);
     const mgActiveGroup = mgNavGroups.find((group) => group.sections.includes(activeTab)) || mgNavGroups[0];
     const mgSectionLabel = (id: string) => {
-      if (id === 'archived') return `الأرشيف (${archivedOrders.length})`;
-      if (id === 'invoicesReview') return invoiceReviewOrders.length ? `الفواتير (${invoiceReviewOrders.length})` : 'الفواتير';
-      if (id === 'repeatCustomers') return `المتكررون (${repeatCustomers.length})`;
-      if (id === 'notifications') return `الإشعارات${notifViewCounts.actionUnread > 0 ? ` (${notifViewCounts.actionUnread})` : ''}`;
+      if (id === 'archived') return `الأرشيف · ${archivedOrders.length}`;
+      if (id === 'invoicesReview') return invoiceReviewOrders.length ? `الفواتير · ${invoiceReviewOrders.length}` : 'الفواتير';
+      if (id === 'repeatCustomers') return `المتكررون · ${repeatCustomers.length}`;
+      if (id === 'notifications') return `الإشعارات${notifViewCounts.actionUnread > 0 ? ` · ${notifViewCounts.actionUnread}` : ''}`;
       return MG_SECTION_LABELS[id] || id;
     };
     const mgOpenSection = (section: string) => {
@@ -4339,16 +4340,17 @@ ${trackingUrl}
       <style>{".manager-sticky-workspace .mg-nav-tab[role=tab]{width:4.1rem;height:4.4rem;padding:2px 0}.mg-nav-label{font-size:10px;line-height:1.1;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}.mg-nav-badge{position:absolute;top:3px;right:5px;min-width:18px;height:18px;padding:0 4px;border-radius:9999px;background:#e11d48;color:#fff;font-size:10px;font-weight:900;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff}@media (max-width:639px){.manager-sticky-workspace [role=tablist].mg-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;border-top:1px solid #D8DEE6;border-bottom:0;box-shadow:0 -8px 24px rgba(2,8,23,.35);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.manager-sticky-workspace .mg-nav-tab[role=tab]{width:3.9rem;height:4.1rem}#manager-dashboard{padding-bottom:6rem}.fixed.bottom-4.z-\\[70\\]{bottom:6.2rem!important}}"}</style>
       {/* Compact icon navigation: one section at a time to keep the dashboard short on mobile. */}
       <div role="tablist" aria-label="أقسام لوحة المدير" className="mg-nav border-b border-[#D8DEE6] bg-white/95 px-2.5 py-2.5 shadow-[0_12px_35px_rgba(2,8,23,0.45)] backdrop-blur-xl overflow-x-auto no-scrollbar flex gap-2">
-        {mgNavGroups.map(group => (
+        {mgNavGroups.map((group, groupIndex) => (
           <button
             key={group.id}
-            onClick={() => mgOpenSection(group.sections[0])}
+            onClick={() => { setShowMoreNav(false); mgOpenSection(group.sections[0]); }}
+            data-more={groupIndex >= 5 ? 'true' : 'false'}
             type="button"
             title={group.label}
             aria-label={group.label}
             aria-selected={mgActiveGroup?.id === group.id}
             role="tab"
-            className={`mg-nav-tab group relative shrink-0 flex flex-col items-center justify-center gap-0.5 w-[4.1rem] h-[4.4rem] rounded-[1.2rem] border text-xs font-black transition-all duration-300 active:scale-90 active:rotate-2 ${
+            className={`mg-nav-tab group relative shrink-0 ${groupIndex >= 5 ? 'hidden sm:flex' : 'flex'} flex-col items-center justify-center gap-0.5 w-[4.1rem] h-[4.4rem] rounded-[1.2rem] border text-xs font-black transition-all duration-300 active:scale-90 active:rotate-2 ${
               mgActiveGroup?.id === group.id
                 ? `border-orange-300/70 bg-gradient-to-br from-orange-500 to-orange-700 text-white shadow-[0_0_24px_rgba(249,115,22,0.38)]`
                 : 'border-slate-700/80 bg-gradient-to-br from-[#18243a] to-[#111b2e] text-slate-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:-translate-y-0.5 hover:border-slate-500 hover:text-white hover:shadow-[0_0_18px_rgba(59,130,246,0.15)]'
@@ -4362,12 +4364,34 @@ ${trackingUrl}
             <span className="pointer-events-none absolute -bottom-1 left-1/2 z-40 hidden -translate-x-1/2 translate-y-full whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[9px] font-black text-white shadow-xl group-hover:block">{group.sections.map(mgSectionLabel).join(' · ')}</span>
           </button>
         ))}
+        {mgNavGroups.length > 5 && (
+          <button type="button" onClick={() => setShowMoreNav(value => !value)} aria-expanded={showMoreNav} aria-label="بقية أقسام اللوحة" className={`mg-nav-tab sm:hidden group relative shrink-0 flex flex-col items-center justify-center gap-0.5 w-[4.1rem] h-[4.4rem] rounded-[1.2rem] border text-xs font-black transition-all duration-300 active:scale-90 ${showMoreNav ? 'border-orange-300/70 bg-gradient-to-br from-orange-500 to-orange-700 text-white' : 'border-slate-700/80 bg-gradient-to-br from-[#18243a] to-[#111b2e] text-slate-400'}`}>
+            <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl ${showMoreNav ? 'bg-white/15 text-white' : 'bg-slate-950/20 text-slate-400'}`}><Menu size={20} strokeWidth={showMoreNav ? 2.5 : 2} /></span>
+            <span className="mg-nav-label">المزيد</span>
+          </button>
+        )}
       </div>
+      {showMoreNav && (
+        <div className="fixed inset-x-2 bottom-[5.4rem] z-[65] rounded-2xl border border-slate-300 bg-white p-2.5 shadow-2xl sm:hidden" role="menu" aria-label="بقية أقسام اللوحة">
+          <p className="mb-2 px-1 text-[10px] font-black text-slate-500">كل أقسام اللوحة</p>
+          <div className="grid grid-cols-2 gap-2">
+            {mgNavGroups.map(group => (
+              <button key={`more-nav-${group.id}`} type="button" role="menuitem" onClick={() => { setShowMoreNav(false); mgOpenSection(group.sections[0]); }} className={`flex items-center gap-2 rounded-xl border px-3 py-2.5 text-[11px] font-black ${mgActiveGroup?.id === group.id ? 'border-orange-500 bg-orange-600 text-white' : 'border-slate-200 bg-slate-50 text-slate-700'}`}>
+                {React.cloneElement(group.icon as React.ReactElement<any>, { size: 16, strokeWidth: 2 })}
+                <span className="truncate">{group.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {mgActiveGroup && mgActiveGroup.sections.length > 1 && (
-        <div role="tablist" aria-label="أقسام التبويب" className="mg-subnav flex gap-2 overflow-x-auto no-scrollbar border-b border-[#D8DEE6] bg-[#F8FAFC] px-2.5 py-2">
-          {mgActiveGroup.sections.map(section => (
-            <button key={section} type="button" role="tab" aria-selected={activeTab === section} onClick={() => mgOpenSection(section)} className={`shrink-0 rounded-full border px-3.5 py-1.5 text-[11px] font-black transition ${activeTab === section ? 'border-orange-500 bg-orange-600 text-white shadow' : 'border-slate-300 bg-white text-slate-600 hover:border-orange-400 hover:text-orange-700'}`}>{mgSectionLabel(section)}</button>
-          ))}
+        <div className="mg-subnav-wrap relative border-b border-[#D8DEE6] bg-[#F8FAFC]">
+          <div role="tablist" aria-label="أقسام التبويب" className="mg-subnav flex w-full min-w-0 flex-nowrap items-center gap-2 overflow-x-auto no-scrollbar px-2.5 py-2">
+            {mgActiveGroup.sections.map(section => (
+              <button key={section} type="button" role="tab" aria-selected={activeTab === section} onClick={() => mgOpenSection(section)} className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] font-black leading-none transition ${activeTab === section ? 'border-orange-500 bg-orange-600 text-white shadow' : 'border-slate-300 bg-white text-slate-600 hover:border-orange-400 hover:text-orange-700'}`}>{mgSectionLabel(section)}</button>
+            ))}
+          </div>
+          <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-l from-[#F8FAFC] to-transparent" />
         </div>
       )}
 
