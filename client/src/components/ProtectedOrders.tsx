@@ -5003,16 +5003,16 @@ ${trackingUrl}
 	                          </div>
 	                        </div>
 	                        
-                          <div className="flex flex-wrap items-center justify-start gap-2 sm:flex-col sm:items-end">
+                          <div className="flex w-full min-w-0 flex-wrap items-center justify-start gap-2 sm:w-auto sm:flex-col sm:items-end">
                           <div className="flex items-center gap-1.5">
-                            {collectionPending && <span className="whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-amber-300 bg-amber-400/35 text-amber-50 shadow-sm">تحتاج تأكيد التحصيل</span>}
-                            {!transferPending && recentlyUpdated && <span className="whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-emerald-300/60 bg-emerald-400/25 text-emerald-100 shadow-sm">تم التحديث الآن</span>}
+                            {collectionPending && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-amber-300 bg-amber-400/35 text-amber-50 shadow-sm">تحتاج تأكيد التحصيل</span>}
+                            {!transferPending && recentlyUpdated && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-emerald-300/60 bg-emerald-400/25 text-emerald-100 shadow-sm">تم التحديث الآن</span>}
                             {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="order-age whitespace-nowrap text-[11px] font-black text-slate-300">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
                             <div className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11.5px] font-black border-2 flex items-center gap-1.5 shadow-sm ${config.badge}`}>
                               <StatusIcon size={14} strokeWidth={3} />
                               {config.label}
                             </div>
-                            {order.is_paid ? <><span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 whitespace-nowrap px-2.5 py-1.5 text-[11px] font-black text-emerald-100">● محصل</span>{getOrderSettlementValue(order) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100" title="تاريخ التحصيل الفعلي">تصفّى {formatOrderDayShort(getOrderSettlementValue(order))}</span>}</> : order.status === 'completed' ? <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/35 bg-orange-500/10 whitespace-nowrap px-2.5 py-1.5 text-[11px] font-black text-orange-100">● يحتاج تحصيل</span> : null}
+                            {order.is_paid ? <><span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100">● محصل</span>{getOrderSettlementValue(order) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100" title="تاريخ التحصيل الفعلي">تصفّى {formatOrderDayShort(getOrderSettlementValue(order))}</span>}</> : order.status === 'completed' ? <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/35 bg-orange-500/10 px-2.5 py-1.5 text-[11px] font-black text-orange-100">● يحتاج تحصيل</span> : null}
                             <button
                               type="button"
                               onClick={(event) => { event.stopPropagation(); setExpandedOrderIds((current) => { const next = new Set(current); next.has(order.id) ? next.delete(order.id) : next.add(order.id); return next; }); }}
