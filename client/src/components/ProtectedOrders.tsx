@@ -5203,10 +5203,10 @@ ${trackingUrl}
 	                              <button type="button" onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }} className="mc-btn mc-btn--edit" title="تعديل الأوردر"><Edit size={14} /> تعديل</button>
 	                            )}
 	                            {canEditDelete() && (
-	                              <button type="button" onClick={() => deleteOrder(order.id)} className="mc-btn mc-btn--del" title="حذف الأوردر"><Trash2 size={14} /> حذف</button>
+	                              <button type="button" onClick={() => window.open(getTrackingUrl(order), '_blank')} className="mc-btn mc-btn--track" title="رابط التتبع"><ExternalLink size={14} /> تتبع</button>
 	                            )}
 	                            {canEditDelete() && (
-	                              <button type="button" onClick={() => window.open(getTrackingUrl(order), '_blank')} className="mc-btn mc-btn--track" title="رابط التتبع"><ExternalLink size={14} /> تتبع</button>
+	                              <button type="button" onClick={() => deleteOrder(order.id)} className="mc-btn mc-btn--del" title="حذف الأوردر"><Trash2 size={14} /> حذف</button>
 	                            )}
 	                          </div>
 
