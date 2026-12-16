@@ -5491,6 +5491,7 @@ ${trackingUrl}
                     </div>
                     <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                       <span className="text-[13px] font-black text-indigo-300">💰 {Number(order.total_amount || 0).toLocaleString('ar-EG')} ج.م</span>
+                      {Number((order as any).deposit_amount) > 0 && <span className="whitespace-nowrap rounded-lg border border-violet-400/60 bg-violet-500/25 px-2 py-1 text-[11px] font-black text-violet-100">عربون: {Number((order as any).deposit_amount).toLocaleString('ar-EG')} ج.م</span>}
                       <span className="text-[10px] font-bold text-slate-400">{(() => { const settled = getOrderSettlementValue(order); const registered = new Date(order.created_at || order.date).toLocaleDateString('ar-EG'); return settled ? `اتقفل ${formatOrderDayFull(settled)} · سُجّل ${registered}` : `سُجّل ${registered}`; })()}</span>
                     </div>
                     {(() => {
