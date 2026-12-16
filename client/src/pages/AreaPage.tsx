@@ -113,7 +113,7 @@ export default function AreaPage({ data, heroCta = true }: { data: AreaPageData;
         <section id="booking" className="bg-slate-50 py-16 scroll-mt-24">
           <div className="container mx-auto px-4">
             <h2 className="mb-4 text-center text-3xl font-black text-slate-900">احجز زيارة فني في {data.name}</h2>
-            <p className="mx-auto mb-7 max-w-2xl text-center font-bold leading-relaxed text-slate-600">ابعت بياناتك وهنكلمك لتأكيد المنطقة والموعد، وبنعرفك تكلفة الكشف قبل الزيارة.</p>
+            <p className="mx-auto mb-7 max-w-2xl text-center font-bold leading-relaxed text-slate-600">ابعت بياناتك وهنكلمك لتأكيد المنطقة والموعد، وبنقولك القطعة وتكلفتها قبل أي إصلاح.</p>
             <div className="mx-auto max-w-2xl rounded-3xl bg-white p-2 shadow-2xl">
               <BookingForm defaultService={`صيانة أجهزة منزلية في ${data.name}`} />
             </div>
