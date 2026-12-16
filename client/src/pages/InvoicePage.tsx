@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabaseClient';
 import ContractInvoicePublic from './ContractInvoicePublic';
 import ContractVisitPublic from './ContractVisitPublic';
 import InvoiceQr from '../components/InvoiceQr';
+import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWarrantyReason, parseWarrantyMonths, setWarrantyReasonMarker } from '../utils/warranty';
 
 // قطع الغيار: الخانة تختفي من فاتورة العميل لو القيمة فاضية أو صفر أو "لا توجد"
 const normalizePartsUsed = (value: unknown): string => {
@@ -36,6 +37,7 @@ function InvoicePageNew() {
     is_paid: false, invoice_date: '', invoice_approved: false,
   });
   const invoiceRef = useRef<HTMLDivElement>(null);
+  const [managerWarrantyReason, setManagerWarrantyReason] = useState('');
 
   useEffect(() => {
     try {
@@ -93,6 +95,7 @@ function InvoicePageNew() {
             is_paid: Boolean(data[0].is_paid), invoice_date: data[0].invoice_date || String(data[0].created_at || '').slice(0, 10),
             invoice_approved: Boolean(data[0].invoice_approved)
           });
+          setManagerWarrantyReason(getWarrantyReason(data[0].admin_notes));
         } else {
           setError("الفاتورة غير موجودة");
         }
@@ -117,7 +120,7 @@ function InvoicePageNew() {
   // Internal tags written by the staff app ([مصدر التسجيل: ...], [بيانات المتابعة: {...}], [سجل بواسطة: ...]) must never reach the customer.
   const customerNote = String(invoice?.admin_notes || '')
     .replace(/\[\s*بيانات المتابعة[\s\S]*$/g, '')
-    .replace(/\[[^\]]*(?:مصدر التسجيل|سجل بواسطة|مسجل بواسطة|بيانات المتابعة)[^\]]*\]/g, '')
+    .replace(/\[[^\]]*(?:مصدر التسجيل|سجل بواسطة|مسجل بواسطة|بيانات المتابعة|سبب بدون ضمان)[^\]]*\]/g, '')
     .replace(/\{[^{}]*(?:nextAction|followUpDate|blocker|owner)[^{}]*\}/g, '')
     .trim();
 
@@ -136,7 +139,7 @@ function InvoicePageNew() {
         customer_name: managerForm.customer_name.trim(), phone: managerForm.phone.trim(), address: managerForm.address.trim(),
         device_type: managerForm.device_type.trim(), brand: managerForm.brand.trim(), problem_description: managerForm.problem_description.trim(),
         warranty_period: managerForm.warranty_period.trim() || 'بدون ضمان', status: managerForm.status,
-        technician: managerForm.technician.trim(), admin_notes: managerForm.admin_notes.trim(), parts_used: managerForm.parts_used.trim(),
+        technician: managerForm.technician.trim(), admin_notes: setWarrantyReasonMarker(managerForm.admin_notes.trim(), managerForm.warranty_period.includes('بدون') ? managerWarrantyReason : ''), parts_used: managerForm.parts_used.trim(),
         total_amount: numericOrNull(managerForm.total_amount), parts_cost: numericOrNull(managerForm.parts_cost),
         transport_cost: numericOrNull(managerForm.transport_cost), net_amount: numericOrNull(managerForm.net_amount),
         technician_share: numericOrNull(managerForm.technician_share), company_share: numericOrNull(managerForm.company_share),
@@ -175,13 +178,7 @@ function InvoicePageNew() {
 
   const calculateWarrantyEndDate = (warrantyPeriod: string) => {
     const orderDate = new Date(invoice?.created_at || new Date());
-    let months = 6;
-    
-    if (warrantyPeriod?.includes('سنة')) months = 12;
-    else if (warrantyPeriod?.includes('شهر')) {
-      const match = warrantyPeriod.match(/(\d+)/);
-      if (match) months = parseInt(match[1]);
-    }
+    const months = parseWarrantyMonths(warrantyPeriod) || 6;
     
     const endDate = new Date(orderDate);
     endDate.setMonth(endDate.getMonth() + months);
@@ -560,9 +557,26 @@ function InvoicePageNew() {
                 <label className="text-sm font-bold text-slate-700">نصيب الشركة
                   <input type="number" min="0" step="0.01" value={managerForm.company_share} onChange={(e) => setManagerForm({ ...managerForm, company_share: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-bold outline-none focus:border-orange-500" />
                 </label>
-                <label className="text-sm font-bold text-slate-700">مدة الضمان
-                  <input value={managerForm.warranty_period} onChange={(e) => setManagerForm({ ...managerForm, warranty_period: e.target.value })} placeholder="مثال: 6 أشهر أو بدون ضمان" className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-bold outline-none focus:border-orange-500" />
-                </label>
+                <div className="text-sm font-bold text-slate-700">مدة الضمان
+                  <div className="mt-1 flex flex-wrap gap-1.5">
+                    {WARRANTY_PRESETS.map(preset => (
+                      <button key={preset.value} type="button" onClick={() => setManagerForm({ ...managerForm, warranty_period: preset.value })} className={`rounded-full border px-3 py-1 text-xs font-black transition ${managerForm.warranty_period === preset.value ? 'border-orange-500 bg-orange-600 text-white' : 'border-slate-300 bg-white text-slate-600 hover:border-orange-400'}`}>{preset.label}</button>
+                    ))}
+                    <button type="button" onClick={() => setManagerForm({ ...managerForm, warranty_period: NO_WARRANTY_VALUE })} className={`rounded-full border px-3 py-1 text-xs font-black transition ${managerForm.warranty_period === NO_WARRANTY_VALUE ? 'border-rose-500 bg-rose-600 text-white' : 'border-slate-300 bg-white text-slate-600 hover:border-rose-400'}`}>بدون ضمان</button>
+                  </div>
+                  <input value={managerForm.warranty_period} onChange={(e) => setManagerForm({ ...managerForm, warranty_period: e.target.value })} placeholder="أو اكتب المدة، مثال: 18 شهر" className="mt-2 w-full rounded-xl border border-slate-200 p-3 font-bold outline-none focus:border-orange-500" />
+                  {managerForm.warranty_period.includes('بدون') && (
+                    <div className="mt-2 rounded-xl border border-rose-200 bg-rose-50 p-3">
+                      <p className="text-xs font-black text-rose-700">سبب بدون ضمان (بيظهر في التقارير)</p>
+                      <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        {NO_WARRANTY_REASON_PRESETS.map(reason => (
+                          <button key={reason} type="button" onClick={() => setManagerWarrantyReason(reason)} className={`rounded-full border px-2.5 py-1 text-[11px] font-black transition ${managerWarrantyReason === reason ? 'border-rose-500 bg-rose-600 text-white' : 'border-rose-200 bg-white text-rose-700 hover:border-rose-400'}`}>{reason}</button>
+                        ))}
+                      </div>
+                      <input value={managerWarrantyReason} onChange={(e) => setManagerWarrantyReason(e.target.value)} placeholder="أو اكتب سبب قصير" className="mt-2 w-full rounded-xl border border-rose-200 p-2.5 text-xs font-bold outline-none focus:border-rose-400" />
+                    </div>
+                  )}
+                </div>
                 <label className="text-sm font-bold text-slate-700">حالة التتبع
                   <select value={managerForm.status} onChange={(e) => setManagerForm({ ...managerForm, status: e.target.value })} className="mt-1 w-full rounded-xl border border-slate-200 p-3 font-bold outline-none focus:border-orange-500">
                     <option value="pending">قيد الانتظار</option>
