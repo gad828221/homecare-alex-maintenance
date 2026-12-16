@@ -2005,7 +2005,7 @@ export default function ProtectedOrders() {
     let loadedAllDashboardData = false;
     try {
       const orderFields = isViewer
-        ? 'id,order_number,customer_name,device_type,address,brand,problem_description,technician,status,total_amount,parts_cost,transport_cost,net_amount,company_share,technician_share,is_paid,created_at,date,action_date,actual_completion_date,deleted_at,technician_note,warranty_period,invoice_approved,invoice_date,parts_used,completed_at,public_token'
+        ? 'id,order_number,customer_name,device_type,address,brand,problem_description,technician,status,total_amount,parts_cost,transport_cost,net_amount,company_share,technician_share,is_paid,created_at,date,action_date,actual_completion_date,deleted_at,technician_note,warranty_period,invoice_approved,invoice_date,parts_used,completed_at,public_token,deposit_amount'
         : '*';
       const allOrders = await fetchAllOrdersPaged(orderFields);
       if (requestId !== latestFetchRequestRef.current) return;
@@ -5006,6 +5006,7 @@ ${trackingUrl}
                           <div className="flex w-full min-w-0 flex-wrap items-center justify-start gap-2 sm:w-auto sm:flex-col sm:items-end">
                           <div className="flex items-center gap-1.5">
                             {collectionPending && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-amber-300 bg-amber-400/35 text-amber-50 shadow-sm">تحتاج تأكيد التحصيل</span>}
+                            {Number((order as any).deposit_amount) > 0 && <span className="whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-violet-300 bg-violet-500/30 text-violet-50 shadow-sm">عربون: {Number((order as any).deposit_amount).toLocaleString('ar-EG')} ج.م</span>}
                             {!transferPending && recentlyUpdated && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-emerald-300/60 bg-emerald-400/25 text-emerald-100 shadow-sm">تم التحديث الآن</span>}
                             {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="order-age whitespace-nowrap text-[11px] font-black text-slate-300">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
                             <div className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11.5px] font-black border-2 flex items-center gap-1.5 shadow-sm ${config.badge}`}>
@@ -5136,7 +5137,14 @@ ${trackingUrl}
 	                        </div>
 	                      </div>
 
-	                      {isOrderExpanded && (<div className="space-y-3">
+	                      {Number((order as any).deposit_amount) > 0 && (
+                        <div className="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-violet-300/70 bg-violet-500/15 px-3 py-2.5 text-violet-100">
+                          <span className="flex items-center gap-2 text-[12px] font-black"><Wallet size={15} className="text-violet-300" /> عربون مدفوع</span>
+                          <span className="text-[13px] font-black">{Number((order as any).deposit_amount).toLocaleString('ar-EG')} ج.م</span>
+                        </div>
+                      )}
+
+                      {isOrderExpanded && (<div className="space-y-3">
                       {/* Photos Section */}
 	                      {(getPhotoUrl(order.technician_note, 'OLD') || getPhotoUrl(order.technician_note, 'NEW')) && (
 	                        <div className="grid grid-cols-2 gap-2 mb-4 relative z-10">
