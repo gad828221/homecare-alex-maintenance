@@ -10,7 +10,7 @@ import {
   Copy, Check, Trash, Bell,   DollarSign,
   Download, X, Printer, UserPlus, UserMinus, LogOut, Send, Play, LogIn,
   RotateCcw, Clock, MapPin, Star, Cpu, ShieldCheck, Wrench, UserCircle, Wallet,
-  ClipboardList, FileCheck, Camera, Navigation, ExternalLink, Pin, PinOff, History, MessageCircle, Sun, Moon, Archive, BarChart3, Megaphone, Inbox, Menu
+  ClipboardList, FileCheck, Camera, Navigation, ExternalLink, Pin, PinOff, History, MessageCircle, Sun, Moon, Archive, BarChart3, Megaphone, Inbox, LayoutGrid
 } from "lucide-react";
 import { supabase } from '../lib/supabaseClient';
 import { authedHeaders } from '../lib/authedFetch';
@@ -4366,7 +4366,7 @@ ${trackingUrl}
         ))}
         {mgNavGroups.length > 5 && (
           <button type="button" onClick={() => setShowMoreNav(value => !value)} aria-expanded={showMoreNav} aria-label="بقية أقسام اللوحة" className={`mg-nav-tab sm:hidden group relative shrink-0 flex flex-col items-center justify-center gap-0.5 w-[4.1rem] h-[4.4rem] rounded-[1.2rem] border text-xs font-black transition-all duration-300 active:scale-90 ${showMoreNav ? 'border-orange-300/70 bg-gradient-to-br from-orange-500 to-orange-700 text-white' : 'border-slate-700/80 bg-gradient-to-br from-[#18243a] to-[#111b2e] text-slate-400'}`}>
-            <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl ${showMoreNav ? 'bg-white/15 text-white' : 'bg-slate-950/20 text-slate-400'}`}><Menu size={20} strokeWidth={showMoreNav ? 2.5 : 2} /></span>
+            <span className={`relative flex h-8 w-8 items-center justify-center rounded-xl ${showMoreNav ? 'bg-white/20 text-white' : 'bg-slate-800 text-slate-100'}`}><LayoutGrid size={20} strokeWidth={2.4} /></span>
             <span className="mg-nav-label">المزيد</span>
           </button>
         )}
@@ -4968,14 +4968,14 @@ ${trackingUrl}
 		                      aria-label={`تعديل أوردر ${order.customer_name}`}
 		                      onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }}
 		                      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); } }}
-		                      className={`group order-card-3d ${cardTone} ${statusGlow} ${recentlyUpdated ? 'ring-2 ring-emerald-300/70 shadow-[0_0_26px_rgba(52,211,153,0.28)]' : ''} w-full min-w-0 rounded-xl border p-2.5 sm:p-3 transition-all hover:shadow-2xl active:scale-[0.98] cursor-pointer relative overflow-hidden ${config.pulse} bg-white backdrop-blur-md border-opacity-30 hover:border-opacity-100`}
+		                      className={`group order-card-3d ${cardTone} ${statusGlow} ${recentlyUpdated ? 'ring-2 ring-emerald-300/70 shadow-[0_0_26px_rgba(52,211,153,0.28)]' : ''} w-full min-w-0 rounded-xl border p-3 sm:p-4 transition-all hover:shadow-2xl active:scale-[0.98] cursor-pointer relative overflow-hidden ${config.pulse} bg-white backdrop-blur-md border-opacity-30 hover:border-opacity-100`}
 	                    >
 	                      <div className={`absolute inset-y-3 right-0 z-20 w-1 rounded-full ${statusRailClass}`} aria-label={`لون حالة الأوردر: ${config.label}`}></div>
                               {collectionPending && <div className="absolute inset-0 pointer-events-none rounded-[1.35rem] border border-amber-300/50 shadow-[0_0_20px_rgba(251,191,36,0.16)]"></div>}
 	                      <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-white/10 transition-all"></div>
 
 		                      {/* Header Section */}
-		                      <div className="flex flex-col gap-3 sm:flex-row sm:justify-between sm:items-start mb-3 relative z-10">
+		                      <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-between sm:items-start mb-3 relative z-10">
                             {/* Pin Button */}
                             <button 
                               onClick={(e) => togglePinOrder(e, order.id)}
@@ -4986,8 +4986,8 @@ ${trackingUrl}
 
 <div className="flex min-w-0 flex-col gap-1">
 						                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-		                            <h3 className="text-sm sm:text-base font-black text-white group-hover:text-cyan-300 transition-colors leading-tight">{order.customer_name}</h3>
-		                            <span className="text-[10.5px] font-bold text-slate-400">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
+		                            <h3 className="text-base sm:text-lg font-black text-white group-hover:text-cyan-300 transition-colors leading-tight">{order.customer_name}</h3>
+		                            <span className="text-[12.5px] font-black text-slate-300">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
 		                            <div className="flex gap-1">
 		                              {previousCustomerPhones.has(normalizeCustomerPhone(order.phone)) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-1.5 py-0.5 text-[8px] font-black text-emerald-300">✨ عميل سابق{customerOrderCounts.get(normalizeCustomerPhone(order.phone)) ? ' · ' + customerOrderCounts.get(normalizeCustomerPhone(order.phone)) : ''}</span>}
 		                              {isNewOrder(order) && <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/20 px-1.5 py-0.5 text-[8px] font-black text-blue-300 animate-pulse">🆕 جديد الآن</span>}
@@ -4995,31 +4995,31 @@ ${trackingUrl}
 			                          </div>
                           <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                             {getWarrantyStatus(order).status !== 'none' && (
-	                              <div className={`px-1.5 py-0.5 rounded-full text-[7px] font-black bg-${getWarrantyStatus(order).color}-500/20 text-${getWarrantyStatus(order).color}-400 border border-${getWarrantyStatus(order).color}-500/30 flex items-center gap-1`}>
-	                                <ShieldCheck size={8} /> {getWarrantyStatus(order).text}
+	                              <div className={`px-2 py-1 rounded-full text-[10.5px] font-black bg-${getWarrantyStatus(order).color}-500/25 text-${getWarrantyStatus(order).color}-300 border border-${getWarrantyStatus(order).color}-500/40 flex items-center gap-1`}>
+	                                <ShieldCheck size={12} /> {getWarrantyStatus(order).text}
 	                              </div>
 	                            )}
-	                            {(() => { const wd = getWarrantyDates(order); return wd ? <span className="text-[7px] font-bold text-slate-400">بداية الضمان: {wd.startText} · ينتهي: {wd.endText}</span> : null; })()}
+	                            {(() => { const wd = getWarrantyDates(order); return wd ? <span className="text-[11px] font-bold text-slate-300">بداية الضمان: {wd.startText} · ينتهي: {wd.endText}</span> : null; })()}
 	                          </div>
 	                        </div>
 	                        
                           <div className="flex flex-wrap items-center justify-start gap-1.5 sm:flex-col sm:items-end">
                           <div className="flex items-center gap-1.5">
-                            {collectionPending && <span className="px-2 py-1 rounded-lg text-[8px] font-black border border-amber-200/80 bg-amber-300/30 text-amber-100 shadow-sm animate-pulse">تحتاج تأكيد التحصيل</span>}
-                            {!transferPending && recentlyUpdated && <span className="px-2 py-1 rounded-lg text-[8px] font-black border border-emerald-300/50 bg-emerald-400/20 text-emerald-200 shadow-sm animate-pulse">تم التحديث الآن</span>}
-                            {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="order-age whitespace-nowrap text-[9px] font-black text-slate-400">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
-                            <div className={`whitespace-nowrap px-2.5 py-1 rounded-full text-[9px] font-black border flex items-center gap-1 shadow-sm ${config.badge}`}>
-                              <StatusIcon size={12} strokeWidth={3} />
+                            {collectionPending && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-amber-300 bg-amber-400/35 text-amber-50 shadow-sm">تحتاج تأكيد التحصيل</span>}
+                            {!transferPending && recentlyUpdated && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-emerald-300/60 bg-emerald-400/25 text-emerald-100 shadow-sm">تم التحديث الآن</span>}
+                            {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="order-age whitespace-nowrap text-[11px] font-black text-slate-300">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
+                            <div className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11.5px] font-black border-2 flex items-center gap-1.5 shadow-sm ${config.badge}`}>
+                              <StatusIcon size={14} strokeWidth={3} />
                               {config.label}
                             </div>
-                            {order.is_paid ? <><span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-1 text-[8px] font-black text-emerald-200">● محصل</span>{getOrderSettlementValue(order) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2 py-1 text-[8px] font-black text-emerald-200" title="تاريخ التحصيل الفعلي">تصفّى {formatOrderDayShort(getOrderSettlementValue(order))}</span>}</> : order.status === 'completed' ? <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/35 bg-orange-500/10 px-2 py-1 text-[8px] font-black text-orange-200">● يحتاج تحصيل</span> : null}
+                            {order.is_paid ? <><span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100">● محصل</span>{getOrderSettlementValue(order) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100" title="تاريخ التحصيل الفعلي">تصفّى {formatOrderDayShort(getOrderSettlementValue(order))}</span>}</> : order.status === 'completed' ? <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/35 bg-orange-500/10 px-2.5 py-1.5 text-[11px] font-black text-orange-100">● يحتاج تحصيل</span> : null}
                             <button
                               type="button"
                               onClick={(event) => { event.stopPropagation(); setExpandedOrderIds((current) => { const next = new Set(current); next.has(order.id) ? next.delete(order.id) : next.add(order.id); return next; }); }}
-                              className="order-details-toggle inline-flex items-center gap-1 rounded-lg border border-slate-600/70 bg-slate-800/80 px-2 py-1 text-[8px] font-black text-slate-200 transition hover:bg-slate-700"
+                              className="order-details-toggle inline-flex items-center gap-1.5 rounded-lg border border-slate-500/70 bg-slate-800 px-2.5 py-1.5 text-[11px] font-black text-slate-100 transition hover:bg-slate-700"
                               aria-expanded={isOrderExpanded}
                             >
-                              {isOrderExpanded ? <ChevronUp size={11} /> : <ChevronDown size={11} />}
+                              {isOrderExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                               {isOrderExpanded ? 'إخفاء' : 'تفاصيل'}
                             </button>
                           </div>
@@ -5027,7 +5027,7 @@ ${trackingUrl}
 	                          {(order.status === 'completed' || order.status === 'returned') && canEditDelete() && (
 	                            <button 
 	                              onClick={(e) => { e.stopPropagation(); setSelectedOrderForReturn(order); setShowReturnModal(true); }} 
-	                              className="bg-rose-600/90 hover:bg-rose-600 text-white px-2 py-1 rounded-lg text-[8px] font-black flex items-center gap-1 shadow-md animate-pulse transition-all active:scale-90"
+	                              className="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1.5 shadow-md transition-all active:scale-90"
 	                            >
 	                              <RotateCcw size={10} /> إرجاع ⚠️
 	                            </button>
@@ -5041,7 +5041,7 @@ ${trackingUrl}
                                 if (!complaint) return null;
                                 return <div className="order-complaint mb-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[11.5px] font-black leading-relaxed text-amber-200">{complaint}</div>;
                               })()}
-                              <div className="order-card-meta mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] font-bold text-slate-500">
+                              <div className="order-card-meta mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[11px] font-bold text-slate-400">
                                 <span>#{order.order_number}</span>
                                 <span>·</span>
                                 <span>المصدر: {String((order as any).source || 'غير معروف')}</span>
@@ -5477,7 +5477,7 @@ ${trackingUrl}
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <h3 className="text-md font-bold text-white">{order.customer_name}</h3>
-                        <span className="text-[10.5px] font-bold text-slate-400">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
+                        <span className="text-[12.5px] font-black text-slate-300">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
                       </div>
                       <div className={`shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-[9px] font-bold border border-${cardColor}-500/30 bg-${cardColor}-500/10 text-${cardColor}-400`}>{config.label}</div>
                     </div>
