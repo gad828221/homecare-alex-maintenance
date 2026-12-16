@@ -4968,15 +4968,14 @@ ${trackingUrl}
 		                      aria-label={`تعديل أوردر ${order.customer_name}`}
 		                      onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }}
 		                      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); } }}
-		                      className={`group order-card-3d ${cardTone} ${statusGlow} ${recentlyUpdated ? 'ring-2 ring-emerald-300/70 shadow-[0_0_26px_rgba(52,211,153,0.28)]' : ''} w-full min-w-0 rounded-xl border p-3 sm:p-4 transition-all hover:shadow-2xl active:scale-[0.98] cursor-pointer relative overflow-hidden ${config.pulse} bg-white backdrop-blur-md border-opacity-30 hover:border-opacity-100`}
+		                      className={`group order-card-3d mc-card ${cardTone} ${statusGlow} ${recentlyUpdated ? 'ring-2 ring-emerald-300/70 shadow-[0_0_26px_rgba(52,211,153,0.28)]' : ''} w-full min-w-0 rounded-xl border p-3 sm:p-4 transition-all hover:shadow-2xl active:scale-[0.98] cursor-pointer relative overflow-hidden ${config.pulse} bg-white backdrop-blur-md border-opacity-30 hover:border-opacity-100`}
 	                    >
 	                      <div className={`absolute inset-y-3 right-0 z-20 w-1 rounded-full ${statusRailClass}`} aria-label={`لون حالة الأوردر: ${config.label}`}></div>
                               {collectionPending && <div className="absolute inset-0 pointer-events-none rounded-[1.35rem] border border-amber-300/50 shadow-[0_0_20px_rgba(251,191,36,0.16)]"></div>}
 	                      <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-white/10 transition-all"></div>
 
-		                      {/* Header Section */}
-		                      <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-between sm:items-start mb-3 relative z-10">
-                            {/* Pin Button */}
+		                      {/* البطاقة: اسم+شارة / جهاز / شيبس / فاصل / ضمان */}
+		                      <div className="relative z-10">
                             <button 
                               onClick={(e) => togglePinOrder(e, order.id)}
                               className={`absolute -left-2 -top-2 w-8 h-8 rounded-full flex items-center justify-center transition-all z-20 ${pinnedOrderIds.has(order.id) ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/40 scale-110' : 'bg-slate-800/50 text-slate-500 opacity-0 group-hover:opacity-100 hover:bg-slate-700'}`}
@@ -4984,64 +4983,46 @@ ${trackingUrl}
                               {pinnedOrderIds.has(order.id) ? <Pin size={14} fill="currentColor" /> : <PinOff size={14} />}
                             </button>
 
-<div className="flex min-w-0 flex-col gap-1">
-						                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-		                            <h3 className="text-base sm:text-lg font-black text-white group-hover:text-cyan-300 transition-colors leading-tight">{order.customer_name}</h3>
-		                            <span className="text-[12.5px] font-black text-slate-300">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
-		                            <div className="flex gap-1">
-		                              {previousCustomerPhones.has(normalizeCustomerPhone(order.phone)) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-1.5 py-0.5 text-[8px] font-black text-emerald-300">✨ عميل سابق{customerOrderCounts.get(normalizeCustomerPhone(order.phone)) ? ' · ' + customerOrderCounts.get(normalizeCustomerPhone(order.phone)) : ''}</span>}
-		                              {isNewOrder(order) && <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/20 px-1.5 py-0.5 text-[8px] font-black text-blue-300 animate-pulse">🆕 جديد الآن</span>}
-		                            </div>
-			                          </div>
-                          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                            {getWarrantyStatus(order).status !== 'none' && (
-	                              <div className={`px-2 py-1 rounded-full text-[10.5px] font-black bg-${getWarrantyStatus(order).color}-500/25 text-${getWarrantyStatus(order).color}-300 border border-${getWarrantyStatus(order).color}-500/40 flex items-center gap-1`}>
-	                                <ShieldCheck size={12} /> {getWarrantyStatus(order).text}
-	                              </div>
-	                            )}
-	                            {(() => { const wd = getWarrantyDates(order); return wd ? <span className="text-[11px] font-bold text-slate-300">بداية الضمان: {wd.startText} · ينتهي: {wd.endText}</span> : null; })()}
-	                          </div>
-	                        </div>
-	                        
-                          <div className="flex flex-wrap items-center justify-start gap-1.5 sm:flex-col sm:items-end">
-                          <div className="flex items-center gap-1.5">
-                            {collectionPending && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-amber-300 bg-amber-400/35 text-amber-50 shadow-sm">تحتاج تأكيد التحصيل</span>}
-                            {!transferPending && recentlyUpdated && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-emerald-300/60 bg-emerald-400/25 text-emerald-100 shadow-sm">تم التحديث الآن</span>}
-                            {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="order-age whitespace-nowrap text-[11px] font-black text-slate-300">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
-                            <div className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11.5px] font-black border-2 flex items-center gap-1.5 shadow-sm ${config.badge}`}>
-                              <StatusIcon size={14} strokeWidth={3} />
-                              {config.label}
+                            {/* صف ١: الاسم + شارة حالة واحدة */}
+                            <div className="mc-top">
+                              <h3 className="mc-name">{order.customer_name}</h3>
+                              <span className={`mc-badge ${order.status === 'completed' ? 'mc-badge--done' : (order.status === 'cancelled' || order.status === 'returned') ? 'mc-badge--cancel' : 'mc-badge--pending'}`}>{config.label}</span>
                             </div>
-                            {order.is_paid ? <><span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100">● محصل</span>{getOrderSettlementValue(order) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100" title="تاريخ التحصيل الفعلي">تصفّى {formatOrderDayShort(getOrderSettlementValue(order))}</span>}</> : order.status === 'completed' ? <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/35 bg-orange-500/10 px-2.5 py-1.5 text-[11px] font-black text-orange-100">● يحتاج تحصيل</span> : null}
-                            <button
-                              type="button"
-                              onClick={(event) => { event.stopPropagation(); setExpandedOrderIds((current) => { const next = new Set(current); next.has(order.id) ? next.delete(order.id) : next.add(order.id); return next; }); }}
-                              className="order-details-toggle inline-flex items-center gap-1.5 rounded-lg border border-slate-500/70 bg-slate-800 px-2.5 py-1.5 text-[11px] font-black text-slate-100 transition hover:bg-slate-700"
-                              aria-expanded={isOrderExpanded}
-                            >
-                              {isOrderExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                              {isOrderExpanded ? 'إخفاء' : 'تفاصيل'}
-                            </button>
+
+                            {/* صف ٢: الجهاز · الماركة */}
+                            <div className="mc-device">{order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</div>
+
+                            {/* صف ٣: شيبس موحّد */}
+                            <div className="mc-chips">
+                              {collectionPending && <span className="mc-chip mc-chip--alert">تحتاج تأكيد التحصيل</span>}
+                              {Number((order as any).deposit_amount) > 0 && <span className="mc-chip mc-chip--deposit">عربون: {Number((order as any).deposit_amount).toLocaleString('ar-EG')} ج.م</span>}
+                              {order.is_paid ? <span className="mc-chip mc-chip--paid">محصل</span> : order.status === 'completed' ? <span className="mc-chip mc-chip--collect">يحتاج تحصيل</span> : null}
+                              {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="mc-chip mc-chip--age">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
+                              {recentlyUpdated && <span className="mc-chip mc-chip--new">تم التحديث الآن</span>}
+                              {isNewOrder(order) && <span className="mc-chip mc-chip--new">جديد</span>}
+                              {previousCustomerPhones.has(normalizeCustomerPhone(order.phone)) && <span className="mc-chip mc-chip--soft">عميل سابق</span>}
+                            </div>
+
+                            {/* فاصل */}
+                            <div className="mc-divider" />
+
+                            {/* صف ٥: الضمان لوحده */}
+                            {(() => {
+                              const ws = getWarrantyStatus(order);
+                              const wd = getWarrantyDates(order);
+                              if (ws.status === 'none' && !wd) return null;
+                              const cls = ws.status === 'expired' ? 'mc-warranty mc-warranty--expired' : ws.status === 'active' ? 'mc-warranty mc-warranty--active' : 'mc-warranty';
+                              return <div className={cls}><ShieldCheck size={14} /><span>الضمان: {wd ? `${wd.startText} ← ${wd.endText}` : ws.text}{ws.status === 'expired' ? ' · منتهي' : ''}</span></div>;
+                            })()}
                           </div>
-	                          
-	                          {(order.status === 'completed' || order.status === 'returned') && canEditDelete() && (
-	                            <button 
-	                              onClick={(e) => { e.stopPropagation(); setSelectedOrderForReturn(order); setShowReturnModal(true); }} 
-	                              className="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1.5 shadow-md transition-all active:scale-90"
-	                            >
-	                              <RotateCcw size={10} /> إرجاع ⚠️
-	                            </button>
-	                          )}
-	                        </div>
-	                      </div>
 
                               {(() => {
                                 // الشكوى هي أهم حاجة في الكارت: تظهر كاملة في صندوق كهرماني بدل المربعات المقطوعة.
                                 const complaint = String(order.problem_description || '').replace(/\s+/g, ' ').trim();
                                 if (!complaint) return null;
-                                return <div className="order-complaint mb-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[11.5px] font-black leading-relaxed text-amber-200">{complaint}</div>;
+                                return <div className="mc-problem">{complaint}</div>;
                               })()}
-                              <div className="order-card-meta mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[11px] font-bold text-slate-400">
+                              <div className="mc-meta">
                                 <span>#{order.order_number}</span>
                                 <span>·</span>
                                 <span>المصدر: {String((order as any).source || 'غير معروف')}</span>
@@ -5212,47 +5193,20 @@ ${trackingUrl}
 	                      {/* Modern Icon Actions Section */}
 	                      {!isViewer && (
 	                        <div className="space-y-3 relative z-10 pt-3 border-t border-white/5">
-	                          {/* Primary Actions Row */}
-	                          <div className="flex items-center justify-between gap-2">
-	                            <div className="flex items-center gap-2">
-	                              <span dir="ltr" className="order-phone text-[12px] font-black text-slate-200">{order.phone}</span>
-	                              <a onClick={(e) => e.stopPropagation()} href={`tel:${order.phone}`} className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-[11px] font-black text-white shadow-md active:scale-95 transition-all" title="اتصال"><Phone size={14} /> اتصال</a>
-	                              <button onClick={(e) => { e.stopPropagation(); sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`); }} className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-black text-white shadow-md active:scale-95 transition-all" title="واتساب"><Send size={14} /> واتساب</button>
-                              {canEditDelete() && (
-                                <div className="relative">
-                                  <button
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setTrackingShareOrderId((current) => current === order.id ? null : order.id);
-                                    }}
-                                    className="w-9 h-9 bg-indigo-600/90 hover:bg-indigo-600 text-white rounded-xl flex items-center justify-center shadow-md active:scale-90 transition-all border border-white/10"
-                                    title="فتح خيارات رابط التتبع"
-                                    aria-label="خيارات رابط التتبع"
-                                  >
-                                    <ExternalLink size={16} />
-                                  </button>
-                                  {trackingShareOrderId === order.id && (
-                                    <div className="absolute left-0 top-11 z-50 w-44 rounded-2xl border border-slate-200 bg-white p-2 shadow-2xl" onClick={(e) => e.stopPropagation()}>
-                                      <button onClick={() => window.open(getTrackingUrl(order), '_blank')} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-right text-xs font-black text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"><ExternalLink size={15} /> فتح التتبع</button>
-                                      <button onClick={() => sendTrackingLinkToCustomer(order)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-right text-xs font-black text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"><Send size={15} /> إرسال واتساب</button>
-                                      <button onClick={() => { void copyTrackingLink(order); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-right text-xs font-black text-slate-700 hover:bg-purple-50 hover:text-purple-700"><Copy size={15} /> نسخ الرابط</button>
-                                    </div>
-                                  )}
-                                </div>
-                              )}
-	                            </div>
-	                            
-	                            <div className="flex gap-2">
-	                              {canEditDelete() && (
-	                                <button 
-	                                  onClick={(e) => { e.stopPropagation(); deleteOrder(order.id); }} 
-	                                  className="w-9 h-9 bg-slate-800/80 text-rose-400 hover:bg-rose-600 hover:text-white rounded-xl flex items-center justify-center shadow-sm active:scale-90 transition-all border border-white/5" 
-	                                  title="حذف الأوردر"
-	                                >
-	                                  <Trash2 size={16} />
-	                                </button>
-	                              )}
-	                            </div>
+	                          {/* صف الأزرار: التليفون + اتصال + واتساب + تعديل + حذف */}
+	                          <div className="mc-actions" onClick={(e) => e.stopPropagation()}>
+	                            <span dir="ltr" className="mc-btn mc-btn--plain">{order.phone}</span>
+	                            <a href={`tel:${order.phone}`} className="mc-btn mc-btn--call" title="اتصال"><Phone size={14} /> اتصال</a>
+	                            <button type="button" onClick={() => sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`)} className="mc-btn mc-btn--wa" title="واتساب"><Send size={14} /> واتساب</button>
+	                            {canEditDelete() && (
+	                              <button type="button" onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }} className="mc-btn mc-btn--edit" title="تعديل الأوردر"><Edit size={14} /> تعديل</button>
+	                            )}
+	                            {canEditDelete() && (
+	                              <button type="button" onClick={() => deleteOrder(order.id)} className="mc-btn mc-btn--del" title="حذف الأوردر"><Trash2 size={14} /> حذف</button>
+	                            )}
+	                            {canEditDelete() && (
+	                              <button type="button" onClick={() => window.open(getTrackingUrl(order), '_blank')} className="mc-btn mc-btn--track" title="رابط التتبع"><ExternalLink size={14} /> تتبع</button>
+	                            )}
 	                          </div>
 
 	                          {/* Secondary Actions Row (Status & Payment) */}
