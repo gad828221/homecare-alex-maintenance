@@ -11,7 +11,8 @@ const SUPABASE_URL = 'https://hjrnfsdvrrwgyppqhwml.supabase.co';
 const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '';
 const ONESIGNAL_APP_ID = process.env.ONESIGNAL_APP_ID || '9abc8506-3935-44a8-b044-3117e77d26dc';
 const ONESIGNAL_KEY = process.env.ONESIGNAL_API_KEY || process.env.ONESIGNAL_REST_API_KEY || process.env.REST_API_KEY || '';
-const SUMMARY_ACTION = 'ملخص كل ٤ ساعات';
+// صفوف التدقيق مستثناة من شريط الإشعارات، فالملخص الآلي ما يزحمش القائمة اليومية.
+const SUMMARY_ACTION = 'تدقيق: ملخص كل ٤ ساعات';
 const COLLECTION_MARKER = '[COLLECTION_MANUAL_CLOSED]';
 const OPEN_VISIT_STATUSES = new Set(['pending', 'in-progress', 'in_progress', 'deferred']);
 
