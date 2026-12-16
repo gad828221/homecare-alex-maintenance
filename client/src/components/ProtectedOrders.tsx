@@ -5200,13 +5200,13 @@ ${trackingUrl}
 	                            <a href={`tel:${order.phone}`} className="mc-btn mc-btn--call" title="اتصال"><Phone size={14} /> اتصال</a>
 	                            <button type="button" onClick={() => sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`)} className="mc-btn mc-btn--wa" title="واتساب"><Send size={14} /> واتساب</button>
 	                            {canEditDelete() && (
-	                              <button type="button" onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }} className="mc-btn mc-btn--edit" title="تعديل الأوردر"><Edit size={14} /> تعديل</button>
+	                              <button type="button" onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }} className="mc-btn mc-btn--icon mc-btn--edit" title="تعديل الأوردر" aria-label="تعديل الأوردر"><Edit size={15} /></button>
 	                            )}
 	                            {canEditDelete() && (
-	                              <button type="button" onClick={() => window.open(getTrackingUrl(order), '_blank')} className="mc-btn mc-btn--track" title="رابط التتبع"><ExternalLink size={14} /> تتبع</button>
+	                              <button type="button" onClick={() => window.open(getTrackingUrl(order), '_blank')} className="mc-btn mc-btn--icon mc-btn--track" title="رابط التتبع" aria-label="رابط التتبع"><ExternalLink size={15} /></button>
 	                            )}
 	                            {canEditDelete() && (
-	                              <button type="button" onClick={() => deleteOrder(order.id)} className="mc-btn mc-btn--del" title="حذف الأوردر"><Trash2 size={14} /> حذف</button>
+	                              <button type="button" onClick={() => deleteOrder(order.id)} className="mc-btn mc-btn--icon mc-btn--del" title="حذف الأوردر" aria-label="حذف الأوردر"><Trash2 size={15} /></button>
 	                            )}
 	                          </div>
 
