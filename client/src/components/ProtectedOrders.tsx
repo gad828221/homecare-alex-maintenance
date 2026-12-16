@@ -4411,7 +4411,7 @@ ${trackingUrl}
                   <div className="space-y-3 sm:space-y-4">
                 {/* ملخص كل ٤ ساعات — حاجتين بس */}
                 {!showDeleted && !searchTerm && !filterTechnician && (
-                  <section className="rounded-[1.5rem] border border-emerald-400/30 bg-slate-950/45 p-4 shadow-lg" aria-label="ملخص كل ٤ ساعات">
+                  <section className="mg-summary-card rounded-[1.5rem] border border-emerald-400/30 bg-slate-950/45 p-4 shadow-lg" aria-label="ملخص كل ٤ ساعات">
                     <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                       <div>
                         <h3 className="flex items-center gap-2 text-sm font-black text-white"><Clock size={17} className="text-emerald-300" /> ملخص كل ٤ ساعات</h3>
@@ -4745,8 +4745,8 @@ ${trackingUrl}
                               <Users size={15} /><span>الفنيون</span><span className="rounded-full bg-slate-800 px-2 py-0.5 text-[9px] text-emerald-200">{technicians.length}</span>
                             </button>
                           </div>
-                          {needsAttentionSummary.total > 0 && <button type="button" onClick={() => { stopUrgentAlert(); openCommandCenter(needsAttentionSummary.unassigned > 0 ? 'unassigned' : needsAttentionSummary.collection > 0 ? 'collection' : 'delayed'); }} className="flex w-full items-center justify-between gap-3 rounded-2xl border border-rose-400/40 bg-gradient-to-l from-rose-500/15 via-red-500/10 to-transparent px-3 py-2 text-right shadow-[0_0_22px_rgba(244,63,94,0.12)] transition hover:border-rose-300/70 hover:bg-rose-500/20" aria-live="polite">
-                            <span className="flex min-w-0 items-center gap-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-rose-500/20 text-rose-200"><Bell size={14} className="animate-pulse" /></span><span className="truncate text-[10px] font-black text-rose-100">تنبيه عاجل: {needsAttentionSummary.unassigned > 0 ? 'أوردرات بلا فني' : needsAttentionSummary.collection > 0 ? 'تحصيل يحتاج تأكيد' : 'طلبات متأخرة تحتاج إجراء'}</span></span><span className="shrink-0 rounded-full bg-rose-500/20 px-2.5 py-1 text-[10px] font-black text-rose-100">فتح {needsAttentionSummary.total}</span>
+                          {needsAttentionSummary.total > 0 && <button type="button" onClick={() => { stopUrgentAlert(); openCommandCenter(needsAttentionSummary.unassigned > 0 ? 'unassigned' : needsAttentionSummary.collection > 0 ? 'collection' : 'delayed'); }} className="mg-alert-bar flex w-full items-center justify-between gap-3 rounded-2xl border border-rose-700 bg-rose-700 px-3 py-2 text-right shadow-[0_0_22px_rgba(244,63,94,0.12)] transition hover:border-rose-300/70 hover:bg-rose-500/20" aria-live="polite">
+                            <span className="flex min-w-0 items-center gap-2"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/20 text-white"><Bell size={14} className="animate-pulse" /></span><span className="truncate text-[11px] font-black text-white">تنبيه عاجل: {needsAttentionSummary.unassigned > 0 ? 'أوردرات بلا فني' : needsAttentionSummary.collection > 0 ? 'تحصيل يحتاج تأكيد' : 'طلبات متأخرة تحتاج إجراء'}</span></span><span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[10px] font-black text-rose-700">فتح {needsAttentionSummary.total}</span>
                           </button>}
                           {/* Quick Analysis Grid */}
                         <div className={`${showQuickAnalysis ? 'grid' : 'hidden'} grid-cols-2 md:grid-cols-4 gap-4`}>
@@ -4942,6 +4942,9 @@ ${trackingUrl}
                   const followUp = getFollowUpData(order.admin_notes);
                   const shortOrderNumber = String(order.order_number || '').match(/\d{3,}$/)?.[0] || String(order.order_number || '').slice(-6);
                   const elapsedToneClass = elapsedTone === 'urgent' ? 'text-rose-200 bg-rose-500/20 border-rose-400/50 shadow-lg shadow-rose-500/20 animate-pulse' : elapsedTone === 'warning' ? 'text-amber-200 bg-amber-500/20 border-amber-400/40 shadow-lg shadow-amber-500/10' : 'text-slate-200 bg-slate-950/70 border-slate-700';
+                  const statusChipClass = delayed ? 'mg-chip--red' : ({ pending: 'mg-chip--amber', 'in-progress': 'mg-chip--blue', in_progress: 'mg-chip--blue', completed: 'mg-chip--green', cancelled: 'mg-chip--rose', deferred: 'mg-chip--purple', inspected: 'mg-chip--cyan', returned: 'mg-chip--rose' } as Record<string, string>)[order.status] || 'mg-chip--slate';
+                  const warrantyStatusInfo = getWarrantyStatus(order);
+                  const warrantyChipClass = warrantyStatusInfo.status === 'active' ? 'mg-chip--green' : warrantyStatusInfo.status === 'expiring' ? 'mg-chip--amber' : 'mg-chip--rose';
                   const cardTone = collectionPending ? 'bg-white border-yellow-300/70 shadow-yellow-400/20' : delayed ? 'bg-white border-rose-400/60 shadow-rose-900/20' : 'bg-white border-[#D8DEE6]/90';
                   const isOrderExpanded = expandedOrderIds.has(order.id);
                   const followUpDue = Boolean(followUp.followUpDate && followUp.followUpDate <= getEgyptTodayString());
@@ -4968,15 +4971,14 @@ ${trackingUrl}
 		                      aria-label={`تعديل أوردر ${order.customer_name}`}
 		                      onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }}
 		                      onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); } }}
-		                      className={`group order-card-3d ${cardTone} ${statusGlow} ${recentlyUpdated ? 'ring-2 ring-emerald-300/70 shadow-[0_0_26px_rgba(52,211,153,0.28)]' : ''} w-full min-w-0 rounded-xl border p-3 sm:p-4 transition-all hover:shadow-2xl active:scale-[0.98] cursor-pointer relative overflow-hidden ${config.pulse} bg-white backdrop-blur-md border-opacity-30 hover:border-opacity-100`}
+		                      className={`group order-card-3d mg-order-card ${cardTone} ${statusGlow} ${recentlyUpdated ? 'ring-2 ring-emerald-300/70 shadow-[0_0_26px_rgba(52,211,153,0.28)]' : ''} w-full min-w-0 rounded-xl border p-3 sm:p-4 transition-all hover:shadow-2xl active:scale-[0.98] cursor-pointer relative overflow-hidden ${config.pulse} bg-white backdrop-blur-md border-opacity-30 hover:border-opacity-100`}
 	                    >
 	                      <div className={`absolute inset-y-3 right-0 z-20 w-1 rounded-full ${statusRailClass}`} aria-label={`لون حالة الأوردر: ${config.label}`}></div>
                               {collectionPending && <div className="absolute inset-0 pointer-events-none rounded-[1.35rem] border border-amber-300/50 shadow-[0_0_20px_rgba(251,191,36,0.16)]"></div>}
 	                      <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:bg-white/10 transition-all"></div>
 
-		                      {/* Header Section */}
-		                      <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-between sm:items-start mb-3 relative z-10">
-                            {/* Pin Button */}
+		                      {/* Header — صفوف مرتبة: اسم/شيبس/ضمان */}
+		                      <div className="relative z-10 mb-2.5 flex min-w-0 flex-col gap-2">
                             <button 
                               onClick={(e) => togglePinOrder(e, order.id)}
                               className={`absolute -left-2 -top-2 w-8 h-8 rounded-full flex items-center justify-center transition-all z-20 ${pinnedOrderIds.has(order.id) ? 'bg-cyan-500 text-slate-950 shadow-lg shadow-cyan-500/40 scale-110' : 'bg-slate-800/50 text-slate-500 opacity-0 group-hover:opacity-100 hover:bg-slate-700'}`}
@@ -4984,65 +4986,40 @@ ${trackingUrl}
                               {pinnedOrderIds.has(order.id) ? <Pin size={14} fill="currentColor" /> : <PinOff size={14} />}
                             </button>
 
-<div className="flex min-w-0 flex-col gap-1">
-						                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-		                            <h3 className="text-base sm:text-lg font-black text-white group-hover:text-cyan-300 transition-colors leading-tight">{order.customer_name}</h3>
-		                            <span className="text-[12.5px] font-black text-slate-300">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
-		                            <div className="flex gap-1">
-		                              {previousCustomerPhones.has(normalizeCustomerPhone(order.phone)) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-1.5 py-0.5 text-[8px] font-black text-emerald-300">✨ عميل سابق{customerOrderCounts.get(normalizeCustomerPhone(order.phone)) ? ' · ' + customerOrderCounts.get(normalizeCustomerPhone(order.phone)) : ''}</span>}
-		                              {isNewOrder(order) && <span className="inline-flex items-center gap-1 rounded-full border border-blue-400/30 bg-blue-500/20 px-1.5 py-0.5 text-[8px] font-black text-blue-300 animate-pulse">🆕 جديد الآن</span>}
-		                            </div>
-			                          </div>
-                          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                            {getWarrantyStatus(order).status !== 'none' && (
-	                              <div className={`px-2 py-1 rounded-full text-[10.5px] font-black bg-${getWarrantyStatus(order).color}-500/25 text-${getWarrantyStatus(order).color}-300 border border-${getWarrantyStatus(order).color}-500/40 flex items-center gap-1`}>
-	                                <ShieldCheck size={12} /> {getWarrantyStatus(order).text}
-	                              </div>
-	                            )}
-	                            {(() => { const wd = getWarrantyDates(order); return wd ? <span className="text-[11px] font-bold text-slate-300">بداية الضمان: {wd.startText} · ينتهي: {wd.endText}</span> : null; })()}
-	                          </div>
-	                        </div>
-	                        
-                          <div className="flex w-full min-w-0 flex-wrap items-center justify-start gap-2 sm:w-auto sm:flex-col sm:items-end">
-                          <div className="flex items-center gap-1.5">
-                            {collectionPending && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-amber-300 bg-amber-400/35 text-amber-50 shadow-sm">تحتاج تأكيد التحصيل</span>}
-                            {Number((order as any).deposit_amount) > 0 && <span className="whitespace-nowrap px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-violet-300 bg-violet-500/30 text-violet-50 shadow-sm">عربون: {Number((order as any).deposit_amount).toLocaleString('ar-EG')} ج.م</span>}
-                            {!transferPending && recentlyUpdated && <span className="px-2.5 py-1.5 rounded-lg text-[11px] font-black border border-emerald-300/60 bg-emerald-400/25 text-emerald-100 shadow-sm">تم التحديث الآن</span>}
-                            {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="order-age whitespace-nowrap text-[11px] font-black text-slate-300">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
-                            <div className={`whitespace-nowrap px-3 py-1.5 rounded-full text-[11.5px] font-black border-2 flex items-center gap-1.5 shadow-sm ${config.badge}`}>
-                              <StatusIcon size={14} strokeWidth={3} />
-                              {config.label}
+                            {/* صف ١: اسم العميل + الجهاز */}
+                            <div className="mg-row pr-7">
+                              <h3 className="mg-name">{order.customer_name}</h3>
+                              <span className="mg-device">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
+                              {previousCustomerPhones.has(normalizeCustomerPhone(order.phone)) && <span className="mg-chip mg-chip--light">✨ عميل سابق{customerOrderCounts.get(normalizeCustomerPhone(order.phone)) ? ' · ' + customerOrderCounts.get(normalizeCustomerPhone(order.phone)) : ''}</span>}
+                              {isNewOrder(order) && <span className="mg-chip mg-chip--blue">🆕 جديد الآن</span>}
                             </div>
-                            {order.is_paid ? <><span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100">● محصل</span>{getOrderSettlementValue(order) && <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-1.5 text-[11px] font-black text-emerald-100" title="تاريخ التحصيل الفعلي">تصفّى {formatOrderDayShort(getOrderSettlementValue(order))}</span>}</> : order.status === 'completed' ? <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/35 bg-orange-500/10 px-2.5 py-1.5 text-[11px] font-black text-orange-100">● يحتاج تحصيل</span> : null}
-                            <button
-                              type="button"
-                              onClick={(event) => { event.stopPropagation(); setExpandedOrderIds((current) => { const next = new Set(current); next.has(order.id) ? next.delete(order.id) : next.add(order.id); return next; }); }}
-                              className="order-details-toggle inline-flex items-center gap-1.5 rounded-lg border border-slate-500/70 bg-slate-800 px-2.5 py-1.5 text-[11px] font-black text-slate-100 transition hover:bg-slate-700"
-                              aria-expanded={isOrderExpanded}
-                            >
-                              {isOrderExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-                              {isOrderExpanded ? 'إخفاء' : 'تفاصيل'}
-                            </button>
+
+                            {/* صف ٢: كل شيبس الحالة بنفس الحجم */}
+                            <div className="mg-row">
+                              {collectionPending && <span className="mg-chip mg-chip--amber">تحتاج تأكيد التحصيل</span>}
+                              {Number((order as any).deposit_amount) > 0 && <span className="mg-chip mg-chip--violet">عربون: {Number((order as any).deposit_amount).toLocaleString('ar-EG')} ج.م</span>}
+                              {!transferPending && recentlyUpdated && <span className="mg-chip mg-chip--green">تم التحديث الآن</span>}
+                              {(() => { const created = new Date(String((order as any).created_at || '')).getTime(); if (!Number.isFinite(created)) return null; const days = Math.floor((Date.now() - created) / 86400000); return <span className="mg-chip mg-chip--slate">{days <= 0 ? 'اليوم' : `منذ ${days} يوم`}</span>; })()}
+                              <span className={`mg-chip ${statusChipClass}`}><StatusIcon size={13} strokeWidth={3} />{config.label}</span>
+                              {order.is_paid ? <><span className="mg-chip mg-chip--green">● محصل</span>{getOrderSettlementValue(order) && <span className="mg-chip mg-chip--light" title="تاريخ التحصيل الفعلي">تصفّى {formatOrderDayShort(getOrderSettlementValue(order))}</span>}</> : order.status === 'completed' ? <span className="mg-chip mg-chip--orange">● يحتاج تحصيل</span> : null}
+                            </div>
+
+                            {/* صف ٣: الضمان لوحده */}
+                            {(warrantyStatusInfo.status !== 'none' || getWarrantyDates(order)) && (
+                              <div className="mg-row">
+                                {warrantyStatusInfo.status !== 'none' && <span className={`mg-chip ${warrantyChipClass}`}><ShieldCheck size={13} /> {warrantyStatusInfo.text}</span>}
+                                {(() => { const wd = getWarrantyDates(order); return wd ? <span className="mg-warranty-dates">بداية الضمان: {wd.startText} · ينتهي: {wd.endText}</span> : null; })()}
+                              </div>
+                            )}
                           </div>
-	                          
-	                          {(order.status === 'completed' || order.status === 'returned') && canEditDelete() && (
-	                            <button 
-	                              onClick={(e) => { e.stopPropagation(); setSelectedOrderForReturn(order); setShowReturnModal(true); }} 
-	                              className="bg-rose-600 hover:bg-rose-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-black flex items-center gap-1.5 shadow-md transition-all active:scale-90"
-	                            >
-	                              <RotateCcw size={10} /> إرجاع ⚠️
-	                            </button>
-	                          )}
-	                        </div>
-	                      </div>
 
                               {(() => {
                                 // الشكوى هي أهم حاجة في الكارت: تظهر كاملة في صندوق كهرماني بدل المربعات المقطوعة.
                                 const complaint = String(order.problem_description || '').replace(/\s+/g, ' ').trim();
                                 if (!complaint) return null;
-                                return <div className="order-complaint mb-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[11.5px] font-black leading-relaxed text-amber-200">{complaint}</div>;
+                                return <div className="order-complaint mg-complaint mb-2">{complaint}</div>;
                               })()}
-                              <div className="order-card-meta mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[11px] font-bold text-slate-400">
+                              <div className="order-card-meta mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[12px] font-bold leading-relaxed text-[#334155]">
                                 <span>#{order.order_number}</span>
                                 <span>·</span>
                                 <span>المصدر: {String((order as any).source || 'غير معروف')}</span>
@@ -5221,9 +5198,9 @@ ${trackingUrl}
 	                      {!isViewer && (
 	                        <div className="space-y-3 relative z-10 pt-3 border-t border-white/5">
 	                          {/* Primary Actions Row */}
-	                          <div className="flex items-center justify-between gap-2">
-	                            <div className="flex items-center gap-2">
-	                              <span dir="ltr" className="order-phone text-[12px] font-black text-slate-200">{order.phone}</span>
+	                          <div className="mg-actions justify-between">
+	                            <div className="flex flex-wrap items-center gap-2">
+	                              <span dir="ltr" className="order-phone mg-phone">{order.phone}</span>
 	                              <a onClick={(e) => e.stopPropagation()} href={`tel:${order.phone}`} className="flex items-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-[11px] font-black text-white shadow-md active:scale-95 transition-all" title="اتصال"><Phone size={14} /> اتصال</a>
 	                              <button onClick={(e) => { e.stopPropagation(); sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`); }} className="flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-2 text-[11px] font-black text-white shadow-md active:scale-95 transition-all" title="واتساب"><Send size={14} /> واتساب</button>
                               {canEditDelete() && (
@@ -5250,7 +5227,25 @@ ${trackingUrl}
                               )}
 	                            </div>
 	                            
-	                            <div className="flex gap-2">
+	                            <div className="flex flex-wrap items-center justify-end gap-2">
+	                              <button
+	                                type="button"
+	                                onClick={(event) => { event.stopPropagation(); setExpandedOrderIds((current) => { const next = new Set(current); next.has(order.id) ? next.delete(order.id) : next.add(order.id); return next; }); }}
+	                                className={`mg-action ${isOrderExpanded ? 'bg-[#0f172a] text-white' : 'bg-white text-[#0f172a] border-[#cbd5e1]'}`}
+	                                aria-expanded={isOrderExpanded}
+	                              >
+	                                {isOrderExpanded ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+	                                {isOrderExpanded ? 'إخفاء' : 'تفاصيل'}
+	                              </button>
+	                              {(order.status === 'completed' || order.status === 'returned') && canEditDelete() && (
+	                                <button
+	                                  type="button"
+	                                  onClick={(e) => { e.stopPropagation(); setSelectedOrderForReturn(order); setShowReturnModal(true); }}
+	                                  className="mg-action bg-[#be123c] text-white"
+	                                >
+	                                  <RotateCcw size={13} /> إرجاع
+	                                </button>
+	                              )}
 	                              {canEditDelete() && (
 	                                <button 
 	                                  onClick={(e) => { e.stopPropagation(); deleteOrder(order.id); }} 
