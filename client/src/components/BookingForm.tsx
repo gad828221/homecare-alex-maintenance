@@ -239,7 +239,7 @@ export default function BookingForm({ defaultService, title, description, faultO
               animate={{ width: `${((step - 1) / 1) * 100}%` }}
             />
           </div>
-          <p className="mt-4 text-center text-sm font-bold text-slate-500">خطوتين بس، وبنعرفك تكلفة الكشف قبل الزيارة.</p>
+          <p className="mt-4 text-center text-sm font-bold text-slate-500">خطوتين بس، وبنقولك القطعة وتكلفتها قبل أي إصلاح.</p>
         </div>
       )}
 
