@@ -56,7 +56,7 @@ export default function BrandAppliancePage({ page }: { page: BrandApplianceData 
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/20 px-4 py-2 font-black text-orange-200">
               <MapPin className="h-5 w-5" /> {page.appliance} {page.brand} — خدمة منزلية
             </div>
-            <h1 className="mb-7 max-w-4xl text-4xl font-black leading-tight text-white md:text-6xl">
+            <h1 className="mb-7 max-w-5xl text-3xl font-black leading-tight text-white sm:text-4xl md:text-5xl lg:text-6xl">
               {page.h1a}<br /><span className="text-orange-500">{page.h1b}</span>
             </h1>
             <p className="mb-8 max-w-3xl text-lg font-bold leading-relaxed text-slate-300 md:text-2xl">{page.intro}</p>
