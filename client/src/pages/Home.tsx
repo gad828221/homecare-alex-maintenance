@@ -294,9 +294,6 @@ export default function Home() {
             <div className="hidden lg:flex absolute bottom-6 lg:-right-3 w-[115px] h-[115px] bg-[#f47832] text-[#09283d] z-10 items-center justify-center -rotate-[8deg] shadow-xl" aria-hidden="true">
               <span className="rotate-[8deg] font-black text-3xl lg:text-5xl" dir="ltr">MG</span>
             </div>
-            <small className="absolute bottom-3 left-3 lg:bottom-6 lg:left-7 text-[8px] lg:text-[10px] bg-[#09283d]/70 text-white px-2.5 py-1 z-10">
-              صورة توضيحية مولّدة للتصميم
-            </small>
           </div>
         </div>
       </section>
@@ -362,7 +359,6 @@ export default function Home() {
               </a>
             ))}
           </div>
-          <p className="text-[10px] text-[#81929b] mt-5 font-bold">صور الخدمات توضيحية مولّدة للتصميم، وليست صورًا لأعمال أو فريق المركز.</p>
         </div>
       </section>
 
