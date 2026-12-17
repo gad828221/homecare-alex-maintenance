@@ -2826,3 +2826,15 @@ html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20
 .mc-card .mc-btn--edit { background: #EA580C; color: #ffffff !important; }
 .mc-card .mc-btn--del { background: #ffffff; border-color: #FCA5A5; color: #B91C1C !important; }
 .mc-card .mc-btn--track { background: #ffffff; border-color: #CBD5E1; color: #0f172a !important; }
+.mc-card .mc-track-menu { position: absolute; left: 0; right: 0; top: 100%; margin-top: 8px; z-index: 60; background: #ffffff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 6px; box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18); }
+.mc-card .mc-track-menu button { display: flex; width: 100%; align-items: center; gap: 8px; padding: 9px 10px; border-radius: 8px; background: #ffffff; font-size: 11px; font-weight: 800; text-align: right; white-space: nowrap; }
+.mc-card .mc-track-menu button + button { margin-top: 2px; }
+.mc-card .mc-track-menu button:hover { background: #F1F5F9; }
+.mc-card .mc-track-menu .mc-track-menu--wa { background: #ECFDF5; color: #047857; }
+.mc-card .mc-track-menu .mc-track-menu--wa:hover { background: #D1FAE5; }
+.mc-card .mc-track-menu .mc-track-menu--open { color: #0F172A; }
+.mc-card .mc-track-menu .mc-track-menu--copy { color: #0F172A; }
+.staff-night-theme .mc-card .mc-track-menu { background: #1E293B; border-color: #334155; }
+.staff-night-theme .mc-card .mc-track-menu button { background: #1E293B; color: #E2E8F0; }
+.staff-night-theme .mc-card .mc-track-menu button:hover { background: #334155; }
+.staff-night-theme .mc-card .mc-track-menu .mc-track-menu--wa { background: #064E3B; color: #A7F3D0; }
