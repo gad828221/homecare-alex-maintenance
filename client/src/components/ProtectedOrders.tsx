@@ -5197,7 +5197,7 @@ ${trackingUrl}
 	                      {!isViewer && (
 	                        <div className="space-y-3 relative z-10 pt-3 border-t border-white/5">
 	                          {/* صف الأزرار: التليفون + اتصال + واتساب + تعديل + حذف */}
-	                          <div className="mc-actions" onClick={(e) => e.stopPropagation()}>
+	                          <div className="mc-actions relative" onClick={(e) => e.stopPropagation()}>
 	                            <span dir="ltr" className="mc-btn mc-btn--plain">{order.phone}</span>
 	                            <a href={`tel:${order.phone}`} className="mc-btn mc-btn--call" title="اتصال"><Phone size={14} /> اتصال</a>
 	                            <button type="button" onClick={() => sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`)} className="mc-btn mc-btn--wa" title="واتساب"><Send size={14} /> واتساب</button>
@@ -5205,10 +5205,17 @@ ${trackingUrl}
 	                              <button type="button" onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }} className="mc-btn mc-btn--icon mc-btn--edit" title="تعديل الأوردر" aria-label="تعديل الأوردر"><Edit size={15} /></button>
 	                            )}
 	                            {canEditDelete() && (
-	                              <button type="button" onClick={() => window.open(getTrackingUrl(order), '_blank')} className="mc-btn mc-btn--icon mc-btn--track" title="رابط التتبع" aria-label="رابط التتبع"><ExternalLink size={15} /></button>
+	                              <button type="button" onClick={(e) => { e.stopPropagation(); setTrackingShareOrderId((current) => current === order.id ? null : order.id); }} className="mc-btn mc-btn--icon mc-btn--track" title="رابط التتبع: إرسال واتساب للعميل / فتح / نسخ" aria-label="رابط التتبع"><ExternalLink size={15} /></button>
 	                            )}
 	                            {canEditDelete() && (
 	                              <button type="button" onClick={() => deleteOrder(order.id)} className="mc-btn mc-btn--icon mc-btn--del" title="حذف الأوردر" aria-label="حذف الأوردر"><Trash2 size={15} /></button>
+	                            )}
+	                            {canEditDelete() && trackingShareOrderId === order.id && (
+	                              <div className="mc-track-menu" onClick={(e) => e.stopPropagation()}>
+	                                <button type="button" onClick={() => sendTrackingLinkToCustomer(order)} className="mc-track-menu--wa"><Send size={14} /> إرسال رابط التتبع واتساب للعميل</button>
+	                                <button type="button" onClick={() => window.open(getTrackingUrl(order), '_blank')} className="mc-track-menu--open"><ExternalLink size={14} /> فتح صفحة التتبع</button>
+	                                <button type="button" onClick={() => { void copyTrackingLink(order); }} className="mc-track-menu--copy"><Copy size={14} /> نسخ الرابط</button>
+	                              </div>
 	                            )}
 	                          </div>
 
