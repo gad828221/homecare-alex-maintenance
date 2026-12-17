@@ -1,15 +1,52 @@
 import { Button } from "@/components/ui/button";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import BookingForm from "@/components/BookingForm";
 import SEO from "@/components/SEO";
 import {
   Star, MapPin, ShieldCheck, Headphones, Award,
   Phone, MessageCircle, ChevronDown, Truck, Users, Shield,
   Facebook
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+
+const BookingForm = lazy(() => import("@/components/BookingForm"));
+
+/**
+ * فورم الحجز تحت الشاشة الأولى بمسافة كبيرة، فبنحمّل كوده بعد ما الصفحة تخلص
+ * تحميل (supabase + framer-motion) عشان ميزاحمش أول تحميل الصفحة.
+ * نفس مقاس الفورم بالظبط (980 موبايل / 788 ديسكتوب) عشان مفيش قفزة في التصميم.
+ */
+function DeferredBookingForm() {
+  const [ready, setReady] = useState(false);
+  const holder = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    let done = false;
+    const mount = () => { if (!done) { done = true; setReady(true); } };
+    let io: IntersectionObserver | undefined;
+    if (holder.current && typeof IntersectionObserver !== "undefined") {
+      io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) mount(); }, { rootMargin: "1200px 0px" });
+      io.observe(holder.current);
+    }
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const idleId = w.requestIdleCallback ? w.requestIdleCallback(mount, { timeout: 2000 }) : window.setTimeout(mount, 1500);
+    return () => {
+      done = true;
+      io?.disconnect();
+      if (w.requestIdleCallback && w.cancelIdleCallback) w.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId as number);
+    };
+  }, []);
+  const placeholder = <div className="min-h-[980px] lg:min-h-[788px]" aria-hidden="true" />;
+  return (
+    <div ref={holder}>
+      {ready ? <Suspense fallback={placeholder}><BookingForm /></Suspense> : placeholder}
+    </div>
+  );
+}
 
 const GOOGLE_BUSINESS_PROFILE_URL = "https://www.google.com/maps/place/Service+guide+Montaza+2/data=!4m2!3m1!1s0x14f5db723bebbd65:0xd4108ebedaac095e";
 const FACEBOOK_PAGE_URL = "https://www.facebook.com/Maintenance.Guide";
@@ -416,7 +453,7 @@ export default function Home() {
             </div>
           </div>
           <div className="bg-white text-[#153a53] rounded p-1.5 shadow-2xl">
-            <BookingForm />
+            <DeferredBookingForm />
           </div>
         </div>
       </section>
