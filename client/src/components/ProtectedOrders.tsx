@@ -4994,6 +4994,10 @@ ${trackingUrl}
 
                             {/* صف ٣: شيبس موحّد */}
                             <div className="mc-chips">
+                              {/* شيبس الفني: ظاهر دايمًا من غير ما يتفتح الأوردر */}
+                              <span className="mc-chip max-w-full" style={{ background: '#0F172A' }} title={noTechnician ? 'بدون فني' : String(order.technician)}>
+                                <span className="truncate min-w-0">{noTechnician ? 'بدون فني' : `الفني: ${order.technician}`}</span>
+                              </span>
                               {order.is_paid
                                 ? <><span className="mc-chip mc-chip--paid">محصل</span>{collectionPending && <span className="mc-chip mc-chip--alert">بانتظار اعتماد التحصيل</span>}</>
                                 : (collectionPending || order.status === 'completed') ? <span className="mc-chip mc-chip--collect">يحتاج تحصيل</span> : null}
@@ -5029,8 +5033,6 @@ ${trackingUrl}
                                 <span>المصدر: {String((order as any).source || 'غير معروف')}</span>
                                 <span>·</span>
                                 <span>سجل بواسطة: {getOrderSourceLabel(order)}</span>
-                                <span>·</span>
-                                <span className={noTechnician ? 'font-black text-amber-400' : ''}>الفني: {noTechnician ? 'لم يتم التعيين' : order.technician}</span>
                                 <span>·</span>
                                 <span>{formatOrderDateTime(orderCreatedValue)}</span>
                               </div>
