@@ -9,11 +9,22 @@ import { motion, AnimatePresence } from "framer-motion";
 import { sendExternalPush } from "../utils/pushNotifications";
 import { trackBookingConversion, trackBookingStart, trackBookingSubmit } from "../utils/adTracking";
 import { DEVICE_TYPES, BRAND_OPTIONS } from "../constants/catalog";
-import { createClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 const supabaseUrl = 'https://hjrnfsdvrrwgyppqhwml.supabase.co';
 const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imhqcm5mc2R2cnJ3Z3lwcHFod21sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUyNjMwNjgsImV4cCI6MjA5MDgzOTA2OH0.1l5C5QnWP-BfqM3GRyAXskkj9JvrlD2ucOtnUkgRVKE';
-const supabase = createClient(supabaseUrl, supabaseKey);
+
+/**
+ * مكتبة Supabase (~50 كيلو مضغوطة) مش محتاجينها غير وقت الإرسال،
+ * فبنحمّلها ساعتها بس عشان صفحة الزيارة تبقى أخف.
+ */
+let supabasePromise: Promise<SupabaseClient> | null = null;
+function getSupabase(): Promise<SupabaseClient> {
+  if (!supabasePromise) {
+    supabasePromise = import('@supabase/supabase-js').then(({ createClient }) => createClient(supabaseUrl, supabaseKey));
+  }
+  return supabasePromise;
+}
 
 /**
  * عدّاد محاولات الحجز الفاشلة: بيتبعت وقت وكود الخطأ بس — من غير أي بيانات عميل.
@@ -21,6 +32,7 @@ const supabase = createClient(supabaseUrl, supabaseKey);
  */
 async function logBookingFailure(reason: string): Promise<void> {
   try {
+    const supabase = await getSupabase();
     const { data } = await supabase.rpc('log_booking_failure', { p_reason: String(reason).slice(0, 60) });
     if (data && (data as any).alert) {
       await sendExternalPush({
@@ -161,6 +173,7 @@ export default function BookingForm({ defaultService, title, description, faultO
 
     try {
       // الحفظ عبر دالة محددة (SECURITY DEFINER) بدل فتح صلاحية INSERT على جدول orders للـanon.
+      const supabase = await getSupabase();
       const { error: insertError } = await supabase.rpc('create_public_order', { payload: orderToSave });
 
       if (!insertError) {
@@ -206,7 +219,7 @@ export default function BookingForm({ defaultService, title, description, faultO
   };
 
   return (
-    <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600">
+    <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600" onFocusCapture={() => { void getSupabase(); }} onPointerDownCapture={() => { void getSupabase(); }}>
       {/* Honeypot field to trap bots */}
       <input
         type="text"
