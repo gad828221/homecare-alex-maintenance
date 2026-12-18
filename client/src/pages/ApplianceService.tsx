@@ -289,6 +289,9 @@ export default function ApplianceService({ service }: { service: ApplianceServic
             {service.slug === "refrigerator-service" && (
               <p className="mb-8 text-center text-lg font-bold leading-relaxed text-slate-600">قبل الاتصال بالفني، اقرأ <a href="/articles/fridge-not-cooling" className="font-black text-orange-700 underline underline-offset-4 hover:text-orange-800">دليل: التلاجة مش بتبرد كويس؟ الأسباب وإمتى تحتاج فني</a>.</p>
             )}
+            {service.slug === "refrigerator-service" && (
+              <p className="mb-8 text-center text-lg font-bold leading-relaxed text-slate-600">وكمان اقرأ <a href="/articles/fridge-water-leak" className="font-black text-orange-700 underline underline-offset-4 hover:text-orange-800">دليل: التلاجة بتنقط ميه من جوه؟ الأسباب والحل</a>.</p>
+            )}
             {service.slug === "washing-machine-service" && (
               <p className="mb-8 text-center text-lg font-bold leading-relaxed text-slate-600">قبل الاتصال بالفني، اقرأ <a href="/articles/washer-not-draining" className="font-black text-orange-700 underline underline-offset-4 hover:text-orange-800">دليل: الغسالة مش بتصرف الميه؟ الأسباب وإمتى تحتاج فني</a>.</p>
             )}

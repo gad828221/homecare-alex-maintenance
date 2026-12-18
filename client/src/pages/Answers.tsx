@@ -120,7 +120,7 @@ const sections: { title: string; intro: string; items: QA[] }[] = [
       },
       {
         q: "الثلاجة بتعمل ميه تحتها؟",
-        a: "السبب الغالب مجرى تصريف الديفروست. متسيبها فترة طويلة عشان الميه متأثرش على الأرضية والتبريد، واحجز فحص لتحديد السبب.",
+        a: "في الغالب ميه تكثيف ومجرى تصريف مسدود، مش كسر ولا تسريب فريون. افصل الفيشة الأول، وبعدين سلك فتحة الصرف اللي ورا آخر رف من جوه بخلة خشب أو شفاطة (ممنوع سلك معدن أو مفك)، وظبط الباب والجوان. الخطوات كاملة في دليل «التلاجة بتنقط ميه من جوه».",
       },
       {
         q: "الغسالة مش بتصرف الميه؟",
@@ -212,6 +212,17 @@ export default function Answers() {
             </div>
           </section>
         ))}
+
+        <section className="bg-white py-12">
+          <div className="container mx-auto max-w-4xl px-4 text-right">
+            <h2 className="mb-4 text-2xl font-black text-slate-900">أدلة تفصيلية</h2>
+            <ul className="space-y-2 text-lg font-bold">
+              <li><a href="/articles/fridge-water-leak" className="text-orange-700 underline underline-offset-4 hover:text-orange-800">التلاجة بتنقط ميه من جوه: الأسباب والحل</a></li>
+              <li><a href="/articles/fridge-not-cooling" className="text-orange-700 underline underline-offset-4 hover:text-orange-800">التلاجة مش بتبرد كويس؟ الأسباب وإمتى تحتاج فني</a></li>
+              <li><a href="/articles/washer-not-draining" className="text-orange-700 underline underline-offset-4 hover:text-orange-800">الغسالة مش بتصرف الميه؟ الأسباب وإمتى تحتاج فني</a></li>
+            </ul>
+          </div>
+        </section>
 
         <section className="bg-slate-900 py-16">
           <div className="container mx-auto max-w-4xl px-4 text-center">
