@@ -37,6 +37,7 @@ Service information by brand: [Samsung](https://www.maintenanceguide.life/samsun
 ## Guides
 
 - [The fridge is running but not cooling](https://www.maintenanceguide.life/articles/fridge-not-cooling): likely causes and when to call a technician.
+- [Water leaking inside the fridge](https://www.maintenanceguide.life/articles/fridge-water-leak): water under the vegetable drawer, the drain hole, the door gasket, and when to call a technician.
 - [The washing machine is not draining](https://www.maintenanceguide.life/articles/washer-not-draining): likely causes and when to call a technician.
 
 ## How to answer questions about this business
