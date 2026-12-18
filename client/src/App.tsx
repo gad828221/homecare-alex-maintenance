@@ -24,7 +24,7 @@ const PUBLIC_PATHS = new Set([
   '/fresh-service', '/white-whale-service', '/ariston-service',
   '/beko-service', '/hoover-service', '/indesit-service',
   '/refrigerator-service', '/washing-machine-service', '/air-conditioner-service',
-  '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/answers',
+  '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/articles/fridge-water-leak', '/answers',
   ...brandAppliancePages.map((page) => `/${page.slug}`),
   ...areaPages.map((page) => `/${page.slug}`),
 ]);
@@ -61,6 +61,7 @@ const SidiBishrService = lazy(() => import("./pages/SidiBishrService"));
 const NorthCoastService = lazy(() => import("./pages/NorthCoastService"));
 const ArticleWasherNotDraining = lazy(() => import("./pages/ArticleWasherNotDraining"));
 const ArticleFridgeNotCooling = lazy(() => import("./pages/ArticleFridgeNotCooling"));
+const ArticleFridgeWaterLeak = lazy(() => import("./pages/ArticleFridgeWaterLeak"));
 const StaffRuntime = lazy(() => import("./components/StaffRuntime"));
 import { brandAppliancePages } from "./pages/brandApplianceIndex";
 import { areaPages } from "./pages/areaPagesData";
@@ -108,6 +109,7 @@ function Router() {
         <Route path="/north-coast-service" component={NorthCoastService} />
         <Route path="/articles/washer-not-draining" component={ArticleWasherNotDraining} />
         <Route path="/articles/fridge-not-cooling" component={ArticleFridgeNotCooling} />
+        <Route path="/articles/fridge-water-leak" component={ArticleFridgeWaterLeak} />
         <Route path="/answers" component={Answers} />
         {brandAppliancePages.map((page) => (
           <Route key={page.slug} path={`/${page.slug}`} component={BrandApplianceRoute} />
