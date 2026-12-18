@@ -42,6 +42,12 @@ export default function ServiceAreas() {
 <a href="/syouf-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في السيوف</a>
 <a href="/loran-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في لوران</a>
 <a href="/maamoura-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في المعمورة</a>
+<a href="/asafra-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في العصافرة</a>
+<a href="/ganaklis-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في جناكليس</a>
+<a href="/ibrahimia-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في الإبراهيمية</a>
+<a href="/victoria-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في فيكتوريا</a>
+<a href="/mustafa-kamel-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في مصطفى كامل</a>
+<a href="/sporting-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في سبورتنج</a>
 <a href="/north-coast-service" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-slate-900 underline decoration-orange-400 underline-offset-4">صيانة في الساحل الشمالي</a>
 </nav>
 </div><a href="tel:01278885772" className="inline-flex items-center gap-3 rounded-2xl bg-orange-600 px-8 py-5 text-lg font-black text-white shadow-xl hover:bg-orange-700"><Phone className="h-6 w-6" /> اتصل واحجز موعدك</a></div></div></section>
