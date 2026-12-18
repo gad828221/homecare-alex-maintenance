@@ -193,7 +193,7 @@ export default function ArticleFridgeWaterLeak() {
               </div>
             </section>
 
-            <section className="text-center">
+            <section className="pb-24 text-center">
               <a href="tel:01278885772" className="inline-flex items-center gap-3 rounded-2xl bg-orange-600 px-8 py-5 text-lg font-black text-white shadow-xl hover:bg-orange-700">
                 <Phone className="h-6 w-6" /> اتصل واحجز موعدك
               </a>
