@@ -101,3 +101,9 @@ Service information by brand: [Samsung](https://www.maintenanceguide.life/samsun
 - [السيوف](https://www.maintenanceguide.life/syouf-service): home appliance repair across السيوف.
 - [لوران](https://www.maintenanceguide.life/loran-service): home appliance repair across لوران.
 - [المعمورة](https://www.maintenanceguide.life/maamoura-service): home appliance repair across المعمورة.
+- [العصافرة](https://www.maintenanceguide.life/asafra-service): home appliance repair across العصافرة.
+- [جناكليس](https://www.maintenanceguide.life/ganaklis-service): home appliance repair across جناكليس.
+- [الإبراهيمية](https://www.maintenanceguide.life/ibrahimia-service): home appliance repair across الإبراهيمية.
+- [فيكتوريا](https://www.maintenanceguide.life/victoria-service): home appliance repair across فيكتوريا.
+- [مصطفى كامل](https://www.maintenanceguide.life/mustafa-kamel-service): home appliance repair across مصطفى كامل.
+- [سبورتنج](https://www.maintenanceguide.life/sporting-service): home appliance repair across سبورتنج.
