@@ -95,3 +95,9 @@ Service information by brand: [Samsung](https://www.maintenanceguide.life/samsun
 - [سيدي جابر](https://www.maintenanceguide.life/sidi-gaber-service): home appliance repair across سيدي جابر.
 - [المندرة](https://www.maintenanceguide.life/mandara-service): home appliance repair across المندرة.
 - [سان ستيفانو](https://www.maintenanceguide.life/san-stefano-service): home appliance repair across سان ستيفانو.
+- [العجمي](https://www.maintenanceguide.life/agami-service): home appliance repair across العجمي.
+- [البيطاش](https://www.maintenanceguide.life/bitash-service): home appliance repair across البيطاش.
+- [محرم بك](https://www.maintenanceguide.life/moharam-bek-service): home appliance repair across محرم بك.
+- [السيوف](https://www.maintenanceguide.life/syouf-service): home appliance repair across السيوف.
+- [لوران](https://www.maintenanceguide.life/loran-service): home appliance repair across لوران.
+- [المعمورة](https://www.maintenanceguide.life/maamoura-service): home appliance repair across المعمورة.
