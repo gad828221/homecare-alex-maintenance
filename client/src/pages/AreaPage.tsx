@@ -19,6 +19,8 @@ export interface AreaPageData {
   branchText: string;
   faqs: { q: string; a: string }[];
   faults?: { title: string; text: string }[];
+  streets?: string[];
+  arrival?: string;
 }
 
 export default function AreaPage({ data, heroCta = true }: { data: AreaPageData; heroCta?: boolean }) {
@@ -67,6 +69,9 @@ export default function AreaPage({ data, heroCta = true }: { data: AreaPageData;
             <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-400/30 bg-orange-500/20 px-4 py-2 font-black text-orange-200"><MapPin className="h-5 w-5" /> خدمة منزلية في {data.name}</div>
             <h1 className="mb-7 max-w-4xl text-4xl font-black leading-tight text-white md:text-6xl">{data.h1a}<br /><span className="text-orange-500">{data.h1b}</span></h1>
             <p className="max-w-3xl text-lg font-bold leading-relaxed text-slate-300 md:text-2xl">{data.intro}</p>
+            {data.arrival && (
+              <p className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-base font-black text-orange-200"><CheckCircle className="h-5 w-5 shrink-0" /> {data.arrival}</p>
+            )}
             {heroCta && (
               <div className="mt-8 flex flex-wrap gap-4">
                 <a href="/#booking-form" className="inline-flex items-center justify-center rounded-2xl bg-orange-600 px-8 py-5 text-lg font-black text-white shadow-xl hover:bg-orange-700">احجز فني الآن</a>
@@ -97,6 +102,15 @@ export default function AreaPage({ data, heroCta = true }: { data: AreaPageData;
             <p className="mx-auto mt-6 max-w-3xl text-center text-lg font-bold leading-relaxed text-slate-600">بنغطي كل مناطق الإسكندرية والساحل الشمالي. اتصل على 01278885772 لتنسيق الزيارة حسب منطقتك ونوع الجهاز.</p>
           </div>
         </section>
+        {data.streets && (
+          <section className="bg-white py-16">
+            <div className="container mx-auto max-w-4xl px-4 text-right">
+              <h2 className="mb-4 text-3xl font-black text-slate-900">شوارع ومناطق بنشتغل فيها في {data.name}</h2>
+              <p className="mb-5 text-lg font-bold leading-relaxed text-slate-600">دي شوارع ومناطق وصلنا منها طلبات فعلية في {data.name}، وبنغطي باقي الشوارع القريبة منها.</p>
+              <div className="flex flex-wrap gap-3">{data.streets.map((s) => <span key={s} className="rounded-full border border-slate-200 bg-slate-50 px-4 py-2 font-black text-slate-800">{s}</span>)}</div>
+            </div>
+          </section>
+        )}
         <section className="bg-white py-16">
           <div className="container mx-auto max-w-4xl px-4 text-right">
             <h2 className="mb-4 text-3xl font-black text-slate-900">{data.branchTitle}</h2>
