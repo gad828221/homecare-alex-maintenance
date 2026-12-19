@@ -24,7 +24,7 @@ const PUBLIC_PATHS = new Set([
   '/fresh-service', '/white-whale-service', '/ariston-service',
   '/beko-service', '/hoover-service', '/indesit-service',
   '/refrigerator-service', '/washing-machine-service', '/air-conditioner-service',
-  '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/articles/fridge-water-leak', '/answers',
+  '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/articles/fridge-water-leak', '/answers', '/fb', '/yt', '/tt', '/ig',
   ...brandAppliancePages.map((page) => `/${page.slug}`),
   ...areaPages.map((page) => `/${page.slug}`),
 ]);
@@ -59,12 +59,14 @@ const Answers = lazy(() => import("./pages/Answers"));
 const MontazaService = lazy(() => import("./pages/MontazaService"));
 const SidiBishrService = lazy(() => import("./pages/SidiBishrService"));
 const NorthCoastService = lazy(() => import("./pages/NorthCoastService"));
+const SourceLink = lazy(() => import("./pages/SourceLink"));
 const ArticleWasherNotDraining = lazy(() => import("./pages/ArticleWasherNotDraining"));
 const ArticleFridgeNotCooling = lazy(() => import("./pages/ArticleFridgeNotCooling"));
 const ArticleFridgeWaterLeak = lazy(() => import("./pages/ArticleFridgeWaterLeak"));
 const StaffRuntime = lazy(() => import("./components/StaffRuntime"));
 import { brandAppliancePages } from "./pages/brandApplianceIndex";
 import { areaPages } from "./pages/areaPagesData";
+import { installWhatsAppSourceTagging } from "./utils/sourceLinks";
 const AreaPageRoute = lazy(() => import("./pages/AreaPageRoute"));
 const BrandApplianceRoute = lazy(() => import("./pages/BrandAppliancePage").then((m) => ({ default: m.BrandApplianceRoute })));
 
@@ -104,6 +106,10 @@ function Router() {
         <Route path="/water-heater-service"><ApplianceServiceRoute serviceKey="waterHeater" /></Route>
         <Route path="/dishwasher-service"><ApplianceServiceRoute serviceKey="dishwasher" /></Route>
         <Route path="/service-areas" component={ServiceAreas} />
+        <Route path="/fb"><SourceLink platform="fb" /></Route>
+        <Route path="/yt"><SourceLink platform="yt" /></Route>
+        <Route path="/tt"><SourceLink platform="tt" /></Route>
+        <Route path="/ig"><SourceLink platform="ig" /></Route>
         <Route path="/montaza-service" component={MontazaService} />
         <Route path="/sidi-bishr-service" component={SidiBishrService} />
         <Route path="/north-coast-service" component={NorthCoastService} />
@@ -298,6 +304,11 @@ function AppContent() {
 }
 
 function App() {
+  useEffect(() => {
+    // أي زرار واتساب على الموقع بياخد سطر المصدر قبل ما يفتح.
+    installWhatsAppSourceTagging();
+  }, []);
+
   useEffect(() => {
     // A trailing slash (e.g. /service-areas/) must match the same route as /service-areas.
     const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
