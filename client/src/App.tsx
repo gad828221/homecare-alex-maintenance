@@ -25,7 +25,7 @@ const PUBLIC_PATHS = new Set([
   '/beko-service', '/hoover-service', '/indesit-service',
   '/refrigerator-service', '/washing-machine-service', '/air-conditioner-service',
   '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/articles/fridge-water-leak', '/answers', '/fb', '/yt', '/tt', '/ig',
-  ...brandAppliancePages.map((page) => `/${page.slug}`),
+  ...brandApplianceSlugs.map((slug) => `/${slug}`),
   ...areaPages.map((page) => `/${page.slug}`),
 ]);
 
@@ -64,7 +64,7 @@ const ArticleWasherNotDraining = lazy(() => import("./pages/ArticleWasherNotDrai
 const ArticleFridgeNotCooling = lazy(() => import("./pages/ArticleFridgeNotCooling"));
 const ArticleFridgeWaterLeak = lazy(() => import("./pages/ArticleFridgeWaterLeak"));
 const StaffRuntime = lazy(() => import("./components/StaffRuntime"));
-import { brandAppliancePages } from "./pages/brandApplianceIndex";
+import { brandApplianceSlugs } from "./pages/brandApplianceSlugs";
 import { areaPages } from "./pages/areaPagesData";
 import { installWhatsAppSourceTagging } from "./utils/sourceLinks";
 const AreaPageRoute = lazy(() => import("./pages/AreaPageRoute"));
@@ -117,8 +117,8 @@ function Router() {
         <Route path="/articles/fridge-not-cooling" component={ArticleFridgeNotCooling} />
         <Route path="/articles/fridge-water-leak" component={ArticleFridgeWaterLeak} />
         <Route path="/answers" component={Answers} />
-        {brandAppliancePages.map((page) => (
-          <Route key={page.slug} path={`/${page.slug}`} component={BrandApplianceRoute} />
+        {brandApplianceSlugs.map((slug) => (
+          <Route key={slug} path={`/${slug}`} component={BrandApplianceRoute} />
         ))}
         {areaPages.map((page) => (
           <Route key={page.slug} path={`/${page.slug}`} component={AreaPageRoute} />
