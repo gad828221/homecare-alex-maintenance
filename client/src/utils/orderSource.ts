@@ -92,3 +92,13 @@ export function mergeManualSource(detected: OrderSource, manualAnswer: string): 
   if (!detected || detected === 'غير معروف') return manual as OrderSource;
   return detected;
 }
+
+/** بيثبّت المصدر من لينك قصير زي /fb — بيحترم قاعدة «أول مصدر» عشان الإعلان ما يضيعش. */
+export function setFirstTouchSource(source: OrderSource): void {
+  try {
+    if (localStorage.getItem(FIRST_TOUCH_KEY)) return;
+    localStorage.setItem(FIRST_TOUCH_KEY, source);
+  } catch {
+    // التخزين مقفول — بنكمل عادي.
+  }
+}
