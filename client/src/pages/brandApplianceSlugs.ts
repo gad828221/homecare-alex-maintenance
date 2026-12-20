@@ -10,6 +10,7 @@ export const brandApplianceSlugs = [
   'air-conditioner-carrier',
   'air-conditioner-sharp',
   'air-conditioner-media',
+  'water-heater-ariston',
   'water-heater-tornado',
   'stove-universal',
   'stove-glemgas',
