@@ -358,11 +358,6 @@
       "statusCode": 301
     },
     {
-      "source": "/water-heater-ariston",
-      "destination": "/water-heater-service",
-      "statusCode": 301
-    },
-    {
       "source": "/water-heater-olimpic",
       "destination": "/water-heater-service",
       "statusCode": 301
