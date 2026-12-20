@@ -5,11 +5,13 @@ import BookingForm from "@/components/BookingForm";
 import { CheckCircle, ChevronDown, Clock, MapPin, Phone, ShieldCheck, Wrench } from "lucide-react";
 import { brandAppliancePages } from "./brandApplianceIndex";
 import type { BrandApplianceData } from "./brandApplianceData";
+import { APPLIANCE_SAFETY } from "./applianceSafetyData";
 
 const SITE = "https://www.maintenanceguide.life";
 
 export default function BrandAppliancePage({ page }: { page: BrandApplianceData }) {
   const url = `${SITE}/${page.slug}`;
+  const safety = APPLIANCE_SAFETY[page.applianceSlug];
   const serviceSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -92,6 +94,33 @@ export default function BrandAppliancePage({ page }: { page: BrandApplianceData 
             </div>
           </div>
         </section>
+
+        {safety && (
+          <section className="bg-white py-16" aria-labelledby="brand-safety-heading">
+            <div className="container mx-auto max-w-4xl px-4 text-right">
+              <h2 id="brand-safety-heading" className="mb-4 text-3xl font-black text-slate-900">{safety.preCheckHeading}</h2>
+              <p className="mb-6 font-bold leading-relaxed text-slate-600">{safety.preCheckIntro}</p>
+              <ul className="mb-10 grid gap-3 md:grid-cols-2">
+                {safety.preCheck.map((item) => (
+                  <li key={item} className="flex items-start gap-3 rounded-2xl bg-slate-50 p-4 font-bold leading-relaxed text-slate-700">
+                    <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-hidden="true" />{item}
+                  </li>
+                ))}
+              </ul>
+              <div className="rounded-3xl border border-orange-200 bg-orange-50 p-6">
+                <h2 className="mb-3 text-2xl font-black text-slate-900">{safety.urgencyHeading}</h2>
+                <ul className="space-y-2">
+                  {safety.urgency.map((item) => (
+                    <li key={item} className="flex items-start gap-3 font-bold leading-relaxed text-slate-800">
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-hidden="true" />{item}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-4 font-bold leading-relaxed text-slate-700">{safety.urgencyNote}</p>
+              </div>
+            </div>
+          </section>
+        )}
 
         <section className="bg-white py-16">
           <div className="container mx-auto max-w-4xl px-4 text-right">
