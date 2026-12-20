@@ -343,21 +343,6 @@
       "permanent": true
     },
     {
-      "source": "/stove-lagermania",
-      "destination": "/stove-service",
-      "statusCode": 301
-    },
-    {
-      "source": "/stove-white-whale",
-      "destination": "/stove-service",
-      "statusCode": 301
-    },
-    {
-      "source": "/water-heater-olimpic",
-      "destination": "/water-heater-service",
-      "statusCode": 301
-    },
-    {
       "source": "/water-heater-stiebel",
       "destination": "/water-heater-service",
       "statusCode": 301
