@@ -341,6 +341,36 @@
       "source": "/:path((?!api/).+)/",
       "destination": "/:path",
       "permanent": true
+    },
+    {
+      "source": "/air-conditioner-lg",
+      "destination": "/air-conditioner-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-lagermania",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/stove-white-whale",
+      "destination": "/stove-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-ariston",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-olimpic",
+      "destination": "/water-heater-service",
+      "statusCode": 301
+    },
+    {
+      "source": "/water-heater-stiebel",
+      "destination": "/water-heater-service",
+      "statusCode": 301
     }
   ],
   "rewrites": [
