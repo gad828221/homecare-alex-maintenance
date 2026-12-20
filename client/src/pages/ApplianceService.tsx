@@ -21,10 +21,22 @@ export type ApplianceServiceData = {
   content?: {
     heading: string;
     intro: string;
+    faultsHeading?: string;
     faults: { title: string; text: string }[];
     checksHeading: string;
     checks: string[];
     checksOutro: string;
+    preCheckHeading?: string;
+    preCheckIntro?: string;
+    preCheck?: string[];
+    urgencyHeading?: string;
+    urgency?: string[];
+    urgencyNote?: string;
+    modelsHeading?: string;
+    modelsIntro?: string;
+    modelsNote?: string;
+    visitHeading?: string;
+    visitSteps?: string[];
     areasHeading: string;
     areas: string;
   };
@@ -69,7 +81,7 @@ export const BRANDS_BY_SERVICE: Record<string, { name: string; slug: string }[]>
 };
 
 export const FAULT_CHIPS: Record<string, string[]> = {
-  "refrigerator-service": ["مش بتبرد", "تسريب ميه", "صوت عالي", "الديب فريزر مش بيجمد", "مش بتفصل"],
+  "refrigerator-service": ["فصلت تبريد", "بدون تبريد تحت", "بتعمل تلج", "بتنزل ميه", "صوت عالي", "الكاوتش", "بتكهرب"],
   "washing-machine-service": ["مش بتسحب الميه", "مش بتصرف الميه", "تسريب ميه", "صوت عالي", "مش بتعصر", "بتقف في نص البرنامج"],
   "air-conditioner-service": ["مش بتبرد", "تسريب ميه", "صوت عالي", "محتاج تنظيف", "محتاج شحن فريون"],
   "stove-service": ["الشعلة ضعيفة", "الإشعال مش شغال", "الفرن مش بيسخن", "ريحة غاز"],
@@ -80,30 +92,52 @@ export const FAULT_CHIPS: Record<string, string[]> = {
 export const applianceServices: Record<string, ApplianceServiceData> = {
   refrigerator: {
     slug: "refrigerator-service",
-    title: "فني صيانة ثلاجات بالإسكندرية | وصول سريع",
+    title: "صيانة ثلاجات وديب فريزر بالإسكندرية | فني بيوصل البيت",
     shortTitle: "صيانة الثلاجات",
-    description: "احجز فني ثلاجات بالإسكندرية لإصلاح ضعف التبريد وتسريب الميه والديب فريزر في بيتك. فحص واضح وتكلفة معروفة قبل الإصلاح.",
-    keywords: "صيانة ثلاجات الإسكندرية, فني ثلاجات, تصليح ثلاجة في المنزل, صيانة ديب فريزر, ضعف تبريد الثلاجة",
+    description: "فني ثلاجات وديب فريزر في الإسكندرية: فحص ضعف التبريد والفريزر اللي مش بيجمد وتسريب الميه والكاوتش، وشرح السبب والتكلفة قبل الإصلاح.",
+    keywords: "صيانة ثلاجات الإسكندرية, فني ثلاجات, تصليح ثلاجة في المنزل, صيانة ديب فريزر, ضعف تبريد الثلاجة, فصلت تبريد, صيانة ثلاجات توشيبا, صيانة ثلاجات سامسونج",
     image: "/images/services/refrigerator-repair-pro.webp",
     icon: Wrench,
-    problems: ["الثلاجة لا تبرد أو التبريد ضعيف", "تسريب مياه أو تراكم ثلج", "الثلاجة تصدر صوتًا مرتفعًا", "الديب فريزر لا يجمد بشكل جيد"],
-    details: "نفحص دورة التبريد والثرموستات والمروحة والضاغط ونحدد سبب العطل قبل اعتماد الإصلاح.",
-    faqs: [{ question: "هل يصل فني الثلاجات إلى المنزل؟", answer: "نعم، نحدد الموعد والمنطقة ثم يصل الفني إلى منزلك داخل الإسكندرية لفحص العطل." }, { question: "هل أعرف التكلفة قبل الإصلاح؟", answer: "يتم شرح سبب العطل والتكلفة المتوقعة قبل بدء الإصلاح." }, { question: "الثلاجة شغالة بس مش بتبرد، هل لازم فني؟", answer: "ابدأ بالتأكد من الثرموستات وإن الباب بيقفل كويس وإن في مسافة تهوية ورا الثلاجة. لو ده كله تمام والتبريد لسه ضعيف، يبقى الأفضل تحجز فحص عشان العطل مايكبرش." }, { question: "ينفع أستنى لو الثلاجة بتعمل ميه تحتها؟", answer: "الأفضل متستناش كتير. الميه غالبًا من مجرى تصريف الديفروست، وممكن تتلف الأرضية وتأثر على التبريد. احجز فحص وهنوضحلك السبب." }, { question: "الفريزر بيعمل تلج كتير، ده طبيعي؟", answer: "التلج الظاهر على حيطان الفريزر في الثلاجات النوفروست مش طبيعي، وغالبًا سببه الديفروست أو الباب مش بيقفل محكم. الفني بيفحص السبب قبل أي إصلاح." }],
+    problems: ["الثلاجة فصلت تبريد خالص ومفيش صوت للماتور", "الفريزر بيجمد والكابينة اللي تحت مش بتبرد", "تلج كتير جوه الفريزر وميه بتنزل من تحت", "صوت عالي أو طقطقة مكانش موجود قبل كده"],
+    details: "بنبدأ من اللي إنت شايفه: فصلت تبريد، ولا التبريد تحت ضعيف، ولا تلج وميه، ولا صوت. الفحص هو اللي يحدد السبب قبل أي تغيير لقطع غيار.",
+    faqs: [
+      { question: "الثلاجة فصلت تبريد فجأة، أعمل إيه قبل ما أحجز؟", answer: "اتأكد الأول إن الفيشة في الكهرباء وإن في نور جوه الثلاجة، وإن الترموستات مش على وضع الإيقاف. لو الكهرباء واصلة واللمبة شغالة ومفيش صوت للماتور ومفيش تبريد خالص، سيبها مقفولة وما تفتحهاش كتير واحجز فحص." },
+      { question: "الفريزر بيجمد والتبريد تحت ضعيف، ده معناه إن الماتور بايظ؟", answer: "مش بالضرورة. في الثلاجات النوفروست الحالة دي بتيجي كتير من مروحة التبريد أو نظام الديفروست أو بوابة الهوا بين الكابينة والفريزر. الفحص هو اللي يحدد قبل أي كلام عن الماتور." },
+      { question: "الثلاجة بتعمل تلج كتير ومش بتنزل ميه، ده طبيعي؟", answer: "في الثلاجات النوفروست ده مش طبيعي. غالبًا في هوا بيدخل من كاوتش مش محكم أو باب مش بيقفل كويس، أو نظام الديفروست مش شغال. ولو سبتها، التلج بيزيد ويأثر على التبريد." },
+      { question: "بتنقط ميه على الأرضية، أعمل إيه؟", answer: "افصلها عن الكهرباء وامسح الميه على طول، خصوصًا لو قريبة من فيشة أو سلك. السبب الشائع إن مجرى التصريف مسدود أو الخرطوم مقطوع، والفحص بيحدده." },
+      { question: "الثلاجة صوتها عالي ومش بتبرد كويس، لازم أغير الماتور؟", answer: "لا، الصوت لوحده مش دليل على الماتور. ممكن تكون المروحة بتخبط في تلج، أو قواعد الماتور، أو الثلاجة مش مستوية، أو الريلاي. بنقيس ونفحص الأول." },
+      { question: "بتكهرب لما ألمسها، ده خطر؟", answer: "أي إحساس بلسعة كهرباء معناه إن فيه تسريب ومحتاج فحص فورًا. افصل الثلاجة من الكهرباء وما تستعملهاش لحد ما الفني يشوفها." },
+      { question: "بتصلحوا ديب فريزر وثلاجات العرض؟", answer: "نعم، بنفحص ديب فريزر وثلاجات العرض (الأندر كاونتر) زي الثلاجات المنزلية، وبنقولك السبب والتكلفة قبل الإصلاح." },
+      { question: "الفني بيوصل إمتى؟ وفي ضمان على الإصلاح؟", answer: "بنأكد معاك المنطقة والموعد، وبنوصل لبيوت في معظم أحياء الإسكندرية. الإصلاح عليه ضمان 6 شهور، وسنة في حالات، وبنوضحلك تفاصيل الضمان قبل ما نبدأ." },
+    ],
     content: {
-      heading: "إزاي نتعامل مع أعطال الثلاجة في البيوت",
-      intro: "الثلاجة شغالة 24 ساعة، وفي صيف الإسكندرية والرطوبة العالية بيزيد الحمل عليها. لو لاحظت إن التبريد ضعف أو ظهر صوت جديد أو ميه تحتها، الأحسن تفحصها بدري قبل ما العطل يكبر ويضيع الأكل.",
+      heading: "أعطال الثلاجة زي ما بتوصلنا من البيوت",
+      intro: "أغلب اللي بيتصل بينا بيوصف العطل بجملة واحدة: «فصلت تبريد»، «الفريزر شغال واللي تحت مش بيبرد»، «بتعمل تلج»، «بتنقط ميه». الجملة دي هي نقطة البداية، ومنها بنرتب الفحص. والثلاجة شغالة 24 ساعة، وفي رطوبة إسكندرية وصيفها الحمل عليها بيزيد، فالعطل الصغير لو استنى بيجر وراه عطل أكبر وخسارة أكل.",
+      faultsHeading: "الأعطال الشائعة وسببها",
       faults: [
-        { title: "ضعف التبريد", text: "سببه ممكن يكون الثرموستات أو مروحة الفريزر أو كاوتشة الباب أو تراب على الكويلات، وأحيانًا الضاغط أو دائرة التبريد." },
-        { title: "تلج متجمع في الفريزر", text: "غالبًا مشكلة في نظام الديفروست، أو الباب مش بيقفل محكم." },
-        { title: "ميه تحت الثلاجة", text: "ممكن مجرى تصريف الديفروست يكون مسدود فالميه ترجع جوه الثلاجة أو تنزل تحتها." },
-        { title: "صوت عالي أو طقطقة", text: "المروحة ممكن تكون لاقية تلج أو الضاغط بيحاول يشتغل ويفصل." },
-        { title: "الديب فريزر مش بيجمد", text: "بنفحص الثرموستات ومستوى التبريد وحالة الباب والتهوية." },
+        { title: "فصلت تبريد خالص", text: "التبريد وقف والكابينة والفريزر دافيين. بنشوف الأول الكهرباء والريلاي والأوفرلود، بعدها الكارتة، وبعدها دورة التبريد لو الشحنة سربت، وأخيرًا الماتور نفسه." },
+        { title: "الفريزر بيجمد واللي تحت مش بيبرد", text: "الحالة الأشهر في النوفروست. غالبًا مروحة التبريد واقفة أو الريش لازق فيها تلج، أو نظام الديفروست مش شغال، أو بوابة الهوا بين الكابينة والفريزر مسدودة." },
+        { title: "بتعمل تلج كتير", text: "تلج على ظهر الكابينة أو على الباب. السبب بيتوزع بين كاوتش مش محكم أو باب معلق، ونظام ديفروست متعطل، أو رطوبة من أكل مكشوف." },
+        { title: "بتنزل ميه", text: "ميه جوه الكابينة أو تحتها. مجرى تصريف الديفروست مسدود أو الخرطوم مقطوع أو حوض الميه مش في مكانه، وأحيانًا الكاوتش بيسرب هوا فبيتكثف ميه." },
+        { title: "صوت عالي أو طقطقة", text: "مروحة بتخبط في تلج، أو مروحة الكوندنسر، أو قواعد الماتور، أو الثلاجة مش مستوية على الأرض." },
+        { title: "الكاوتش بايظ والباب مش بيقفل", text: "الكاوتش بيفقد مرونته مع الوقت أو بيتقطع، والباب بيهبد من المفصلات. النتيجة هوا داخل، تلج، وتبريد ضعيف." },
       ],
-      checksHeading: "الفني بيفحص إيه في الزيارة؟",
-      checks: ["حالة الباب والكاوتشة وهل بيقفل محكم", "الثرموستات ودرجة الحرارة جوه الثلاجة والفريزر", "مروحة التبريد وهل بتلف بحرية", "الكويلات والتهوية ورا الثلاجة", "مجرى التصريف ونظام الديفروست", "الضاغط وصوت التشغيل"],
-      checksOutro: "بعد الفحص بنشرحلك سبب العطل والتكلفة المتوقعة، وبتوافق قبل ما نبدأ الإصلاح.",
+      checksHeading: "الفني بيفحص إيه بالظبط؟",
+      checks: ["قياس الجهد والريلاي والأوفرلود قبل أي حكم على الماتور", "دورة التبريد: هل في تسريب زيت أو أثر شحن قديم، والشحنة واصلة ولا لأ", "مروحة الفريزر: بتلف بحرية ولا لازق فيها تلج", "نظام الديفروست: السخان والتايمر والحساس", "بوابة الهوا بين الفريزر والكابينة", "مجرى التصريف والخرطوم وحوض الميه", "الكاوتش والباب والمفصلات", "الكارتة والأكواد اللي بتظهر على الشاشة، ودرجة الحرارة الفعلية بمقياس"],
+      checksOutro: "بعد الفحص بنقولك السبب والتكلفة المتوقعة، ومفيش شغل بيبدأ من غير موافقتك.",
+      preCheckHeading: "حاجات بسيطة جرّبها قبل ما تحجز",
+      preCheckIntro: "في حاجات بتتظبط من غير فني، وممكن تفرق قبل ما تحتاج زيارة:",
+      preCheck: ["سيب مسافة تهوية ورا الثلاجة (حوالي 5 إلى 10 سم) وابعدها عن الحرارة المباشرة", "نضف الشبكة اللي ورا الثلاجة من التراب لو تقدر توصلها", "اختبر الباب بورقة: حطها وقفل الباب واسحبها، لو سحبت بسهولة يبقى الكاوتش مش محكم", "اتأكد إن الترموستات على درجة متوسطة مش على أقل تبريد", "متحطش أكل سخن ومتزحمش الفريزر، وسيب مسافة بين الأكل والباب", "لو تلج كتير في ثلاجة مش نوفروست، افصلها واعمل تفريغ يدوي وسيبها يوم"],
+      urgencyHeading: "إمتى تحجز فورًا وإمتى ينفع تستنى",
+      urgency: ["بتكهرب أو بتلسعك لما تلمسها: افصلها فورًا وما تستعملهاش", "ريحة شياط أو سلك محروق: افصلها فورًا", "الماتور بيسخن جدًا وصوته عالي والتبريد وقف", "الفريزر بدأ يفك تلج والأكل بيسيح", "ميه بتنزل على الأرضية جنب فيشة أو سلك"],
+      urgencyNote: "لو الموضوع تبريد ضعيف بس والجهاز شغال، ينفع تستنى يوم وتتابع. لكن لو الأكل بدأ يبوظ أو الصوت زاد، الأحسن فحص بدري.",
+      modelsHeading: "ماركات وموديلات بتوصلنا",
+      modelsIntro: "أكتر الماركات اللي بتظهر في الحجوزات عندنا ثلاجات توشيبا ويونيون إير وسامسونج وإل جي وكريازي وإيديال وشارب وزنوسي وفريش وبيكو ووايت ويل، وكمان أريستون وهيتاشي وإندسيت وإلكتروستار.",
+      modelsNote: "بنفحص النوفروست والعادي، والانفرتر، والبابين، والديب فريزر، وثلاجات العرض، وموديلات قديمة زي توشيبا 16 قدم وكريازي القديمة.",
+      visitHeading: "الزيارة بتمشي إزاي؟",
+      visitSteps: ["بتحجز البيانات: الاسم والرقم والمنطقة ونوع الجهاز والماركة ووصف العطل", "بنكلمك نأكد المنطقة والموعد", "الفني بيوصل ويشوف الجهاز ويقيس ويحدد السبب", "بيشرحلك السبب والتكلفة المتوقعة، وبتوافق قبل بدء الشغل", "الإصلاح، وبعده ضمان 6 شهور على الإصلاح (سنة في حالات)، وقطع غيار أصلية أو بديلة حسب المتاح"],
       areasHeading: "المناطق اللي بنزورها",
-      areas: "بنوصل لبيوت في سموحة وسيدي جابر وسيدي بشر ولوران وسان ستيفانو والمنتزه والعجمي ومحطة الرمل وغيرها. لو منطقتك مش مذكورة كلمنا ونتأكد.",
+      areas: "بنوصل لبيوت في سموحة وسيدي جابر وسيدي بشر ولوران وسان ستيفانو والمنتزه والعجمي والبيطاش ومحرم بك والسيوف والمعمورة والعصافرة وجناكليس والإبراهيمية وفيكتوريا ومصطفى كامل وسبورتنج والمندرة ومحطة الرمل.",
     },
   },
   washing: {
@@ -265,14 +299,48 @@ export default function ApplianceService({ service }: { service: ApplianceServic
             <div className="container mx-auto max-w-4xl px-4 text-right">
               <h2 id="service-content-heading" className="mb-5 text-3xl font-black text-slate-900">{service.content.heading}</h2>
               <p className="mb-8 text-lg font-bold leading-relaxed text-slate-600">{service.content.intro}</p>
+              {service.content.faultsHeading && <h2 className="mb-5 text-3xl font-black text-slate-900">{service.content.faultsHeading}</h2>}
               <ul className="mb-10 grid gap-4 md:grid-cols-2">
                 {service.content.faults.map((fault) => <li key={fault.title} className="rounded-2xl bg-slate-50 p-5"><h3 className="mb-2 text-lg font-black text-slate-900">{fault.title}</h3><p className="font-bold leading-relaxed text-slate-600">{fault.text}</p></li>)}
               </ul>
+              {service.content.modelsHeading && (
+                <div className="mb-10 rounded-3xl border border-slate-200 bg-slate-50 p-6">
+                  <h2 className="mb-3 text-2xl font-black text-slate-900">{service.content.modelsHeading}</h2>
+                  {service.content.modelsIntro && <p className="mb-3 text-lg font-bold leading-relaxed text-slate-600">{service.content.modelsIntro}</p>}
+                  {service.content.modelsNote && <p className="font-bold leading-relaxed text-slate-600">{service.content.modelsNote}</p>}
+                </div>
+              )}
               <h2 className="mb-4 text-3xl font-black text-slate-900">{service.content.checksHeading}</h2>
               <ul className="mb-4 space-y-3">
                 {service.content.checks.map((check) => <li key={check} className="flex items-start gap-3 font-bold leading-relaxed text-slate-700"><CheckCircle className="mt-1 h-5 w-5 shrink-0 text-orange-600" />{check}</li>)}
               </ul>
               <p className="mb-10 text-lg font-bold leading-relaxed text-slate-600">{service.content.checksOutro}</p>
+              {service.content.preCheck && service.content.preCheck.length > 0 && (
+                <div className="mb-10 rounded-3xl bg-slate-50 p-6">
+                  <h2 className="mb-3 text-2xl font-black text-slate-900">{service.content.preCheckHeading}</h2>
+                  {service.content.preCheckIntro && <p className="mb-4 font-bold leading-relaxed text-slate-600">{service.content.preCheckIntro}</p>}
+                  <ul className="space-y-2">
+                    {service.content.preCheck.map((item) => <li key={item} className="flex items-start gap-3 font-bold leading-relaxed text-slate-700"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-hidden="true" />{item}</li>)}
+                  </ul>
+                </div>
+              )}
+              {service.content.urgency && service.content.urgency.length > 0 && (
+                <div className="mb-10 rounded-3xl border border-orange-200 bg-orange-50 p-6">
+                  <h2 className="mb-3 text-2xl font-black text-slate-900">{service.content.urgencyHeading}</h2>
+                  <ul className="space-y-2">
+                    {service.content.urgency.map((item) => <li key={item} className="flex items-start gap-3 font-bold leading-relaxed text-slate-800"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-orange-600" aria-hidden="true" />{item}</li>)}
+                  </ul>
+                  {service.content.urgencyNote && <p className="mt-4 font-bold leading-relaxed text-slate-700">{service.content.urgencyNote}</p>}
+                </div>
+              )}
+              {service.content.visitSteps && service.content.visitSteps.length > 0 && (
+                <div className="mb-10">
+                  <h2 className="mb-4 text-2xl font-black text-slate-900">{service.content.visitHeading}</h2>
+                  <ol className="space-y-3">
+                    {service.content.visitSteps.map((step, index) => <li key={step} className="flex items-start gap-3 font-bold leading-relaxed text-slate-700"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-black text-white" aria-hidden="true">{index + 1}</span>{step}</li>)}
+                  </ol>
+                </div>
+              )}
               <h2 className="mb-4 text-3xl font-black text-slate-900">{service.content.areasHeading}</h2>
               <p className="text-lg font-bold leading-relaxed text-slate-600">{service.content.areas} صفحات المناطق: <a href="/montaza-service" className="font-black text-orange-700 underline underline-offset-4">صيانة في المنتزه</a> و<a href="/sidi-bishr-service" className="font-black text-orange-700 underline underline-offset-4">صيانة في سيدي بشر</a>، وكل المناطق في <a href="/service-areas" className="font-black text-orange-700 underline underline-offset-4">صفحة مناطق الخدمة</a>.</p>
             </div>
