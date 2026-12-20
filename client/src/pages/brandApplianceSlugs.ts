@@ -8,6 +8,7 @@ export const brandApplianceSlugs = [
   'washing-machine-toshiba',
   'water-heater-toshiba',
   'air-conditioner-carrier',
+  'air-conditioner-lg',
   'air-conditioner-sharp',
   'air-conditioner-media',
   'water-heater-ariston',
