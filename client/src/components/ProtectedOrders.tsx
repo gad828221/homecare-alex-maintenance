@@ -2524,7 +2524,13 @@ export default function ProtectedOrders() {
     }
     try {
       if (['completed', 'inspected'].includes(oldStatus) && !['completed', 'inspected'].includes(newStatus) && order.profit_added_to_cash) await deleteOrderProfitFromCash(order);
-      await fetchAPI(`orders?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify({ status: newStatus, ...extraData }) });
+      // نفس تاريخ الإغلاق اللي مسار الفني بيكتبه: لو الأوردر بيتقفل من لوحة الإدارة
+      // ومفيش تاريخ إغلاق محفوظ، نكتبه مرة واحدة (من غير ما نلمس تاريخ موجود).
+      const statusPatch: Record<string, unknown> = { status: newStatus, ...(extraData as Record<string, unknown>) };
+      if (newStatus === 'completed' && !(order as any).completed_at && !statusPatch.completed_at) {
+        statusPatch.completed_at = new Date().toISOString();
+      }
+      await fetchAPI(`orders?id=eq.${id}`, { method: 'PATCH', body: JSON.stringify(statusPatch) });
       await addNotification('تغيير حالة أوردر', `🔄 تم تغيير حالة أوردر ${order.customer_name} إلى ${newStatus}`);
       if (['completed', 'inspected'].includes(newStatus) && order.is_paid && !order.profit_added_to_cash) await addCompanyProfitToCash({ ...order, status: newStatus, ...extraData });
       sendWhatsAppToCustomer(order, newStatus);
