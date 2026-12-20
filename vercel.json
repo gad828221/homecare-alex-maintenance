@@ -343,11 +343,6 @@
       "permanent": true
     },
     {
-      "source": "/air-conditioner-lg",
-      "destination": "/air-conditioner-service",
-      "statusCode": 301
-    },
-    {
       "source": "/stove-lagermania",
       "destination": "/stove-service",
       "statusCode": 301
