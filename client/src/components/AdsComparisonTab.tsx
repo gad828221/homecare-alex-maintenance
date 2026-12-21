@@ -104,6 +104,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   const [weekOrders, setWeekOrders] = useState<any[]>([]);
   const [inquiries, setInquiries] = useState<any[]>([]);
   const [weekInquiries, setWeekInquiries] = useState<any[]>([]);
+  const [ga4Rows, setGa4Rows] = useState<any[]>([]);
 
   const range = useMemo(() => cairoDayRange(day), [day]);
   const weekStart = useMemo(() => shiftDay(day, -6), [day]);
@@ -112,7 +113,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
-    const [hourlyRes, weekRes, convRes, notesRes, logRes, ordersRes, weekOrdersRes, inqRes, weekInqRes] = await Promise.all([
+    const [hourlyRes, weekRes, convRes, notesRes, logRes, ordersRes, weekOrdersRes, inqRes, weekInqRes, ga4Res] = await Promise.all([
       supabase.from('ads_clicks_hourly').select('day,hour,category,clicks,impressions,cost').eq('day', day),
       supabase.from('ads_clicks_hourly').select('day,category,clicks,impressions,cost').gte('day', weekStart).lte('day', day),
       supabase.from('ads_conversions_daily').select('action_name,conversions').eq('day', day),
@@ -126,6 +127,9 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         .gte('received_at', range.startISO).lt('received_at', range.endISO),
       supabase.from('inquiries').select('id,received_at,kind')
         .gte('received_at', weekRange.startISO).lt('received_at', range.endISO),
+      supabase.from('ga4_daily_metrics')
+        .select('day,source_medium,landing_page,sessions,total_users,avg_engagement_seconds,call_click,whatsapp_click,booking')
+        .gte('day', weekStart).lte('day', day).order('day', { ascending: false }),
     ]);
 
     const missing = [hourlyRes.error, convRes.error, notesRes.error, logRes.error].find(e => e && isMissingTable(e.message));
@@ -142,6 +146,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     setWeekOrders(Array.isArray(weekOrdersRes.data) ? weekOrdersRes.data : []);
     setInquiries(Array.isArray(inqRes.data) ? inqRes.data : []);
     setWeekInquiries(Array.isArray(weekInqRes.data) ? weekInqRes.data : []);
+    setGa4Rows(Array.isArray(ga4Res?.data) ? ga4Res.data : []);
     setLoading(false);
   }, [day, weekStart, range.startISO, range.endISO, weekRange.startISO]);
 
@@ -358,6 +363,11 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         </div>
       </div>
 
+      <p className="text-[11px] font-bold text-slate-500">
+        ملاحظة: إجراءات التحويل (نقرات الاتصال / نقرات واتساب / المكالمات) لسه مش مستوردة (import) في حساب إعلانات جوجل،
+        فالبطاقات التلاتة دي بتظهر صفر أو شرطة لحد ما تتضاف كإجراءات تحويل في الحساب — الرقم الحقيقي موجود تحت في أرقام Google Analytics.
+      </p>
+
       {conversionValues.unmatched.length > 0 && (
         <div className={`${box} text-xs font-bold text-slate-300`}>
           إجراءات تحويل تانية في الحساب: {conversionValues.unmatched.map(row => `${row.action_name} (${fmt(row.conversions, 2)})`).join(' · ')}
@@ -545,6 +555,64 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
             <li key={`g-${index}`} className="text-sm font-bold text-sky-300">• من جوجل: {row.note}</li>
           ))}
         </ul>
+      </div>
+
+      <div className={box}>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-black text-white">Google Analytics — أرقام يومية</h3>
+          <span className="text-[11px] font-bold text-slate-500">{shortDay(weekStart)} ← {shortDay(day)} · نفس أرقام اليوم المختار</span>
+        </div>
+        {ga4Rows.length === 0 ? (
+          <p className="text-xs font-bold text-slate-400">
+            مفيش أرقام تحليلات لسه للفترة دي. الأرقام بتوصل أوتوماتيك من سكربت Apps Script على حساب جوجل بتاعك، مش بتتكتب بإيد.
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-right">
+              <thead>
+                <tr className="border-b border-slate-800">
+                  <th className={thCls}>التاريخ</th>
+                  <th className={thCls}>المصدر / الوسيط</th>
+                  <th className={thCls}>صفحة الوصول</th>
+                  <th className={thCls}>الجلسات</th>
+                  <th className={thCls}>المستخدمون</th>
+                  <th className={thCls}>متوسط التفاعل</th>
+                  <th className={thCls}>call_click</th>
+                  <th className={thCls}>whatsapp_click</th>
+                  <th className={thCls}>booking</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ga4Rows.map((row, index) => (
+                  <tr key={`${row.day}-${row.source_medium}-${row.landing_page}-${index}`} className="border-b border-slate-800/60">
+                    <td className={tdCls}>{shortDay(String(row.day))}</td>
+                    <td className="px-2 py-2 text-xs font-bold text-slate-300">{String(row.source_medium || '(not set)')}</td>
+                    <td className="px-2 py-2 text-xs font-bold text-sky-300">{String(row.landing_page || '(not set)')}</td>
+                    <td className={`${tdCls} ${n0(row.sessions) > 0 ? 'text-white' : 'text-slate-500'}`}>{fmt(row.sessions)}</td>
+                    <td className={tdCls}>{fmt(row.total_users)}</td>
+                    <td className={tdCls}>{fmt(n0(row.avg_engagement_seconds) / 60, 0) + ':' + String(Math.round(n0(row.avg_engagement_seconds) % 60)).padStart(2, '0')}</td>
+                    <td className={`${tdCls} ${n0(row.call_click) > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{fmt(row.call_click)}</td>
+                    <td className={`${tdCls} ${n0(row.whatsapp_click) > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{fmt(row.whatsapp_click)}</td>
+                    <td className={`${tdCls} ${n0(row.booking) > 0 ? 'text-sky-300' : 'text-slate-500'}`}>{fmt(row.booking)}</td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t-2 border-slate-700">
+                  <td className={`${tdCls} text-white`}>الإجمالي</td>
+                  <td className={tdCls}>—</td>
+                  <td className={tdCls}>—</td>
+                  <td className={`${tdCls} text-white`}>{fmt(ga4Rows.reduce((sum, row) => sum + n0(row.sessions), 0))}</td>
+                  <td className={tdCls}>{fmt(ga4Rows.reduce((sum, row) => sum + n0(row.total_users), 0))}</td>
+                  <td className={tdCls}>—</td>
+                  <td className={`${tdCls} text-orange-300`}>{fmt(ga4Rows.reduce((sum, row) => sum + n0(row.call_click), 0))}</td>
+                  <td className={`${tdCls} text-emerald-300`}>{fmt(ga4Rows.reduce((sum, row) => sum + n0(row.whatsapp_click), 0))}</td>
+                  <td className={`${tdCls} text-sky-300`}>{fmt(ga4Rows.reduce((sum, row) => sum + n0(row.booking), 0))}</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );
