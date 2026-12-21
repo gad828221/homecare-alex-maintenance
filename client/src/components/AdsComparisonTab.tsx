@@ -564,7 +564,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         </div>
         {ga4Rows.length === 0 ? (
           <p className="text-xs font-bold text-slate-400">
-            مفيش أرقام تحليلات لسه للفترة دي. الأرقام بتوصل أوتوماتيك من سكربت Apps Script على حساب جوجل بتاعك، مش بتتكتب بإيد.
+            أرقام Google Analytics هتظهر هنا أول ما السحب اليومي يبدأ — بتيجي أوتوماتيك من سكربت على حساب جوجل، مش بتتكتب بإيد.
           </p>
         ) : (
           <div className="overflow-x-auto">
