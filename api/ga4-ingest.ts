@@ -2,6 +2,14 @@
 // المصادقة: نفس هيدر x-ads-ingest الموجود: x-ads-token مطابق لمتغير البيئة ADS_INGEST_TOKEN أو لجدول ads_ingest_secret.
 // الحفظ: upsert بمفتاح (day, source_medium, landing_page) — تكرار التشغيل آمن ومش بيكرر صفوف.
 // ممنوع أي تعديل على الحملات أو الميزانية أو إعدادات الدفع: الدالة بتكتب أرقام تحليلات بس.
+//
+// حالة السحب المباشر (service account) — متوقف مؤقتًا:
+//   المشروع: leafy-guide-456100-e6 (My First Project، مالكه mustafagad117@gmail.com)
+//   الحساب: ga4-daily-pull@leafy-guide-456100-e6.iam.gserviceaccount.com (Enabled)
+//   Analytics Data API: مفعّل على نفس المشروع
+//   **لسه مش مضاف كـ Viewer على property G-KZCN8MVTLL** — عشان كده السحب المباشر مش شغّال،
+//   والطريق الشغّال حاليًا هو Apps Script بيبعت على /api/ga4-ingest.
+//   مفيش مفتاح ولا سر في الريبو: أي مفتاح بيتحط في متغير بيئة على Vercel بس.
 
 type RequestLike = {
   method?: string;
