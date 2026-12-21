@@ -1843,78 +1843,32 @@ export default function ProtectedOrders() {
     if (profitDistributionLockRef.current) return showToast('يوجد توزيع قيد التنفيذ، يرجى الانتظار', 'info');
     profitDistributionLockRef.current = true;
     try {
-      // نقرأ القيود كاملة هنا لأن بعض القيود القديمة سُجلت بصيغة 6/9/2024 بدل 2024-09-06.
-      const entries = await fetchAllCashLedgerEntries();
-      const ledgerEntries = Array.isArray(entries) ? entries : [];
+      // التوزيع كله بقى في دالة واحدة جوه قاعدة البيانات: قفل على مستوى الترانزاكشن،
+      // إعادة حساب المتبقي جوه نفس الترانزاكشن، والكتابة بس لو المتبقي أكبر من الحد.
       const normalizedTargetDate = normalizeLedgerDate(targetDate);
-      const partnerRows = await fetchAPI('partners?select=*&order=created_at.desc');
-      const activePartners = getDistributablePartners(Array.isArray(partnerRows) ? partnerRows : partners);
-      const totalPartnerShares = activePartners.reduce((sum, partner) => sum + partner.share_percentage, 0);
-      if (!activePartners.length || totalPartnerShares <= 0) return showToast('لا توجد نسب شركاء صالحة للتوزيع. تأكد من وجود شريك نشط ونسبته أكبر من صفر.', 'error');
-
-      const incomeByDate = new Map<string, number>();
-      ledgerEntries.filter((entry: any) => {
-        const entryDate = normalizeLedgerDate(entry.date);
-        if (entry.type !== 'income' || !entryDate || entryDate < profitDistributionTrackingStartDate || entryDate > normalizedTargetDate) return false;
-        // دخل الأوردر فقط قابل للتوزيع، أما الأيام السابقة لبداية السجل الحالي فهي مغلقة ضمن التوزيعات السابقة.
-        const description = String(entry.description || '');
-        return description.includes('أرباح شركة من أوردر') || description.includes('ربح أوردر') || description.includes('أرباح شركة من عقد') || description.includes(DISTRIBUTABLE_MANUAL_INCOME_MARKER);
-      }).forEach((entry: any) => {
-        const entryDate = normalizeLedgerDate(entry.date);
-        incomeByDate.set(entryDate, (incomeByDate.get(entryDate) || 0) + (Number(entry.amount) || 0));
+      const response = await fetch(`${supabaseUrl}/rest/v1/rpc/distribute_pending_profits`, {
+        method: 'POST',
+        headers: { ...(await authedHeaders()), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ p_target_date: normalizedTargetDate })
       });
-
-      // توزيع واحد تراكمي: المستحق المتبقي لكل يوم دخل (بنفس قاعدة المطابقة القديمة، ولا تُخصم الأيام المبالغ فيها من غيرها)
-      // يُجمع في رصيد واحد، ثم يُخصم منه ما وُزّع سابقًا بقيود «توزيع تراكمي». الناتج قيد واحد لكل شريك.
-      const isCumulativeEntry = (entry: any) => entry.type === 'profit_distribution' && String(entry.description || '').includes(CUMULATIVE_DISTRIBUTION_MARKER);
-      const dayPendingTotal = Array.from(incomeByDate.entries()).reduce((sum, [sourceDate, dayIncome]) => {
-        const distributed = ledgerEntries.filter((entry: any) => {
-          if (entry.type !== 'profit_distribution' || isCumulativeEntry(entry)) return false;
-          const description = String(entry.description || '');
-          const isForSourceDay = description.includes(`أرباح يوم ${sourceDate}`) || description.includes(`عن يوم ${sourceDate}`);
-          const isLegacyDistributionForSourceDay = normalizeLedgerDate(entry.date) === sourceDate && !description.includes('ترحيل عن يوم');
-          return isForSourceDay || isLegacyDistributionForSourceDay;
-        }).reduce((acc: number, entry: any) => acc + (Number(entry.amount) || 0), 0);
-        const dayPending = Number((((dayIncome * totalPartnerShares) / 100) - distributed).toFixed(2));
-        return dayPending > 0.009 ? sum + dayPending : sum;
-      }, 0);
-      const cumulativeAlreadyPaid = ledgerEntries.filter(isCumulativeEntry).reduce((sum: number, entry: any) => sum + (Number(entry.amount) || 0), 0);
-      const totalPending = Number((dayPendingTotal - cumulativeAlreadyPaid).toFixed(2));
-      if (totalPending <= 0.009) {
-        alert(`تم توزيع كل الأرباح المستحقة حتى ${targetDate} بالفعل، ولا يوجد توزيع مكرر.`);
+      if (!response.ok) throw new Error(`profit-distribution-rpc-failed: ${await response.text()}`);
+      const result = await response.json().catch(() => null);
+      const message = String(result?.message || 'تم تنفيذ التوزيع');
+      if (String(result?.status) === 'error') {
+        showToast(message, 'error');
+        alert(message);
         return;
       }
-
-      const partnerShares = activePartners.map((partner, index) => {
-        const share = index === activePartners.length - 1
-          ? 0
-          : Number(((totalPending * (Number(partner.share_percentage) || 0)) / totalPartnerShares).toFixed(2));
-        return { partner, share };
-      });
-      const allocated = partnerShares.slice(0, -1).reduce((sum, row) => sum + row.share, 0);
-      partnerShares[partnerShares.length - 1].share = Number((totalPending - allocated).toFixed(2));
-      const partnerSummary = partnerShares.map((row) => `${row.partner.name}: ${row.share.toLocaleString()} ج.م`).join('\n');
-      if (!confirm(`سيتم توزيع الأرباح المستحقة حتى ${targetDate} في توزيع واحد:\n\n${partnerSummary}\n\nالإجمالي: ${totalPending.toLocaleString()} ج.م\nيشمل كل دخل لم يوزع بعد (قبل وبعد منتصف الليل) دون تكرار.\n\nهل تريد الاستمرار؟`)) return;
-
-      for (const row of partnerShares) {
-        if (row.share <= 0) continue;
-        const inserted = await fetchAPI('cash_ledger', {
-          method: 'POST',
-          body: JSON.stringify({
-            type: 'profit_distribution',
-            amount: row.share,
-            description: `📤 توزيع أرباح: ${row.partner.name} (${row.partner.share_percentage}%) - ${CUMULATIVE_DISTRIBUTION_MARKER} حتى ${targetDate}`,
-            date: normalizedTargetDate
-          })
-        });
-        if (inserted === null) throw new Error('تعذر حفظ قيد توزيع الأرباح');
+      const distributed = Number(result?.distributed || 0);
+      if (distributed > 0) {
+        await addNotification('توزيع أرباح مرحّل', `✅ ${message}`);
+        showToast(message, 'success');
+        await fetchCashLedger();
+        await fetchData();
+      } else {
+        showToast(message, 'info');
       }
-
-      await addNotification('توزيع أرباح مرحّل', `✅ تم توزيع ${totalPending.toLocaleString()} ج.م حتى ${targetDate} دون تكرار`);
-      showToast(`تم توزيع ${totalPending.toLocaleString()} ج.م للأيام المستحقة`, 'success');
-      await fetchCashLedger();
-      await fetchData();
-      alert(`تم التوزيع بنجاح.\nالإجمالي: ${totalPending.toLocaleString()} ج.م\nعدد القيود: ${partnerShares.filter((row) => row.share > 0).length} (قيد لكل شريك)`);
+      alert(message);
     } catch (err) {
       console.error('فشل توزيع الأرباح المستحقة:', err);
       showToast('تعذر إكمال توزيع الأرباح، لم يتم اعتماد العملية بالكامل', 'error');
