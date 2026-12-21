@@ -365,7 +365,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
 
       <p className="text-[11px] font-bold text-slate-500">
         ملاحظة: إجراءات التحويل (نقرات الاتصال / نقرات واتساب / المكالمات) لسه مش مستوردة (import) في حساب إعلانات جوجل،
-        فالبطاقات التلاتة دي بتظهر صفر أو شرطة لحد ما تتضاف كإجراءات تحويل في الحساب — الرقم الحقيقي موجود تحت في أرقام Google Analytics.
+        فالبطاقات التلاتة دي بتظهر صفر أو شرطة لحد ما تتضاف كإجراءات تحويل في الحساب.
       </p>
 
       {conversionValues.unmatched.length > 0 && (
