@@ -2902,6 +2902,11 @@ ${trackingUrl}
     const warrantyValueForNotes = String((formData as any).warranty_period || '');
     const adminNotesWithSource = setWarrantyReasonMarker(`${baseNotes}${additionalPhonesMarker}${buildFollowUpMarker(followUpForm)}`, warrantyValueForNotes.includes('بدون') ? managerWarrantyReason : '').trim();
     const orderToSave: any = { ...formData, device_type: finalDevice, brand: finalBrand, admin_notes: adminNotesWithSource, order_number: editingOrder ? editingOrder.order_number : `MG-${Date.now()}` };
+    // نفس قاعدة تغيير الحالة: لو الأوردر بقى «مكتمل» ومفيش تاريخ إكمال، نكتبه دلوقتي. مفيش كتابة فوق تاريخ موجود.
+    const previousOrderBeforeSave = editingOrder ? [...orders, ...archivedOrders].find(o => o.id === editingOrder.id) : null;
+    if (String(orderToSave.status) === 'completed' && !orderToSave.completed_at && !previousOrderBeforeSave?.completed_at) {
+      orderToSave.completed_at = new Date().toISOString();
+    }
     try {
       if (editingOrder && ['completed', 'inspected'].includes(String(orderToSave.status)) && !String(orderToSave.technician || '').trim()
         && !['completed', 'inspected'].includes(String([...orders, ...archivedOrders].find(o => o.id === editingOrder.id)?.status || ''))) {
