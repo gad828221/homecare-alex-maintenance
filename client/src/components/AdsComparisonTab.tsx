@@ -557,6 +557,9 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
         </ul>
       </div>
 
+      {/* قسم Google Analytics مخفي لحد ما يبقى فيه بيانات حقيقية في ga4_daily_metrics.
+          الجدول والـ endpoint (api/ga4-ingest) والمكوّن كله موجودين زي ما هما — بس مش ظاهرين للعميل. */}
+      {ga4Rows.length > 0 && (
       <div className={box}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-black text-white">Google Analytics — أرقام يومية</h3>
@@ -614,6 +617,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
           </div>
         )}
       </div>
+      )}
     </div>
   );
 }
