@@ -1843,16 +1843,43 @@ export default function ProtectedOrders() {
     if (profitDistributionLockRef.current) return showToast('يوجد توزيع قيد التنفيذ، يرجى الانتظار', 'info');
     profitDistributionLockRef.current = true;
     try {
-      // التوزيع كله بقى في دالة واحدة جوه قاعدة البيانات: قفل على مستوى الترانزاكشن،
-      // إعادة حساب المتبقي جوه نفس الترانزاكشن، والكتابة بس لو المتبقي أكبر من الحد.
+      // التوزيع بقى في دالة واحدة جوه قاعدة البيانات: قفل على مستوى الترانزاكشن،
+      // فحص صلاحية المتصل، إعادة حساب المتبقي جوه نفس الترانزاكشن، والكتابة بس لو فيه متبقي.
       const normalizedTargetDate = normalizeLedgerDate(targetDate);
-      const response = await fetch(`${supabaseUrl}/rest/v1/rpc/distribute_pending_profits`, {
-        method: 'POST',
-        headers: { ...(await authedHeaders()), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ p_target_date: normalizedTargetDate })
-      });
-      if (!response.ok) throw new Error(`profit-distribution-rpc-failed: ${await response.text()}`);
-      const result = await response.json().catch(() => null);
+      const callRpc = async (fn: string) => {
+        const response = await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`, {
+          method: 'POST',
+          headers: { ...(await authedHeaders()), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ p_target_date: normalizedTargetDate })
+        });
+        if (!response.ok) throw new Error(`${fn}-failed: ${await response.text()}`);
+        return await response.json().catch(() => null);
+      };
+
+      // 1) معاينة من السيرفر: المبالغ لكل شريك قبل أي كتابة.
+      const preview = await callRpc('preview_pending_profits');
+      const previewMessage = String(preview?.message || '');
+      if (String(preview?.status) === 'error') {
+        showToast(previewMessage || 'تعذر حساب الأرباح المستحقة', 'error');
+        alert(previewMessage || 'تعذر حساب الأرباح المستحقة');
+        return;
+      }
+      const previewTotal = Number(preview?.total || 0);
+      if (previewTotal <= 0.009) {
+        showToast(previewMessage || 'لا يوجد توزيع مستحق', 'info');
+        alert(previewMessage || 'لا يوجد توزيع مستحق');
+        return;
+      }
+      const partnerRows: any[] = Array.isArray(preview?.partners) ? preview.partners : [];
+      const partnerSummary = partnerRows
+        .map((row) => `${String(row?.name || '').trim()}: ${Number(row?.share || 0).toLocaleString()} ج.م`)
+        .join('\n');
+
+      // 2) تأكيد صريح من المدير بالمبالغ قبل أي كتابة — موافقة على فلوس مش بديل عنها حساب السيرفر.
+      if (!confirm(`سيتم توزيع الأرباح المستحقة حتى ${normalizedTargetDate}:\n\n${partnerSummary}\n\nالإجمالي: ${previewTotal.toLocaleString()} ج.م\n\nهل تريد الاستمرار؟`)) return;
+
+      // 3) التنفيذ.
+      const result = await callRpc('distribute_pending_profits');
       const message = String(result?.message || 'تم تنفيذ التوزيع');
       if (String(result?.status) === 'error') {
         showToast(message, 'error');
