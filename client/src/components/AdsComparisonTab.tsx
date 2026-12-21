@@ -590,7 +590,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
                     <td className="px-2 py-2 text-xs font-bold text-sky-300">{String(row.landing_page || '(not set)')}</td>
                     <td className={`${tdCls} ${n0(row.sessions) > 0 ? 'text-white' : 'text-slate-500'}`}>{fmt(row.sessions)}</td>
                     <td className={tdCls}>{fmt(row.total_users)}</td>
-                    <td className={tdCls}>{fmt(n0(row.avg_engagement_seconds) / 60, 0) + ':' + String(Math.round(n0(row.avg_engagement_seconds) % 60)).padStart(2, '0')}</td>
+                    <td className={tdCls}>{String(Math.floor(n0(row.avg_engagement_seconds) / 60)) + ':' + String(Math.round(n0(row.avg_engagement_seconds) % 60)).padStart(2, '0')}</td>
                     <td className={`${tdCls} ${n0(row.call_click) > 0 ? 'text-orange-300' : 'text-slate-500'}`}>{fmt(row.call_click)}</td>
                     <td className={`${tdCls} ${n0(row.whatsapp_click) > 0 ? 'text-emerald-300' : 'text-slate-500'}`}>{fmt(row.whatsapp_click)}</td>
                     <td className={`${tdCls} ${n0(row.booking) > 0 ? 'text-sky-300' : 'text-slate-500'}`}>{fmt(row.booking)}</td>
