@@ -562,6 +562,9 @@ export default function ProtectedOrders() {
   const [cashBalance, setCashBalance] = useState(0);
   const [loading, setLoading] = useState(true);
   const [initialLoadComplete, setInitialLoadComplete] = useState(false);
+  // أول صفحة بتترسم بسرعة، والباقي بيوصل بعدها. الأزرار اللي بتعمل حركة على مجموعة أوردرات
+  // (تحصيل جماعي / إنهاء التحصيل الظاهر / حذف نهائي للكل) ممنوعة لحد ما المجموعة الكاملة توصل.
+  const [fullOrdersLoaded, setFullOrdersLoaded] = useState(false);
   const [showAllPriority, setShowAllPriority] = useState(false);
   const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
@@ -2067,6 +2070,7 @@ export default function ProtectedOrders() {
       setOrders(activeOrders);
       setArchivedOrders(archivedOrders);
       setDeletedOrders(deletedOrders);
+      setFullOrdersLoaded(true);
 
       // التحديث الدوري يجلب الأوردرات فقط. البيانات الثقيلة تُحمّل عند فتح تبويبها.
       if (!isAutoRefresh) {
@@ -2608,6 +2612,8 @@ export default function ProtectedOrders() {
 
   const handleBatchConfirmPaid = async () => {
     if (!isAdmin) return showToast('اعتماد التحصيل متاح لمدير النظام فقط', 'error');
+    if (!fullOrdersLoaded) return showToast('بيانات الأوردرات لسه بتحمّل — استنى لحظة وجرب تاني', 'error');
+
     const unpaidCompleted = filteredOrders.filter(isCollectionPending);
     if (unpaidCompleted.length === 0) return;
     
@@ -2638,6 +2644,8 @@ export default function ProtectedOrders() {
 
   const hideOldManualCollections = async () => {
     if (!isAdmin) return showToast('هذا الإجراء متاح لمدير النظام فقط', 'error');
+    if (!fullOrdersLoaded) return showToast('بيانات الأوردرات لسه بتحمّل — استنى لحظة وجرب تاني', 'error');
+
     const candidates = pendingCollectionOrders.filter(order => !isManualCollectionClosed(order));
     if (candidates.length === 0) return showToast('لا توجد أوردرات تحصيل ظاهرة للإخفاء', 'info');
     const confirmation = window.prompt(`سيتم إخفاء ${candidates.length} أوردر الظاهرة حالياً من قائمة التأكيد فقط، دون تعديل الخزنة أو تسجيل تحصيل جديد. اكتب: إخفاء التحصيل الظاهر`);
@@ -2832,6 +2840,8 @@ export default function ProtectedOrders() {
 
   const permanentlyDeleteAllOrders = async () => {
     if (!canEditDelete()) return showToast("ليس لديك صلاحية", "error");
+    if (!fullOrdersLoaded) return showToast('بيانات الأوردرات لسه بتحمّل — استنى لحظة وجرب تاني', 'error');
+
     if (deletedOrders.length === 0) return showToast("سلة المحذوفات فارغة", "info");
     const confirmation = prompt(
       `⚠️ تحذير شديد: سيتم حذف ${deletedOrders.length} أوردر نهائياً من قاعدة البيانات ولا يمكن استعادتها.\n\nاكتب "حذف الكل نهائياً" للتأكيد:`
@@ -4607,7 +4617,7 @@ ${trackingUrl}
 	                    </div>
 	                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
                           <button type="button" onClick={() => { setShowCompletedOrders(true); setFilterStatus('__UNPAID__'); }} className="w-full rounded-xl bg-amber-300 px-4 py-2.5 text-xs font-black text-slate-950 shadow-lg shadow-amber-500/30 transition-all hover:bg-amber-200 active:scale-95">فتح قائمة التحصيل</button>
-                          {isAdmin && <button type="button" disabled={isSubmitting} onClick={hideOldManualCollections} className="w-full rounded-xl border border-amber-200/40 bg-slate-950/40 px-3 py-2.5 text-[10px] font-black text-amber-100 transition-all hover:bg-slate-950/70 disabled:opacity-50">إنهاء التحصيل الظاهر يدوياً</button>}
+                          {isAdmin && <button type="button" disabled={isSubmitting || !fullOrdersLoaded} onClick={hideOldManualCollections} className="w-full rounded-xl border border-amber-200/40 bg-slate-950/40 px-3 py-2.5 text-[10px] font-black text-amber-100 transition-all hover:bg-slate-950/70 disabled:opacity-50">إنهاء التحصيل الظاهر يدوياً</button>}
                         </div>
 	                  </div>
 	                </div>
@@ -4735,7 +4745,9 @@ ${trackingUrl}
                         {filterStatus === '__UNPAID__' && isAdmin && pendingCollectionOrders.length > 0 && (
                           <button 
                             onClick={handleBatchConfirmPaid}
-                            className="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1 rounded-full text-[9px] font-black flex items-center gap-1.5 shadow-lg animate-pulse"
+                            disabled={!fullOrdersLoaded}
+                            title={fullOrdersLoaded ? '' : 'بيانات الأوردرات لسه بتحمّل'}
+                            className={`text-white px-3 py-1 rounded-full text-[9px] font-black flex items-center gap-1.5 shadow-lg ${fullOrdersLoaded ? 'bg-emerald-600 hover:bg-emerald-500 animate-pulse' : 'bg-slate-600 opacity-60 cursor-not-allowed'}`}
                           >
                             <CheckCircle2 size={12} /> اعتماد تحصيل الكل ({pendingCollectionOrders.length})
                           </button>
@@ -5376,6 +5388,7 @@ ${trackingUrl}
                     <button
                       type="button"
                       onClick={permanentlyDeleteAllOrders}
+                      disabled={!fullOrdersLoaded}
                       className="rounded-xl bg-rose-600 px-4 py-2 text-xs font-black text-white shadow-lg shadow-rose-900/30 transition hover:bg-rose-700 active:scale-95"
                       title="حذف جميع الأوردرات المحذوفة نهائياً"
                     >
