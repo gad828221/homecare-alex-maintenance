@@ -98,6 +98,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   const [hourly, setHourly] = useState<any[]>([]);
   const [weekHourly, setWeekHourly] = useState<any[]>([]);
   const [conversions, setConversions] = useState<any[]>([]);
+  const [weekConversions, setWeekConversions] = useState<any[]>([]);
   const [googleNotes, setGoogleNotes] = useState<any[]>([]);
   const [lastRun, setLastRun] = useState<any>(null);
   const [orders, setOrders] = useState<any[]>([]);
@@ -113,10 +114,11 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
   const load = useCallback(async () => {
     setLoading(true);
     setError('');
-    const [hourlyRes, weekRes, convRes, notesRes, logRes, ordersRes, weekOrdersRes, inqRes, weekInqRes, ga4Res] = await Promise.all([
+    const [hourlyRes, weekRes, convRes, weekConvRes, notesRes, logRes, ordersRes, weekOrdersRes, inqRes, weekInqRes, ga4Res] = await Promise.all([
       supabase.from('ads_clicks_hourly').select('day,hour,category,clicks,impressions,cost').eq('day', day),
       supabase.from('ads_clicks_hourly').select('day,category,clicks,impressions,cost').gte('day', weekStart).lte('day', day),
       supabase.from('ads_conversions_daily').select('action_name,conversions').eq('day', day),
+      supabase.from('ads_conversions_daily').select('day,action_name,conversions').gte('day', weekStart).lte('day', day),
       supabase.from('ads_daily_notes').select('note').eq('day', day),
       supabase.from('ads_ingest_log').select('created_at,day_to,rows_written,source').order('created_at', { ascending: false }).limit(1),
       supabase.from('orders').select('id,order_number,customer_name,device_type,created_at,status')
@@ -140,6 +142,7 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     setHourly(Array.isArray(hourlyRes.data) ? hourlyRes.data : []);
     setWeekHourly(Array.isArray(weekRes.data) ? weekRes.data : []);
     setConversions(Array.isArray(convRes.data) ? convRes.data : []);
+    setWeekConversions(Array.isArray(weekConvRes?.data) ? weekConvRes.data : []);
     setGoogleNotes(Array.isArray(notesRes.data) ? notesRes.data : []);
     setLastRun(Array.isArray(logRes.data) && logRes.data[0] ? logRes.data[0] : null);
     setOrders(Array.isArray(ordersRes.data) ? ordersRes.data : []);
@@ -222,6 +225,22 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
     const unmatched = conversions.filter(row => !claimed.has(row.action_name));
     return { values, unmatched };
   }, [conversions]);
+
+  const weekConversionValues = useMemo(() => {
+    const values: Record<string, number | null> = { call_clicks: null, whatsapp: null, calls: null };
+    const totals: Record<string, number> = {};
+    for (const row of weekConversions) {
+      const name = String(row?.action_name || '');
+      if (!name) continue;
+      totals[name] = (totals[name] || 0) + n0(row?.conversions);
+    }
+    const claimed = new Set<string>();
+    for (const card of CONVERSION_CARDS) {
+      const hit = Object.keys(totals).find(name => !claimed.has(name) && card.test(name));
+      if (hit) { claimed.add(hit); values[card.id] = Math.round(totals[hit] * 100) / 100; }
+    }
+    return values;
+  }, [weekConversions]);
 
   const weekRows = useMemo(() => {
     const days: { day: string; clicks: number; cost: number; orders: number; inquiries: number }[] = [];
@@ -348,11 +367,14 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {CONVERSION_CARDS.map(card => {
           const value = conversionValues.values[card.id];
+          const weekValue = weekConversionValues[card.id];
           return (
             <div key={card.id} className={box}>
               <p className="text-xs font-bold text-slate-400">{card.label}</p>
               <p className="mt-1 text-2xl font-black text-white">{value === null ? '—' : fmt(value, Number.isInteger(value) ? 0 : 2)}</p>
-              <p className="mt-1 text-[10px] font-bold text-slate-500">{value === null ? 'مش مقاس في الحساب' : 'تلقائي من جوجل'}</p>
+              <p className="mt-1 text-[10px] font-bold text-slate-500">
+                {value !== null ? 'تلقائي من جوجل' : weekValue !== null ? `مش متحمّل لليوم ده — آخر ٧ أيام: ${fmt(weekValue)}` : 'لسه ماتحمّلش من الحساب'}
+              </p>
             </div>
           );
         })}
@@ -364,8 +386,8 @@ export default function AdsComparisonTab({ userRole }: { userRole?: string | nul
       </div>
 
       <p className="text-[11px] font-bold text-slate-500">
-        ملاحظة: إجراءات التحويل (نقرات الاتصال / نقرات واتساب / المكالمات) لسه مش مستوردة (import) في حساب إعلانات جوجل،
-        فالبطاقات التلاتة دي بتظهر صفر أو شرطة لحد ما تتضاف كإجراءات تحويل في الحساب.
+        ملاحظة: إجراءات التحويل «نقرة اتصال هاتفي» و«تواصل واتساب» متظبطة وشغالة في حساب إعلانات جوجل وبتحسب فعلًا،
+        وأي بطاقة فوق بتظهر صفر أو شرطة دي مشكلة تحميل بيانات لليوم ده — مش إجراء تحويل ناقص.
       </p>
 
       {conversionValues.unmatched.length > 0 && (
