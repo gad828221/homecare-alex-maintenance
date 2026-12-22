@@ -423,31 +423,53 @@ const fetchAPIWithRetry = async (endpoint: string, attempts = 3) => {
   }
   return null;
 };
-// قراءة الأوردرات كلها بصفحات: REST بيرجع 1000 صف كحد أقصى للطلب الواحد،
-// والبرنامج كان بيقرا أول 1000 بس فباقي الأوردرات كانت بتغيب عن كل الأرقام.
-const fetchAllOrdersPaged = async (select: string) => {
-  const pageSize = 1000;
-  const maxPages = 40;
-  const collected: any[] = [];
+// قراءة الأوردرات بصفحات: REST بيرجع 1000 صف كحد أقصى للطلب الواحد.
+// صفحة واحدة بتتقرأ الأول عشان الشاشة ترسم فورًا، والباقي بيتقري بالتوازي في الخلفية
+// بدل ما كان بيتقري طلب ورا طلب (40 رحلة شبكة متتالية = ثواني طويلة قبل أي رسم).
+const ORDERS_PAGE_SIZE = 1000;
+const ORDERS_MAX_PAGES = 40;
+
+const fetchOrdersRange = async (select: string, start: number, size = ORDERS_PAGE_SIZE) => {
+  const url = `orders?select=${select}&order=created_at.desc,id.desc`;
+  const headers = { 'Range-Unit': 'items', Range: `${start}-${start + size - 1}` };
+  let rows = await fetchAPI(url, { headers });
+  if (rows === null) rows = await fetchAPI(url, { headers });
+  return Array.isArray(rows) ? rows : null;
+};
+
+const mergeOrderRows = (base: any[], extra: any[]) => {
   const seen = new Set<string>();
-  for (let page = 0; page < maxPages; page += 1) {
-    const start = page * pageSize;
-    let rows = await fetchAPI(`orders?select=${select}&order=created_at.desc,id.desc`, {
-      headers: { 'Range-Unit': 'items', Range: `${start}-${start + pageSize - 1}` },
+  const merged: any[] = [];
+  [...base, ...extra].forEach((row: any) => {
+    const key = String(row?.id ?? row?.order_number ?? '');
+    if (key && seen.has(key)) return;
+    if (key) seen.add(key);
+    merged.push(row);
+  });
+  return merged;
+};
+
+const fetchAllOrdersPaged = async (select: string) => {
+  const first = await fetchOrdersRange(select, 0);
+  if (first === null) return null;
+  if (first.length < ORDERS_PAGE_SIZE) return first;
+  const offsets: number[] = [];
+  for (let page = 1; page < ORDERS_MAX_PAGES; page += 1) offsets.push(page * ORDERS_PAGE_SIZE);
+  const rest: any[] = [];
+  const concurrency = 8;
+  for (let index = 0; index < offsets.length; index += concurrency) {
+    const batch = offsets.slice(index, index + concurrency);
+    const pages = await Promise.all(batch.map(offset => fetchOrdersRange(select, offset)));
+    let done = false;
+    pages.forEach((rows, pageIndex) => {
+      if (!Array.isArray(rows)) return;
+      rest.push(...rows);
+      if (rows.length < ORDERS_PAGE_SIZE) done = true;
+      if (pageIndex === pages.length - 1 && rows.length === 0) done = true;
     });
-    if (rows === null) rows = await fetchAPI(`orders?select=${select}&order=created_at.desc,id.desc`, {
-      headers: { 'Range-Unit': 'items', Range: `${start}-${start + pageSize - 1}` },
-    });
-    if (!Array.isArray(rows)) return collected.length ? collected : null;
-    rows.forEach((row: any) => {
-      const key = String(row?.id ?? row?.order_number ?? '');
-      if (key && seen.has(key)) return;
-      if (key) seen.add(key);
-      collected.push(row);
-    });
-    if (rows.length < pageSize) break;
+    if (done) break;
   }
-  return collected;
+  return mergeOrderRows(first, rest);
 };
 const addNotification = async (action: string, details: string, userName = 'المدير') => {
   try {
@@ -1988,7 +2010,23 @@ export default function ProtectedOrders() {
       const orderFields = isViewer
         ? 'id,order_number,customer_name,device_type,address,brand,problem_description,technician,status,total_amount,parts_cost,transport_cost,net_amount,company_share,technician_share,is_paid,created_at,date,action_date,actual_completion_date,deleted_at,technician_note,warranty_period,invoice_approved,invoice_date,parts_used,completed_at,public_token'
         : '*';
-      const allOrders = await fetchAllOrdersPaged(orderFields);
+      // 1) أول صفحة بس الأول، عشان الشاشة ترسم فورًا بدل ما تستنى الجدول كله.
+      const firstPageOrders = await fetchOrdersRange(orderFields, 0);
+      if (requestId !== latestFetchRequestRef.current) return;
+      if (firstPageOrders === null) throw new Error('تعذر تحديث بيانات الأوردرات مؤقتًا');
+      const paintFirstPage = (rows: any[]) => {
+        const notDeletedRows = rows.filter((o: any) => !o.deleted_at);
+        setOrders(notDeletedRows.filter((o: any) => !isOldAndShouldArchive(o)));
+        setArchivedOrders(notDeletedRows.filter((o: any) => isOldAndShouldArchive(o)));
+        setDeletedOrders(rows.filter((o: any) => o.deleted_at));
+      };
+      paintFirstPage(firstPageOrders);
+      setLoading(false);
+
+      // 2) باقي الصفحات في الخلفية بالتوازي، وبعدها نفس المنطق القديم بالكامل بدون تغيير.
+      const allOrders = firstPageOrders.length < ORDERS_PAGE_SIZE
+        ? firstPageOrders
+        : await fetchAllOrdersPaged(orderFields);
       if (requestId !== latestFetchRequestRef.current) return;
       if (allOrders === null) throw new Error('تعذر تحديث بيانات الأوردرات مؤقتًا');
       if (!Array.isArray(allOrders)) throw new Error('بيانات الأوردرات غير صالحة');
