@@ -541,6 +541,11 @@ export default function Home() {
             <p className="text-[10px] tracking-[2px] text-[#b65d31] font-bold mb-3">قريبين منك</p>
             <h2 id="branches-heading" className="text-3xl lg:text-4xl font-black leading-relaxed">فروعنا في الإسكندرية</h2>
             <p className="text-xs text-[#6b7e8c] max-w-md leading-6 mt-3 font-bold">نحن قريبون منك دائماً لضمان أسرع خدمة صيانة.</p>
+            <p className="text-xs text-[#6b7e8c] max-w-md leading-6 mt-2 font-bold">
+              بنغطي كل أحياء الإسكندرية والساحل الشمالي — <a href="/service-areas" className="font-black text-[#e06a26] underline underline-offset-4">شوف كل مناطق الخدمة</a>،
+              و<a href="/refrigerator-service" className="font-black text-[#e06a26] underline underline-offset-4">صيانة الثلاجات</a>،
+              و<a href="/washing-machine-service" className="font-black text-[#e06a26] underline underline-offset-4">صيانة الغسالات</a>.
+            </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {branches.map((branch) => (
