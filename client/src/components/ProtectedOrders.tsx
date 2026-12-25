@@ -5461,30 +5461,19 @@ ${trackingUrl}
           </div>
         )}
 
-        {activeTab === 'archived' && (
+        {activeTab === 'archived' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <ArchivedSection
-              all={all}
               archiveDateFilter={archiveDateFilter}
               archiveSearchTerm={archiveSearchTerm}
               archiveSummary={archiveSummary}
               archivedOrders={archivedOrders}
-              brand={brand}
               canEditDelete={canEditDelete}
-              cancelled={cancelled}
-              card={card}
-              completed={completed}
-              date={date}
               deleteOrder={deleteOrder}
               filteredArchivedOrders={filteredArchivedOrders}
               getOrderSettlementValue={getOrderSettlementValue}
               invoiceHref={invoiceHref}
               isViewer={isViewer}
-              order={order}
-              pending={pending}
-              phone={phone}
-              returned={returned}
-              row={row}
               sendWhatsApp={sendWhatsApp}
               setArchiveDateFilter={setArchiveDateFilter}
               setArchiveSearchTerm={setArchiveSearchTerm}
@@ -5493,98 +5482,54 @@ ${trackingUrl}
               setFormStep={setFormStep}
               setShowOrderModal={setShowOrderModal}
               setVisibleArchivedCount={setVisibleArchivedCount}
-              start={start}
-              status={status}
               stopUrgentAlert={stopUrgentAlert}
-              technician={technician}
-              text={text}
-              top={top}
-              value={value}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'technicians' && userRole !== 'viewer' && (
+        {activeTab === 'technicians' && userRole !== 'viewer' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <TechniciansSection
-              action={action}
-              all={all}
               canEditDelete={canEditDelete}
               canManageTechnicians={canManageTechnicians}
               copiedId={copiedId}
               copyTechLink={copyTechLink}
               deleteTechnician={deleteTechnician}
               filterTechStatus={filterTechStatus}
-              filteredTechnicians={filteredTechnicians}
-              name={name}
               notifications={notifications}
-              phone={phone}
               sendOldOrdersReminderToTechnician={sendOldOrdersReminderToTechnician}
               setEditingTech={setEditingTech}
               setFilterTechStatus={setFilterTechStatus}
               setShowTechModal={setShowTechModal}
               setTechForm={setTechForm}
-              tech={tech}
-              text={text}
-              title={title}
               toggleTechnicianActive={toggleTechnicianActive}
-              top={top}
               updateAllPendingOrdersProfit={updateAllPendingOrdersProfit}
-              username={username}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'reports' && userRole !== 'viewer' && (
+        {activeTab === 'reports' && userRole !== 'viewer' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <ReportsSection
               Ic={Ic}
-              all={all}
-              amount={amount}
-              brand={brand}
-              busiestDay={busiestDay}
-              cancelled={cancelled}
-              companyShare={companyShare}
-              completed={completed}
-              count={count}
-              date={date}
-              days={days}
               detailedStageReport={detailedStageReport}
               detailedTechnicianReport={detailedTechnicianReport}
-              end={end}
               endDate={endDate}
-              expenses={expenses}
               exportToCSV={exportToCSV}
               filterTechnicianReport={filterTechnicianReport}
               generateReport={generateReport}
-              hour={hour}
-              hours={hours}
-              income={income}
-              index={index}
-              invoiceTotal={invoiceTotal}
-              month={month}
-              monthCounts={monthCounts}
               monthlyMonth={monthlyMonth}
               monthlyPeriod={monthlyPeriod}
               monthlyStats={monthlyStats}
               monthlyYear={monthlyYear}
-              name={name}
               noWarrantyReport={noWarrantyReport}
-              order={order}
-              parts={parts}
               peakTimes={peakTimes}
-              pending={pending}
-              periodEnd={periodEnd}
-              periodStart={periodStart}
-              phone={phone}
-              reason={reason}
               reportColumns={reportColumns}
               reportData={reportData}
               reportLoading={reportLoading}
               reportRows={reportRows}
               reportSnapshot={reportSnapshot}
               reportType={reportType}
-              row={row}
               setEndDate={setEndDate}
               setFilterTechnicianReport={setFilterTechnicianReport}
               setMonthlyMonth={setMonthlyMonth}
@@ -5592,103 +5537,45 @@ ${trackingUrl}
               setMonthlyYear={setMonthlyYear}
               setReportType={setReportType}
               setStartDate={setStartDate}
-              start={start}
               startDate={startDate}
-              status={status}
-              tech={tech}
-              technician={technician}
-              technicianShare={technicianShare}
               technicians={technicians}
-              text={text}
-              title={title}
-              total={total}
-              transport={transport}
-              val={val}
-              value={value}
-              warranty={warranty}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'repeatCustomers' && userRole !== 'viewer' && (
+        {activeTab === 'repeatCustomers' && userRole !== 'viewer' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <RepeatCustomersSection
-              all={all}
-              cancelled={cancelled}
-              completed={completed}
-              customer={customer}
-              date={date}
-              details={details}
               filteredRepeatCustomers={filteredRepeatCustomers}
-              name={name}
-              order={order}
               orders={orders}
-              phone={phone}
               repeatCustomerSearch={repeatCustomerSearch}
               repeatCustomers={repeatCustomers}
-              row={row}
               setRepeatCustomerSearch={setRepeatCustomerSearch}
-              start={start}
-              status={status}
-              summary={summary}
-              text={text}
-              top={top}
-              value={value}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'invoicesReview' && userRole !== 'viewer' && (
+        {activeTab === 'invoicesReview' && userRole !== 'viewer' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <InvoicesReviewSection
-              brand={brand}
               canEditDelete={canEditDelete}
-              date={date}
               invoiceDateFilter={invoiceDateFilter}
               invoiceReviewOrders={invoiceReviewOrders}
               invoiceSearchTerm={invoiceSearchTerm}
-              order={order}
               printAndSendInvoice={printAndSendInvoice}
-              row={row}
               setInvoiceDateFilter={setInvoiceDateFilter}
               setInvoiceSearchTerm={setInvoiceSearchTerm}
-              start={start}
-              technician={technician}
-              text={text}
-              top={top}
-              value={value}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'pnl' && userRole !== 'viewer' && (
+        {activeTab === 'pnl' && userRole !== 'viewer' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <PnlSection
-              all={all}
-              amount={amount}
               archivedOrders={archivedOrders}
-              card={card}
-              companyShare={companyShare}
-              completed={completed}
-              count={count}
-              current={current}
-              data={data}
-              date={date}
-              daysInMonth={daysInMonth}
-              distributions={distributions}
-              end={end}
-              expenses={expenses}
-              fmt={fmt}
-              income={income}
               isAdmin={isAdmin}
-              month={month}
-              name={name}
-              order={order}
               orders={orders}
-              partnerMap={partnerMap}
-              partnerRows={partnerRows}
               partners={partners}
-              parts={parts}
               pnlCompare={pnlCompare}
               pnlFrom={pnlFrom}
               pnlFromB={pnlFromB}
@@ -5698,8 +5585,6 @@ ${trackingUrl}
               pnlTech={pnlTech}
               pnlTo={pnlTo}
               pnlToB={pnlToB}
-              previous={previous}
-              row={row}
               setPnlCompare={setPnlCompare}
               setPnlFrom={setPnlFrom}
               setPnlFromB={setPnlFromB}
@@ -5708,49 +5593,26 @@ ${trackingUrl}
               setPnlTech={setPnlTech}
               setPnlTo={setPnlTo}
               setPnlToB={setPnlToB}
-              source={source}
-              start={start}
-              status={status}
-              stored={stored}
-              tech={tech}
-              techShare={techShare}
-              technician={technician}
-              text={text}
-              title={title}
-              today={today}
-              tone={tone}
-              top={top}
-              total={total}
-              transport={transport}
-              value={value}
-              year={year}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'cash' && (
+        {activeTab === 'cash' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <CashSection
               Ic={Ic}
-              amount={amount}
               canEditDelete={canEditDelete}
               canManageCash={canManageCash}
               cashBalance={cashBalance}
               cashFilterDate={cashFilterDate}
               closeCashDay={closeCashDay}
-              date={date}
               deleteCashEntry={deleteCashEntry}
-              entries={entries}
               getCashEntryTechnician={getCashEntryTechnician}
               handleDistributeSelectedProfit={handleDistributeSelectedProfit}
               handleSendReportForDate={handleSendReportForDate}
-              income={income}
-              incomeToday={incomeToday}
               isAdmin={isAdmin}
               isCashDateClosed={isCashDateClosed}
               isCollectionPending={isCollectionPending}
-              name={name}
-              order={order}
               orders={orders}
               reportDate={reportDate}
               selectedProfitDate={selectedProfitDate}
@@ -5760,9 +5622,6 @@ ${trackingUrl}
               setReportDate={setReportDate}
               setSelectedProfitDate={setSelectedProfitDate}
               setShowCashModal={setShowCashModal}
-              text={text}
-              total={total}
-              value={value}
               visibleCashLedger={visibleCashLedger}
             />
           </React.Suspense>
@@ -5771,55 +5630,41 @@ ${trackingUrl}
         {activeTab === 'contracts' && (userRole === 'admin' || userRole === 'manager') && <ContractsAdmin technicians={technicians} userRole={userRole} />}
         {activeTab === 'inquiries' && (userRole === 'admin' || userRole === 'manager') && <InquiriesTab />}
         {activeTab === 'ads' && userRole === 'admin' && <AdsComparisonTab userRole={userRole} />}
-        {activeTab === 'partners' && userRole !== 'viewer' && (
+        {activeTab === 'partners' && userRole !== 'viewer' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <PartnersSection
               canManagePartners={canManagePartners}
               deletePartner={deletePartner}
-              end={end}
-              name={name}
               partners={partners}
-              phone={phone}
               setEditingPartner={setEditingPartner}
               setPartnerForm={setPartnerForm}
               setShowPartnerModal={setShowPartnerModal}
-              text={text}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'systemHealth' && userRole === 'admin' && (
+        {activeTab === 'systemHealth' && userRole === 'admin' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <SystemHealthSection
               Ic={Ic}
-              action={action}
-              activeOrders={activeOrders}
               archivedOrders={archivedOrders}
               auditEntries={auditEntries}
               bookingFailures24h={bookingFailures24h}
-              details={details}
               exportSystemBackup={exportSystemBackup}
               orders={orders}
-              record={record}
               restoreAuditEntry={restoreAuditEntry}
               systemHealthStats={systemHealthStats}
               technicians={technicians}
-              text={text}
               users={users}
-              value={value}
             />
           </React.Suspense>
         )}
-        {activeTab === 'notifications' && (
+        {activeTab === 'notifications' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <NotificationsSection
               Ic={Ic}
-              action={action}
-              all={all}
-              count={count}
               deleteAllNotifications={deleteAllNotifications}
               deleteNotification={deleteNotification}
-              details={details}
               isActionableNotification={isActionableNotification}
               markAllNotificationsRead={markAllNotificationsRead}
               notifView={notifView}
@@ -5830,17 +5675,12 @@ ${trackingUrl}
               openNotificationTarget={openNotificationTarget}
               orders={orders}
               readNotificationIds={readNotificationIds}
-              role={role}
-              row={row}
               setNotifView={setNotifView}
               setNotificationCategory={setNotificationCategory}
               setNotificationSearch={setNotificationSearch}
               setVisibleNotificationsCount={setVisibleNotificationsCount}
               smartNotifications={smartNotifications}
-              text={text}
-              title={title}
               userRole={userRole}
-              value={value}
               visibleNotificationsCount={visibleNotificationsCount}
             />
           </React.Suspense>
@@ -5848,111 +5688,65 @@ ${trackingUrl}
 
 
         {/* تبويب الإحصائيات الذكية */}
-        {activeTab === 'feedback' && canEditDelete() && (
+        {activeTab === 'feedback' && canEditDelete() &&(
           <React.Suspense fallback={<SectionFallback />}>
             <FeedbackSection
               Ic={Ic}
-              action={action}
-              all={all}
-              d={d}
-              details={details}
               feedbackOrders={feedbackOrders}
               fetchNotifications={fetchNotifications}
               loading={loading}
-              match={match}
-              notification={notification}
               notifications={notifications}
-              orderValue={orderValue}
-              previous={previous}
               showToast={showToast}
-              start={start}
-              sum={sum}
-              technician={technician}
-              text={text}
-              title={title}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'analytics' && (
+        {activeTab === 'analytics' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <AnalyticsSection
               Ic={Ic}
-              all={all}
-              archived={archived}
               archivedOrders={archivedOrders}
-              brand={brand}
               clearFilters={clearFilters}
-              completed={completed}
-              count={count}
-              counts={counts}
-              device={device}
-              entries={entries}
               isAdmin={isAdmin}
-              name={name}
               orders={orders}
-              partsAlert={partsAlert}
-              partsPercent={partsPercent}
-              rows={rows}
               sendExpenseWarning={sendExpenseWarning}
               setActiveTab={setActiveTab}
               setFilterDeviceType={setFilterDeviceType}
               setFilterTechnician={setFilterTechnician}
               setSearchTerm={setSearchTerm}
-              sorted={sorted}
-              start={start}
-              successAlert={successAlert}
-              successRate={successRate}
-              sum={sum}
               technicianExpenseStats={technicianExpenseStats}
               technicians={technicians}
-              text={text}
-              total={total}
-              totalInvoice={totalInvoice}
-              totalParts={totalParts}
-              totalTransport={totalTransport}
-              transportAlert={transportAlert}
-              transportPercent={transportPercent}
             />
           </React.Suspense>
         )}
 
-        {activeTab === 'performance' && userRole !== 'viewer' && (
+        {activeTab === 'performance' && userRole !== 'viewer' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <PerformanceSection
               TechnicianPerformanceAdmin={TechnicianPerformanceAdmin}
               archivedOrders={archivedOrders}
               clearFilters={clearFilters}
-              completed={completed}
-              delayed={delayed}
               orders={orders}
               setActiveTab={setActiveTab}
               setFilterDelay={setFilterDelay}
               setFilterStatus={setFilterStatus}
               setFilterTechnician={setFilterTechnician}
               setShowCompletedOrders={setShowCompletedOrders}
-              status={status}
-              tech={tech}
-              technician={technician}
               technicians={technicians}
-              value={value}
             />
           </React.Suspense>
         )}
-        {activeTab === 'permissions' && userRole === 'admin' && (
+        {activeTab === 'permissions' && userRole === 'admin' &&(
           <React.Suspense fallback={<SectionFallback />}>
             <PermissionsSection
               AdminPermissions={AdminPermissions}
               deleteUserAccount={deleteUserAccount}
-              name={name}
-              role={role}
               setEditingUserAccount={setEditingUserAccount}
               setShowUserModal={setShowUserModal}
               setUserForm={setUserForm}
               syncTechniciansToUsers={syncTechniciansToUsers}
               toggleUserAccountStatus={toggleUserAccountStatus}
               userRole={userRole}
-              username={username}
               users={users}
             />
           </React.Suspense>
@@ -5972,86 +5766,56 @@ ${trackingUrl}
         <ScrollButtons />
       </div>
 
-      {showManualPushModal && isAdmin && (
+      {showManualPushModal && isAdmin &&(
         <React.Suspense fallback={null}>
           <ManualPushModal
-            all={all}
-            handleManualPushSend={handleManualPushSend}
             manualPushMessage={manualPushMessage}
             manualPushSending={manualPushSending}
             manualPushTarget={manualPushTarget}
             manualPushTitle={manualPushTitle}
-            name={name}
-            rows={rows}
             setManualPushMessage={setManualPushMessage}
             setManualPushTarget={setManualPushTarget}
             setManualPushTitle={setManualPushTitle}
             setShowManualPushModal={setShowManualPushModal}
-            tech={tech}
             technicians={technicians}
-            text={text}
-            value={value}
           />
         </React.Suspense>
       )}
 
-      {showReturnModal && selectedOrderForReturn && (
+      {showReturnModal && selectedOrderForReturn &&(
         <React.Suspense fallback={null}>
           <ReturnModal
-            all={all}
             handleReturnOrder={handleReturnOrder}
             isSubmitting={isSubmitting}
             returnReason={returnReason}
-            rows={rows}
             selectedOrderForReturn={selectedOrderForReturn}
             setReturnReason={setReturnReason}
             setShowReturnModal={setShowReturnModal}
-            technician={technician}
-            text={text}
-            value={value}
           />
         </React.Suspense>
       )}
 
-      {showOrderModal && canEditDelete() && (
+      {showOrderModal && canEditDelete() &&(
         <React.Suspense fallback={null}>
           <OrderFormModal
             Ic={Ic}
             OPERATION_STAGES={OPERATION_STAGES}
             additionalPhones={additionalPhones}
-            all={all}
-            brand={brand}
-            calc={calc}
-            cancelled={cancelled}
-            completed={completed}
-            current={current}
             customBrand={customBrand}
             customDevice={customDevice}
             customerLookupLoading={customerLookupLoading}
-            d={d}
-            date={date}
             editingOrder={editingOrder}
-            end={end}
-            error={error}
             followUpForm={followUpForm}
             formData={formData}
             formStep={formStep}
             handleFormChange={handleFormChange}
-            index={index}
             isOtherBrand={isOtherBrand}
             isOtherDevice={isOtherDevice}
             isSubmitting={isSubmitting}
             managerWarrantyReason={managerWarrantyReason}
-            name={name}
-            now={now}
-            order={order}
             orderModalScrollRef={orderModalScrollRef}
             orders={orders}
-            pending={pending}
-            phone={phone}
             previousCustomer={previousCustomer}
-            reason={reason}
-            rows={rows}
             saveOrder={saveOrder}
             setAdditionalPhones={setAdditionalPhones}
             setCustomBrand={setCustomBrand}
@@ -6062,115 +5826,78 @@ ${trackingUrl}
             setManagerWarrantyReason={setManagerWarrantyReason}
             setShowOrderModal={setShowOrderModal}
             showToast={showToast}
-            source={source}
-            start={start}
-            status={status}
-            technician={technician}
             technicians={technicians}
-            text={text}
-            top={top}
-            value={value}
           />
         </React.Suspense>
       )}
 
-      {showTechModal && canEditDelete() && (
+      {showTechModal && canEditDelete() &&(
         <React.Suspense fallback={null}>
           <TechModal
             editingTech={editingTech}
-            name={name}
-            phone={phone}
             saveTechnician={saveTechnician}
             setTechForm={setTechForm}
             techForm={techForm}
-            text={text}
-            title={title}
-            username={username}
-            value={value}
           />
         </React.Suspense>
       )}
 
-      {showPartnerModal && canEditDelete() && (
+      {showPartnerModal && canEditDelete() &&(
         <React.Suspense fallback={null}>
           <PartnerModal
             addNotification={addNotification}
             canManagePartners={canManagePartners}
             editingPartner={editingPartner}
-            error={error}
             fetchAPI={fetchAPI}
             fetchPartners={fetchPartners}
-            name={name}
             partnerForm={partnerForm}
             partners={partners}
-            phone={phone}
             setEditingPartner={setEditingPartner}
             setPartnerForm={setPartnerForm}
             setShowPartnerModal={setShowPartnerModal}
             showToast={showToast}
-            text={text}
-            value={value}
           />
         </React.Suspense>
       )}
 
-      {showCashModal && canEditDelete() && (
+      {showCashModal && canEditDelete() &&(
         <React.Suspense fallback={null}>
           <CashModal
             EXPENSE_CATEGORIES={EXPENSE_CATEGORIES}
             addCashEntry={addCashEntry}
-            amount={amount}
             canEditDelete={canEditDelete}
             cashForm={cashForm}
             closeTechChoice={closeTechChoice}
             closeTechPicker={closeTechPicker}
             confirmCloseTechPicker={confirmCloseTechPicker}
-            date={date}
             editingCash={editingCash}
-            income={income}
-            name={name}
             setCashForm={setCashForm}
             setCloseTechChoice={setCloseTechChoice}
             setCloseTechPicker={setCloseTechPicker}
             technicians={technicians}
-            text={text}
-            value={value}
           />
         </React.Suspense>
       )}
-      {showSettleModal && selectedOrder && canEditDelete() && (
+      {showSettleModal && selectedOrder && canEditDelete() &&(
         <React.Suspense fallback={null}>
           <SettleModal
             handleSettleChange={handleSettleChange}
-            name={name}
             selectedOrder={selectedOrder}
             settleForm={settleForm}
             submitSettlement={submitSettlement}
-            technician={technician}
             technicians={technicians}
-            text={text}
-            value={value}
           />
         </React.Suspense>
       )}
 
-      {showUserModal && userRole === 'admin' && (
+      {showUserModal && userRole === 'admin' &&(
         <React.Suspense fallback={null}>
           <UserModal
-            all={all}
-            data={data}
             editingUserAccount={editingUserAccount}
-            name={name}
-            role={role}
             saveUserAccount={saveUserAccount}
             setShowUserModal={setShowUserModal}
             setUserForm={setUserForm}
-            tech={tech}
-            text={text}
-            title={title}
             userForm={userForm}
-            username={username}
-            value={value}
           />
         </React.Suspense>
       )}

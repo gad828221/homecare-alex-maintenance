@@ -25,14 +25,11 @@ import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWar
 
 
 export function ReportsSection(props: Record<string, any>) {
-  const { Ic, all, amount, brand, busiestDay, cancelled, companyShare, completed, count, date, days,
-    detailedStageReport, detailedTechnicianReport, end, endDate, expenses, exportToCSV,
-    filterTechnicianReport, generateReport, hour, hours, income, index, invoiceTotal, month, monthCounts,
-    monthlyMonth, monthlyPeriod, monthlyStats, monthlyYear, name, noWarrantyReport, order, parts, peakTimes,
-    pending, periodEnd, periodStart, phone, reason, reportColumns, reportData, reportLoading, reportRows,
-    reportSnapshot, reportType, row, setEndDate, setFilterTechnicianReport, setMonthlyMonth,
-    setMonthlyPeriod, setMonthlyYear, setReportType, setStartDate, start, startDate, status, tech,
-    technician, technicianShare, technicians, text, title, total, transport, val, value, warranty } = props;
+  const { Ic, detailedStageReport, detailedTechnicianReport, endDate, exportToCSV, filterTechnicianReport,
+    generateReport, monthlyMonth, monthlyPeriod, monthlyStats, monthlyYear, noWarrantyReport, peakTimes,
+    reportColumns, reportData, reportLoading, reportRows, reportSnapshot, reportType, setEndDate,
+    setFilterTechnicianReport, setMonthlyMonth, setMonthlyPeriod, setMonthlyYear, setReportType,
+    setStartDate, startDate, technicians } = props;
   return (
           <div className="bg-slate-900 rounded-xl p-4 space-y-4">
             <div className="flex flex-wrap gap-4 items-end">
@@ -209,11 +206,8 @@ export function ReportsSection(props: Record<string, any>) {
 }
 
 export function AnalyticsSection(props: Record<string, any>) {
-  const { Ic, all, archived, archivedOrders, brand, clearFilters, completed, count, counts, device, entries,
-    isAdmin, name, orders, partsAlert, partsPercent, rows, sendExpenseWarning, setActiveTab,
-    setFilterDeviceType, setFilterTechnician, setSearchTerm, sorted, start, successAlert, successRate, sum,
-    technicianExpenseStats, technicians, text, total, totalInvoice, totalParts, totalTransport,
-    transportAlert, transportPercent } = props;
+  const { Ic, archivedOrders, clearFilters, isAdmin, orders, sendExpenseWarning, setActiveTab,
+    setFilterDeviceType, setFilterTechnician, setSearchTerm, technicianExpenseStats, technicians } = props;
   return (
           <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -351,8 +345,7 @@ export function AnalyticsSection(props: Record<string, any>) {
 }
 
 export function FeedbackSection(props: Record<string, any>) {
-  const { Ic, action, all, d, details, feedbackOrders, fetchNotifications, loading, match, notification,
-    notifications, orderValue, previous, showToast, start, sum, technician, text, title } = props;
+  const { Ic, feedbackOrders, fetchNotifications, loading, notifications, showToast } = props;
   return (
           <div className="space-y-4">
             <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 flex justify-between items-center">

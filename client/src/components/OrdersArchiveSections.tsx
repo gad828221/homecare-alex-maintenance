@@ -25,11 +25,10 @@ import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWar
 
 
 export function ArchivedSection(props: Record<string, any>) {
-  const { all, archiveDateFilter, archiveSearchTerm, archiveSummary, archivedOrders, brand, canEditDelete,
-    cancelled, card, completed, date, deleteOrder, filteredArchivedOrders, getOrderSettlementValue,
-    invoiceHref, isViewer, order, pending, phone, returned, row, sendWhatsApp, setArchiveDateFilter,
-    setArchiveSearchTerm, setEditingOrder, setFormData, setFormStep, setShowOrderModal,
-    setVisibleArchivedCount, start, status, stopUrgentAlert, technician, text, top, value } = props;
+  const { archiveDateFilter, archiveSearchTerm, archiveSummary, archivedOrders, canEditDelete, deleteOrder,
+    filteredArchivedOrders, getOrderSettlementValue, invoiceHref, isViewer, sendWhatsApp,
+    setArchiveDateFilter, setArchiveSearchTerm, setEditingOrder, setFormData, setFormStep, setShowOrderModal,
+    setVisibleArchivedCount, stopUrgentAlert } = props;
   return (
           <div className="space-y-4">
             <div className="flex justify-between items-center bg-indigo-900/20 border border-indigo-500/30 p-4 rounded-2xl">
@@ -145,9 +144,8 @@ export function ArchivedSection(props: Record<string, any>) {
 }
 
 export function InvoicesReviewSection(props: Record<string, any>) {
-  const { brand, canEditDelete, date, invoiceDateFilter, invoiceReviewOrders, invoiceSearchTerm, order,
-    printAndSendInvoice, row, setInvoiceDateFilter, setInvoiceSearchTerm, start, technician, text, top,
-    value } = props;
+  const { canEditDelete, invoiceDateFilter, invoiceReviewOrders, invoiceSearchTerm, printAndSendInvoice,
+    setInvoiceDateFilter, setInvoiceSearchTerm } = props;
   return (
           <div className="space-y-4">
             <div className="rounded-3xl border border-orange-500/20 bg-slate-900/70 p-4">
@@ -176,9 +174,7 @@ export function InvoicesReviewSection(props: Record<string, any>) {
 }
 
 export function RepeatCustomersSection(props: Record<string, any>) {
-  const { all, cancelled, completed, customer, date, details, filteredRepeatCustomers, name, order, orders,
-    phone, repeatCustomerSearch, repeatCustomers, row, setRepeatCustomerSearch, start, status, summary, text,
-    top, value } = props;
+  const { filteredRepeatCustomers, orders, repeatCustomerSearch, repeatCustomers, setRepeatCustomerSearch } = props;
   return (
           <div className="space-y-5">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">

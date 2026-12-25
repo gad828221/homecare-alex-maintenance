@@ -25,13 +25,11 @@ import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWar
 
 
 export function OrderFormModal(props: Record<string, any>) {
-  const { Ic, OPERATION_STAGES, additionalPhones, all, brand, calc, cancelled, completed, current,
-    customBrand, customDevice, customerLookupLoading, d, date, editingOrder, end, error, followUpForm,
-    formData, formStep, handleFormChange, index, isOtherBrand, isOtherDevice, isSubmitting,
-    managerWarrantyReason, name, now, order, orderModalScrollRef, orders, pending, phone, previousCustomer,
-    reason, rows, saveOrder, setAdditionalPhones, setCustomBrand, setCustomDevice, setFollowUpForm,
-    setFormData, setFormStep, setManagerWarrantyReason, setShowOrderModal, showToast, source, start, status,
-    technician, technicians, text, top, value } = props;
+  const { Ic, OPERATION_STAGES, additionalPhones, customBrand, customDevice, customerLookupLoading,
+    editingOrder, followUpForm, formData, formStep, handleFormChange, isOtherBrand, isOtherDevice,
+    isSubmitting, managerWarrantyReason, orderModalScrollRef, orders, previousCustomer, saveOrder,
+    setAdditionalPhones, setCustomBrand, setCustomDevice, setFollowUpForm, setFormData, setFormStep,
+    setManagerWarrantyReason, setShowOrderModal, showToast, technicians } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-3 sm:p-4 overflow-y-auto">
           <div ref={orderModalScrollRef} id="order-edit-modal-scroll" className="bg-slate-900 rounded-2xl p-4 sm:p-6 w-full max-w-2xl max-h-[calc(100vh-1.5rem)] overflow-y-auto shadow-xl">

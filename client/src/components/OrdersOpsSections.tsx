@@ -25,11 +25,10 @@ import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWar
 
 
 export function CashSection(props: Record<string, any>) {
-  const { Ic, amount, canEditDelete, canManageCash, cashBalance, cashFilterDate, closeCashDay, date,
-    deleteCashEntry, entries, getCashEntryTechnician, handleDistributeSelectedProfit,
-    handleSendReportForDate, income, incomeToday, isAdmin, isCashDateClosed, isCollectionPending, name,
-    order, orders, reportDate, selectedProfitDate, setCashFilterDate, setCashForm, setEditingCash,
-    setReportDate, setSelectedProfitDate, setShowCashModal, text, total, value, visibleCashLedger } = props;
+  const { Ic, canEditDelete, canManageCash, cashBalance, cashFilterDate, closeCashDay, deleteCashEntry,
+    getCashEntryTechnician, handleDistributeSelectedProfit, handleSendReportForDate, isAdmin,
+    isCashDateClosed, isCollectionPending, orders, reportDate, selectedProfitDate, setCashFilterDate,
+    setCashForm, setEditingCash, setReportDate, setSelectedProfitDate, setShowCashModal, visibleCashLedger } = props;
   return (
           <div className="space-y-4">
             <div className="flex justify-between items-center flex-wrap gap-3">
@@ -89,10 +88,9 @@ export function CashSection(props: Record<string, any>) {
 }
 
 export function TechniciansSection(props: Record<string, any>) {
-  const { action, all, canEditDelete, canManageTechnicians, copiedId, copyTechLink, deleteTechnician,
-    filterTechStatus, filteredTechnicians, name, notifications, phone, sendOldOrdersReminderToTechnician,
-    setEditingTech, setFilterTechStatus, setShowTechModal, setTechForm, tech, text, title,
-    toggleTechnicianActive, top, updateAllPendingOrdersProfit, username } = props;
+  const { canEditDelete, canManageTechnicians, copiedId, copyTechLink, deleteTechnician, filterTechStatus,
+    notifications, sendOldOrdersReminderToTechnician, setEditingTech, setFilterTechStatus, setShowTechModal,
+    setTechForm, toggleTechnicianActive, updateAllPendingOrdersProfit } = props;
   return (
           <div className="bg-slate-900 rounded-xl p-4">
             <div className="flex justify-between items-center mb-4">
@@ -140,11 +138,11 @@ export function TechniciansSection(props: Record<string, any>) {
 }
 
 export function NotificationsSection(props: Record<string, any>) {
-  const { Ic, action, all, count, deleteAllNotifications, deleteNotification, details,
-    isActionableNotification, markAllNotificationsRead, notifView, notifViewCounts, notificationCategory,
-    notificationSearch, notifications, openNotificationTarget, orders, readNotificationIds, role, row,
-    setNotifView, setNotificationCategory, setNotificationSearch, setVisibleNotificationsCount,
-    smartNotifications, text, title, userRole, value, visibleNotificationsCount } = props;
+  const { Ic, deleteAllNotifications, deleteNotification, isActionableNotification, markAllNotificationsRead,
+    notifView, notifViewCounts, notificationCategory, notificationSearch, notifications,
+    openNotificationTarget, orders, readNotificationIds, setNotifView, setNotificationCategory,
+    setNotificationSearch, setVisibleNotificationsCount, smartNotifications, userRole,
+    visibleNotificationsCount } = props;
   return (
           <div className="space-y-3 w-full max-w-full overflow-hidden">
             <div className="flex flex-col gap-3 bg-slate-900/50 border border-slate-800 p-4 rounded-2xl">
@@ -224,8 +222,7 @@ export function NotificationsSection(props: Record<string, any>) {
 }
 
 export function PartnersSection(props: Record<string, any>) {
-  const { canManagePartners, deletePartner, end, name, partners, phone, setEditingPartner, setPartnerForm,
-    setShowPartnerModal, text } = props;
+  const { canManagePartners, deletePartner, partners, setEditingPartner, setPartnerForm, setShowPartnerModal } = props;
   return (
           <div className="space-y-4">
             <div className="flex justify-end">{canManagePartners && <button onClick={()=>{setEditingPartner(null); setPartnerForm({name:'',share_percentage:0,phone:'',is_active:true}); setShowPartnerModal(true);}} className="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><UserPlus size={16}/> إضافة شريك</button>}</div>
@@ -244,9 +241,8 @@ export function PartnersSection(props: Record<string, any>) {
 }
 
 export function SystemHealthSection(props: Record<string, any>) {
-  const { Ic, action, activeOrders, archivedOrders, auditEntries, bookingFailures24h, details,
-    exportSystemBackup, orders, record, restoreAuditEntry, systemHealthStats, technicians, text, users,
-    value } = props;
+  const { Ic, archivedOrders, auditEntries, bookingFailures24h, exportSystemBackup, orders,
+    restoreAuditEntry, systemHealthStats, technicians, users } = props;
   return (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-emerald-500/20 bg-slate-900/70 p-5">
@@ -267,9 +263,8 @@ export function SystemHealthSection(props: Record<string, any>) {
 }
 
 export function PerformanceSection(props: Record<string, any>) {
-  const { TechnicianPerformanceAdmin, archivedOrders, clearFilters, completed, delayed, orders, setActiveTab,
-    setFilterDelay, setFilterStatus, setFilterTechnician, setShowCompletedOrders, status, tech, technician,
-    technicians, value } = props;
+  const { TechnicianPerformanceAdmin, archivedOrders, clearFilters, orders, setActiveTab, setFilterDelay,
+    setFilterStatus, setFilterTechnician, setShowCompletedOrders, technicians } = props;
   return (
           <TechnicianPerformanceAdmin 
             orders={[...orders, ...archivedOrders]} 
@@ -296,8 +291,8 @@ export function PerformanceSection(props: Record<string, any>) {
 }
 
 export function PermissionsSection(props: Record<string, any>) {
-  const { AdminPermissions, deleteUserAccount, name, role, setEditingUserAccount, setShowUserModal,
-    setUserForm, syncTechniciansToUsers, toggleUserAccountStatus, userRole, username, users } = props;
+  const { AdminPermissions, deleteUserAccount, setEditingUserAccount, setShowUserModal, setUserForm,
+    syncTechniciansToUsers, toggleUserAccountStatus, userRole, users } = props;
   return (
           <AdminPermissions
             users={users}

@@ -25,9 +25,8 @@ import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWar
 
 
 export function ManualPushModal(props: Record<string, any>) {
-  const { all, handleManualPushSend, manualPushMessage, manualPushSending, manualPushTarget, manualPushTitle,
-    name, rows, setManualPushMessage, setManualPushTarget, setManualPushTitle, setShowManualPushModal, tech,
-    technicians, text, value } = props;
+  const { manualPushMessage, manualPushSending, manualPushTarget, manualPushTitle, setManualPushMessage,
+    setManualPushTarget, setManualPushTitle, setShowManualPushModal, technicians } = props;
   return (
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-3xl border border-blue-500/30 bg-slate-900 p-5 shadow-2xl">
@@ -62,8 +61,8 @@ export function ManualPushModal(props: Record<string, any>) {
 }
 
 export function ReturnModal(props: Record<string, any>) {
-  const { all, handleReturnOrder, isSubmitting, returnReason, rows, selectedOrderForReturn, setReturnReason,
-    setShowReturnModal, technician, text, value } = props;
+  const { handleReturnOrder, isSubmitting, returnReason, selectedOrderForReturn, setReturnReason,
+    setShowReturnModal } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4 backdrop-blur-sm">
           <div className="bg-slate-900 border-2 border-rose-500/30 rounded-2xl p-6 w-full max-w-md shadow-2xl shadow-rose-900/20">
@@ -101,7 +100,7 @@ export function ReturnModal(props: Record<string, any>) {
 }
 
 export function TechModal(props: Record<string, any>) {
-  const { editingTech, name, phone, saveTechnician, setTechForm, techForm, text, title, username, value } = props;
+  const { editingTech, saveTechnician, setTechForm, techForm } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
@@ -122,9 +121,8 @@ export function TechModal(props: Record<string, any>) {
 }
 
 export function PartnerModal(props: Record<string, any>) {
-  const { addNotification, canManagePartners, editingPartner, error, fetchAPI, fetchPartners, name,
-    partnerForm, partners, phone, setEditingPartner, setPartnerForm, setShowPartnerModal, showToast, text,
-    value } = props;
+  const { addNotification, canManagePartners, editingPartner, fetchAPI, fetchPartners, partnerForm, partners,
+    setEditingPartner, setPartnerForm, setShowPartnerModal, showToast } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
@@ -152,9 +150,8 @@ export function PartnerModal(props: Record<string, any>) {
 }
 
 export function CashModal(props: Record<string, any>) {
-  const { EXPENSE_CATEGORIES, addCashEntry, amount, canEditDelete, cashForm, closeTechChoice,
-    closeTechPicker, confirmCloseTechPicker, date, editingCash, income, name, setCashForm,
-    setCloseTechChoice, setCloseTechPicker, technicians, text, value } = props;
+  const { EXPENSE_CATEGORIES, addCashEntry, canEditDelete, cashForm, closeTechChoice, closeTechPicker,
+    confirmCloseTechPicker, editingCash, setCashForm, setCloseTechChoice, setCloseTechPicker, technicians } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
@@ -200,8 +197,7 @@ export function CashModal(props: Record<string, any>) {
 }
 
 export function SettleModal(props: Record<string, any>) {
-  const { handleSettleChange, name, selectedOrder, settleForm, submitSettlement, technician, technicians,
-    text, value } = props;
+  const { handleSettleChange, selectedOrder, settleForm, submitSettlement, technicians } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
@@ -223,8 +219,7 @@ export function SettleModal(props: Record<string, any>) {
 }
 
 export function UserModal(props: Record<string, any>) {
-  const { all, data, editingUserAccount, name, role, saveUserAccount, setShowUserModal, setUserForm, tech,
-    text, title, userForm, username, value } = props;
+  const { editingUserAccount, saveUserAccount, setShowUserModal, setUserForm, userForm } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[200] p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-[2rem] p-8 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-300">

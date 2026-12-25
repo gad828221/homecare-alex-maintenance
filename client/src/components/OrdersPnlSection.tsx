@@ -25,12 +25,9 @@ import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWar
 
 
 export function PnlSection(props: Record<string, any>) {
-  const { all, amount, archivedOrders, card, companyShare, completed, count, current, data, date,
-    daysInMonth, distributions, end, expenses, fmt, income, isAdmin, month, name, order, orders, partnerMap,
-    partnerRows, partners, parts, pnlCompare, pnlFrom, pnlFromB, pnlHiddenCats, pnlLedger,
-    pnlShowOldPartners, pnlTech, pnlTo, pnlToB, previous, row, setPnlCompare, setPnlFrom, setPnlFromB,
-    setPnlHiddenCats, setPnlShowOldPartners, setPnlTech, setPnlTo, setPnlToB, source, start, status, stored,
-    tech, techShare, technician, text, title, today, tone, top, total, transport, value, year } = props;
+  const { archivedOrders, isAdmin, orders, partners, pnlCompare, pnlFrom, pnlFromB, pnlHiddenCats, pnlLedger,
+    pnlShowOldPartners, pnlTech, pnlTo, pnlToB, setPnlCompare, setPnlFrom, setPnlFromB, setPnlHiddenCats,
+    setPnlShowOldPartners, setPnlTech, setPnlTo, setPnlToB } = props;
   return (() => {
           const todayStr = getEgyptTodayString();
           const pad2 = (value: number) => String(value).padStart(2, '0');
