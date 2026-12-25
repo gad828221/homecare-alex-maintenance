@@ -611,12 +611,14 @@ export default function ProtectedOrders() {
   const [showAllPriority, setShowAllPriority] = useState(false);
   const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads' | 'pnl'>('orders');
+  const [activeTab, _setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads' | 'pnl'>('orders');
+  const setActiveTab = useCallback((value: any) => { React.startTransition(() => _setActiveTab(value)); }, []);
   const [managerWarrantyReason, setManagerWarrantyReason] = useState('');
   const [showMoreNav, setShowMoreNav] = useState(false);
   // أسماء العميل والفني لكل تقييم (للمدير فقط، بدون أرقام هواتف)
   const [feedbackOrders, setFeedbackOrders] = useState<Record<string, { customer_name?: string; technician?: string }>>({});
-  const [showOrderModal, setShowOrderModal] = useState(false);
+  const [showOrderModal, _setShowOrderModal] = useState(false);
+  const setShowOrderModal = useCallback((value: any) => { React.startTransition(() => _setShowOrderModal(value)); }, []);
   const [formStep, setFormStep] = useState(1);
   const DEVICE_ICONS: Record<string, string> = {
     'غسالة': '🧺',
@@ -630,22 +632,27 @@ export default function ProtectedOrders() {
     'أخرى': '⚙️'
   };
 
-  const [showTechModal, setShowTechModal] = useState(false);
-  const [showPartnerModal, setShowPartnerModal] = useState(false);
-  const [showManualPushModal, setShowManualPushModal] = useState(false);
+  const [showTechModal, _setShowTechModal] = useState(false);
+  const setShowTechModal = useCallback((value: any) => { React.startTransition(() => _setShowTechModal(value)); }, []);
+  const [showPartnerModal, _setShowPartnerModal] = useState(false);
+  const setShowPartnerModal = useCallback((value: any) => { React.startTransition(() => _setShowPartnerModal(value)); }, []);
+  const [showManualPushModal, _setShowManualPushModal] = useState(false);
+  const setShowManualPushModal = useCallback((value: any) => { React.startTransition(() => _setShowManualPushModal(value)); }, []);
   const [showQuickActions, setShowQuickActions] = useState(false);
   const [manualPushTarget, setManualPushTarget] = useState('all');
   const [manualPushTitle, setManualPushTitle] = useState('رسالة من الإدارة');
   const [manualPushMessage, setManualPushMessage] = useState('');
   const [manualPushSending, setManualPushSending] = useState(false);
-  const [showCashModal, setShowCashModal] = useState(false);
+  const [showCashModal, _setShowCashModal] = useState(false);
+  const setShowCashModal = useCallback((value: any) => { React.startTransition(() => _setShowCashModal(value)); }, []);
   const [editingOrder, setEditingOrder] = useState<any>(null);
   const [editingTech, setEditingTech] = useState<any>(null);
   const [editingPartner, setEditingPartner] = useState<any>(null);
   const [editingCash, setEditingCash] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [bookingFailures24h, setBookingFailures24h] = useState(0);
-  const [showUserModal, setShowUserModal] = useState(false);
+  const [showUserModal, _setShowUserModal] = useState(false);
+  const setShowUserModal = useCallback((value: any) => { React.startTransition(() => _setShowUserModal(value)); }, []);
   const [editingUserAccount, setEditingUserAccount] = useState<any>(null);
   const [userForm, setUserForm] = useState({ name: '', username: '', password: '', role: 'viewer', is_active: true });
   const [copiedId, setCopiedId] = useState<number | null>(null);
@@ -835,11 +842,13 @@ export default function ProtectedOrders() {
   const expiringWarrantyIdsRef = useRef<Set<number>>(new Set());
   const highExpenseAlertIdsRef = useRef<Set<number>>(new Set());
 
-  const [showSettleModal, setShowSettleModal] = useState(false);
+  const [showSettleModal, _setShowSettleModal] = useState(false);
+  const setShowSettleModal = useCallback((value: any) => { React.startTransition(() => _setShowSettleModal(value)); }, []);
   const [closeTechPicker, setCloseTechPicker] = useState<{ id: number; newStatus: string; extraData: any } | null>(null);
   const [closeTechChoice, setCloseTechChoice] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
-  const [showReturnModal, setShowReturnModal] = useState(false);
+  const [showReturnModal, _setShowReturnModal] = useState(false);
+  const setShowReturnModal = useCallback((value: any) => { React.startTransition(() => _setShowReturnModal(value)); }, []);
   const [selectedOrderForReturn, setSelectedOrderForReturn] = useState<any>(null);
   const [returnReason, setReturnReason] = useState("");
   const [settleForm, setSettleForm] = useState({
