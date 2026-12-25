@@ -150,8 +150,7 @@ export function PartnerModal(props: Record<string, any>) {
 }
 
 export function CashModal(props: Record<string, any>) {
-  const { EXPENSE_CATEGORIES, addCashEntry, canEditDelete, cashForm, closeTechChoice, closeTechPicker,
-    confirmCloseTechPicker, editingCash, setCashForm, setCloseTechChoice, setCloseTechPicker, technicians } = props;
+  const { EXPENSE_CATEGORIES, addCashEntry, cashForm, editingCash, setCashForm } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
@@ -172,25 +171,6 @@ export function CashModal(props: Record<string, any>) {
               <input type="date" value={cashForm.date} onChange={e => setCashForm({...cashForm, date: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
               <button type="submit" className="w-full bg-orange-600 text-white py-2 rounded-lg font-bold">حفظ</button>
             </form>
-          </div>
-        </div>
-      )}
-
-      {closeTechPicker && canEditDelete() && (
-        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4" dir="rtl">
-          <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md border border-orange-500/30">
-            <h3 className="text-xl font-bold text-white mb-2">اختر الفني</h3>
-            <p className="text-sm text-slate-400 mb-4">لا يمكن إغلاق الأوردر بدون فني. اختر الفني ليكتمل الإغلاق ويُحسب نصيبه من نسبته.</p>
-            <select value={closeTechChoice} onChange={(e) => setCloseTechChoice(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500">
-              <option value="">— اختر الفني —</option>
-              {technicians.filter((t: any) => t.is_active !== false && String(t.name || '').trim()).map((t: any) => (
-                <option key={t.id} value={t.name}>{t.name} ({t.profit_percentage ?? 50}%)</option>
-              ))}
-            </select>
-            <div className="flex gap-3 mt-5">
-              <button type="button" onClick={confirmCloseTechPicker} disabled={!closeTechChoice} className="flex-1 bg-orange-600 disabled:opacity-40 text-white font-black py-3 rounded-xl">تأكيد وإغلاق الأوردر</button>
-              <button type="button" onClick={() => { setCloseTechPicker(null); setCloseTechChoice(''); }} className="flex-1 bg-slate-800 text-slate-300 font-bold py-3 rounded-xl">إلغاء</button>
-            </div>
           </div>
         </div>
   );

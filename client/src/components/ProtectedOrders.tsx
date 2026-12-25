@@ -5874,16 +5874,9 @@ ${trackingUrl}
           <CashModal
             EXPENSE_CATEGORIES={EXPENSE_CATEGORIES}
             addCashEntry={addCashEntry}
-            canEditDelete={canEditDelete}
             cashForm={cashForm}
-            closeTechChoice={closeTechChoice}
-            closeTechPicker={closeTechPicker}
-            confirmCloseTechPicker={confirmCloseTechPicker}
             editingCash={editingCash}
             setCashForm={setCashForm}
-            setCloseTechChoice={setCloseTechChoice}
-            setCloseTechPicker={setCloseTechPicker}
-            technicians={technicians}
           />
         </React.Suspense>
       )}
