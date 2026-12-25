@@ -23,28 +23,6 @@ import { createPickupMarker, getPickupTypeLabel, parsePickupReceipt, type Pickup
 import { mergeCompanyTransferMarker, parseCompanyTransfer } from '../utils/companyTransfer';
 import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWarrantyReason, parseWarrantyMonths, setWarrantyReasonMarker } from '../utils/warranty';
 const TechnicianPerformanceAdmin = React.lazy(() => import('./TechnicianPerformanceAdmin'));
-const PnlSection = React.lazy(() => import('./OrdersPnlSection').then((m) => ({ default: (m as any).PnlSection })));
-const ReportsSection = React.lazy(() => import('./OrdersReportsSections').then((m) => ({ default: (m as any).ReportsSection })));
-const AnalyticsSection = React.lazy(() => import('./OrdersReportsSections').then((m) => ({ default: (m as any).AnalyticsSection })));
-const FeedbackSection = React.lazy(() => import('./OrdersReportsSections').then((m) => ({ default: (m as any).FeedbackSection })));
-const ArchivedSection = React.lazy(() => import('./OrdersArchiveSections').then((m) => ({ default: (m as any).ArchivedSection })));
-const InvoicesReviewSection = React.lazy(() => import('./OrdersArchiveSections').then((m) => ({ default: (m as any).InvoicesReviewSection })));
-const RepeatCustomersSection = React.lazy(() => import('./OrdersArchiveSections').then((m) => ({ default: (m as any).RepeatCustomersSection })));
-const CashSection = React.lazy(() => import('./OrdersOpsSections').then((m) => ({ default: (m as any).CashSection })));
-const TechniciansSection = React.lazy(() => import('./OrdersOpsSections').then((m) => ({ default: (m as any).TechniciansSection })));
-const NotificationsSection = React.lazy(() => import('./OrdersOpsSections').then((m) => ({ default: (m as any).NotificationsSection })));
-const PartnersSection = React.lazy(() => import('./OrdersOpsSections').then((m) => ({ default: (m as any).PartnersSection })));
-const SystemHealthSection = React.lazy(() => import('./OrdersOpsSections').then((m) => ({ default: (m as any).SystemHealthSection })));
-const PerformanceSection = React.lazy(() => import('./OrdersOpsSections').then((m) => ({ default: (m as any).PerformanceSection })));
-const PermissionsSection = React.lazy(() => import('./OrdersOpsSections').then((m) => ({ default: (m as any).PermissionsSection })));
-const OrderFormModal = React.lazy(() => import('./OrdersOrderFormModal').then((m) => ({ default: (m as any).OrderFormModal })));
-const ManualPushModal = React.lazy(() => import('./OrdersModals').then((m) => ({ default: (m as any).ManualPushModal })));
-const ReturnModal = React.lazy(() => import('./OrdersModals').then((m) => ({ default: (m as any).ReturnModal })));
-const TechModal = React.lazy(() => import('./OrdersModals').then((m) => ({ default: (m as any).TechModal })));
-const PartnerModal = React.lazy(() => import('./OrdersModals').then((m) => ({ default: (m as any).PartnerModal })));
-const CashModal = React.lazy(() => import('./OrdersModals').then((m) => ({ default: (m as any).CashModal })));
-const SettleModal = React.lazy(() => import('./OrdersModals').then((m) => ({ default: (m as any).SettleModal })));
-const UserModal = React.lazy(() => import('./OrdersModals').then((m) => ({ default: (m as any).UserModal })));
 import { Zap as IcZap, Wrench as IcWrench, Search as IcSearch, CheckCircle2 as IcCheckCircle2, XCircle as IcXCircle, Clock as IcClock, AlertTriangle as IcAlertTriangle, AlertCircle as IcAlertCircle, Wallet as IcWallet, Receipt as IcReceipt, BarChart3 as IcBarChart3, Building2 as IcBuilding2, Download as IcDownload, Calendar as IcCalendar, Check as IcCheck, Bell as IcBell, Star as IcStar, Settings as IcSettings, Car as IcCar, Sparkles as IcSparkles, FolderOpen as IcFolderOpen } from 'lucide-react';
 const EMOJI_ICONS: Record<string, any> = { '⚡': IcZap, '🔧': IcWrench, '🔍': IcSearch, '✅': IcCheckCircle2, '❌': IcXCircle, '⏰': IcClock, '⚠️': IcAlertTriangle, '🚨': IcAlertCircle, '💰': IcWallet, '💸': IcReceipt, '📊': IcBarChart3, '🏢': IcBuilding2, '📎': IcDownload, '📅': IcCalendar, '✓': IcCheck, '🔔': IcBell, '⭐': IcStar, '⚙️': IcSettings, '🚗': IcCar, '✨': IcSparkles, '🗂️': IcFolderOpen };
 // Line icon in place of a decorative emoji (display only). Unknown emoji render unchanged.
@@ -516,29 +494,8 @@ const sendSmartAlertOnce = async (key: string, action: string, details: string, 
 };
 
 // ==================== المكون الرئيسي ====================
-const SectionFallback = () => (
-  <div className="flex items-center justify-center py-10 text-xs font-bold text-slate-400">جاري التحميل…</div>
-);
-
 export default function ProtectedOrders() {
   const { enabled: wakeLockEnabled, isLocked: wakeLockActive, supported: wakeLockSupported, toggle: toggleWakeLock } = useScreenWakeLock();
-  // الأقسام والنوافذ الثقيلة بتتحمل في الخلفية بعد ما الصفحة تخلص تحميل، عشان أول فتحة تبقى أخف
-  useEffect(() => {
-    const warm = () => {
-      void import('./OrdersPnlSection');
-      void import('./OrdersReportsSections');
-      void import('./OrdersArchiveSections');
-      void import('./OrdersOpsSections');
-      void import('./OrdersOrderFormModal');
-      void import('./OrdersModals');
-    };
-    const timer = window.setTimeout(() => {
-      const idle = (window as any).requestIdleCallback;
-      if (typeof idle === 'function') idle(warm, { timeout: 4000 });
-      else warm();
-    }, 2500);
-    return () => window.clearTimeout(timer);
-  }, []);
   const [orders, setOrders] = useState<any[]>([]);
   const [clockNow, setClockNow] = useState(() => Date.now());
   const [archivedOrders, setArchivedOrders] = useState<any[]>([]);
@@ -611,14 +568,12 @@ export default function ProtectedOrders() {
   const [showAllPriority, setShowAllPriority] = useState(false);
   const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
-  const [activeTab, _setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads' | 'pnl'>('orders');
-  const setActiveTab = useCallback((value: any) => { React.startTransition(() => _setActiveTab(value)); }, []);
+  const [activeTab, setActiveTab] = useState<'orders' | 'archived' | 'technicians' | 'reports' | 'repeatCustomers' | 'invoicesReview' | 'cash' | 'partners' | 'notifications' | 'permissions' | 'performance' | 'analytics' | 'feedback' | 'systemHealth' | 'contracts' | 'inquiries' | 'ads' | 'pnl'>('orders');
   const [managerWarrantyReason, setManagerWarrantyReason] = useState('');
   const [showMoreNav, setShowMoreNav] = useState(false);
   // أسماء العميل والفني لكل تقييم (للمدير فقط، بدون أرقام هواتف)
   const [feedbackOrders, setFeedbackOrders] = useState<Record<string, { customer_name?: string; technician?: string }>>({});
-  const [showOrderModal, _setShowOrderModal] = useState(false);
-  const setShowOrderModal = useCallback((value: any) => { React.startTransition(() => _setShowOrderModal(value)); }, []);
+  const [showOrderModal, setShowOrderModal] = useState(false);
   const [formStep, setFormStep] = useState(1);
   const DEVICE_ICONS: Record<string, string> = {
     'غسالة': '🧺',
@@ -632,27 +587,22 @@ export default function ProtectedOrders() {
     'أخرى': '⚙️'
   };
 
-  const [showTechModal, _setShowTechModal] = useState(false);
-  const setShowTechModal = useCallback((value: any) => { React.startTransition(() => _setShowTechModal(value)); }, []);
-  const [showPartnerModal, _setShowPartnerModal] = useState(false);
-  const setShowPartnerModal = useCallback((value: any) => { React.startTransition(() => _setShowPartnerModal(value)); }, []);
-  const [showManualPushModal, _setShowManualPushModal] = useState(false);
-  const setShowManualPushModal = useCallback((value: any) => { React.startTransition(() => _setShowManualPushModal(value)); }, []);
+  const [showTechModal, setShowTechModal] = useState(false);
+  const [showPartnerModal, setShowPartnerModal] = useState(false);
+  const [showManualPushModal, setShowManualPushModal] = useState(false);
   const [showQuickActions, setShowQuickActions] = useState(false);
   const [manualPushTarget, setManualPushTarget] = useState('all');
   const [manualPushTitle, setManualPushTitle] = useState('رسالة من الإدارة');
   const [manualPushMessage, setManualPushMessage] = useState('');
   const [manualPushSending, setManualPushSending] = useState(false);
-  const [showCashModal, _setShowCashModal] = useState(false);
-  const setShowCashModal = useCallback((value: any) => { React.startTransition(() => _setShowCashModal(value)); }, []);
+  const [showCashModal, setShowCashModal] = useState(false);
   const [editingOrder, setEditingOrder] = useState<any>(null);
   const [editingTech, setEditingTech] = useState<any>(null);
   const [editingPartner, setEditingPartner] = useState<any>(null);
   const [editingCash, setEditingCash] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [bookingFailures24h, setBookingFailures24h] = useState(0);
-  const [showUserModal, _setShowUserModal] = useState(false);
-  const setShowUserModal = useCallback((value: any) => { React.startTransition(() => _setShowUserModal(value)); }, []);
+  const [showUserModal, setShowUserModal] = useState(false);
   const [editingUserAccount, setEditingUserAccount] = useState<any>(null);
   const [userForm, setUserForm] = useState({ name: '', username: '', password: '', role: 'viewer', is_active: true });
   const [copiedId, setCopiedId] = useState<number | null>(null);
@@ -842,13 +792,11 @@ export default function ProtectedOrders() {
   const expiringWarrantyIdsRef = useRef<Set<number>>(new Set());
   const highExpenseAlertIdsRef = useRef<Set<number>>(new Set());
 
-  const [showSettleModal, _setShowSettleModal] = useState(false);
-  const setShowSettleModal = useCallback((value: any) => { React.startTransition(() => _setShowSettleModal(value)); }, []);
+  const [showSettleModal, setShowSettleModal] = useState(false);
   const [closeTechPicker, setCloseTechPicker] = useState<{ id: number; newStatus: string; extraData: any } | null>(null);
   const [closeTechChoice, setCloseTechChoice] = useState('');
   const [selectedOrder, setSelectedOrder] = useState<any>(null);
-  const [showReturnModal, _setShowReturnModal] = useState(false);
-  const setShowReturnModal = useCallback((value: any) => { React.startTransition(() => _setShowReturnModal(value)); }, []);
+  const [showReturnModal, setShowReturnModal] = useState(false);
   const [selectedOrderForReturn, setSelectedOrderForReturn] = useState<any>(null);
   const [returnReason, setReturnReason] = useState("");
   const [settleForm, setSettleForm] = useState({
@@ -5470,295 +5418,1380 @@ ${trackingUrl}
           </div>
         )}
 
-        {activeTab === 'archived' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <ArchivedSection
-              archiveDateFilter={archiveDateFilter}
-              archiveSearchTerm={archiveSearchTerm}
-              archiveSummary={archiveSummary}
-              archivedOrders={archivedOrders}
-              canEditDelete={canEditDelete}
-              deleteOrder={deleteOrder}
-              filteredArchivedOrders={filteredArchivedOrders}
-              getOrderSettlementValue={getOrderSettlementValue}
-              invoiceHref={invoiceHref}
-              isViewer={isViewer}
-              sendWhatsApp={sendWhatsApp}
-              setArchiveDateFilter={setArchiveDateFilter}
-              setArchiveSearchTerm={setArchiveSearchTerm}
-              setEditingOrder={setEditingOrder}
-              setFormData={setFormData}
-              setFormStep={setFormStep}
-              setShowOrderModal={setShowOrderModal}
-              setVisibleArchivedCount={setVisibleArchivedCount}
-              stopUrgentAlert={stopUrgentAlert}
-            />
-          </React.Suspense>
+        {activeTab === 'archived' && (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center bg-indigo-900/20 border border-indigo-500/30 p-4 rounded-2xl">
+              <div>
+                <h2 className="text-xl font-black text-white flex items-center gap-2">
+                  <Plus className="rotate-45 text-indigo-400" /> أرشيف الأوردرات القديمة
+                </h2>
+                <p className="text-xs text-slate-400 mt-1">كل الأوردرات التي مر على إنشائها أكثر من 15 يومًا، مهما كانت حالتها.</p>
+              </div>
+              <div className="bg-indigo-600 text-white px-4 py-1 rounded-full text-xs font-bold">
+                {archivedOrders.length} أوردر
+              </div>
+            </div>
+
+            <div className="bg-slate-900/70 border border-indigo-500/20 rounded-2xl p-4 space-y-3">
+              <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
+                <div className="relative flex-1">
+                  <Search className="absolute right-3 top-1/2 -translate-y-1/2 text-indigo-300" size={18} />
+                  <input
+                    type="search"
+                    value={archiveSearchTerm}
+                    onChange={(event) => setArchiveSearchTerm(event.target.value)}
+                    placeholder="ابحث باسم العميل أو الفني أو رقم الهاتف..."
+                    aria-label="البحث في الأرشيف باسم العميل أو الفني أو رقم الهاتف"
+                    className="w-full rounded-xl border border-slate-700 bg-slate-800 py-3 pr-10 pl-3 text-sm font-bold text-white outline-none transition focus:border-indigo-400"
+                  />
+                </div>
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-400 whitespace-nowrap">
+                  {archiveSearchTerm && <span className="rounded-full bg-indigo-500/15 px-3 py-2 text-indigo-300">نتائج البحث: {filteredArchivedOrders.length}</span>}
+                  {archiveSearchTerm && <button type="button" onClick={() => setArchiveSearchTerm('')} className="rounded-xl bg-slate-800 px-3 py-2 text-slate-300 transition hover:bg-slate-700">مسح البحث</button>}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3">
+                <span className="text-[10px] font-black text-slate-500">تصفية زمنية:</span>
+                <input type="date" value={archiveDateFilter} onChange={event => { setArchiveDateFilter(event.target.value); setVisibleArchivedCount(15); }} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-white" aria-label="اختيار تاريخ الأرشيف" />
+                <button type="button" onClick={() => { setArchiveDateFilter(''); setVisibleArchivedCount(15); }} className="rounded-xl bg-slate-800 px-3 py-2 text-[10px] font-black text-slate-300 hover:bg-slate-700">كل التواريخ</button>
+                <span className="mr-auto text-[10px] font-bold text-slate-500">مكتمل: {archiveSummary.completed} · ملغي: {archiveSummary.cancelled} · بفني: {archiveSummary.withTechnician}</span>
+              </div>
+              <p className="text-[10px] text-slate-500">يمكنك كتابة جزء من الاسم أو آخر أرقام الهاتف أو اسم الفني للوصول إلى الأوردر بسرعة، أو اختر تاريخًا لاستدعاء أرشيف يوم محدد.</p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {filteredArchivedOrders.length === 0 && (
+                <div className="col-span-full text-center py-20 bg-slate-900/50 rounded-[2rem] border-2 border-dashed border-slate-800">
+                  <Plus className="w-12 h-12 text-slate-700 mx-auto mb-4 rotate-45" />
+                  <p className="text-slate-500 font-bold">لا توجد أوردرات في الأرشيف حالياً</p>
+                </div>
+              )}
+              {filteredArchivedOrders.map(order => {
+                  const statusConfig: Record<string, { color: string; label: string }> = {
+                  pending: { color: 'amber', label: '⏳ قيد الانتظار' },
+                  'in-progress': { color: 'blue', label: '🔧 قيد التنفيذ' },
+                  completed: { color: 'emerald', label: '✅ مكتمل' },
+                  cancelled: { color: 'rose', label: '❌ ملغي' },
+                  deferred: { color: 'purple', label: '⏰ مؤجل' },
+                  inspected: { color: 'cyan', label: '🔍 تم الكشف' },
+                  returned: { color: 'rose', label: '↩️ مرتجع' }
+                };
+                const config = statusConfig[order.status] || { color: 'slate', label: order.status };
+                const cardColor = config.color;
+
+                return (
+                  <div key={order.id} className="bg-slate-900/50 rounded-[1.25rem] border border-slate-800 p-3 opacity-90 hover:opacity-100 transition-all hover:border-indigo-500/50">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="text-md font-bold text-white">{order.customer_name}</h3>
+                        <span className="text-[12.5px] font-black text-slate-300">· {order.device_type || 'جهاز غير محدد'}{order.brand ? ` · ${order.brand}` : ''}</span>
+                      </div>
+                      <div className={`shrink-0 whitespace-nowrap px-2 py-1 rounded-lg text-[9px] font-bold border border-${cardColor}-500/30 bg-${cardColor}-500/10 text-${cardColor}-400`}>{config.label}</div>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="text-[13px] font-black text-indigo-300">💰 {Number(order.total_amount || 0).toLocaleString('ar-EG')} ج.م</span>
+                      <span className="text-[10px] font-bold text-slate-400">{(() => { const settled = getOrderSettlementValue(order); const registered = new Date(order.created_at || order.date).toLocaleDateString('ar-EG'); return settled ? `اتقفل ${formatOrderDayFull(settled)} · سُجّل ${registered}` : `سُجّل ${registered}`; })()}</span>
+                    </div>
+                    {(() => {
+                      const complaint = String(order.problem_description || '').replace(/\s+/g, ' ').trim();
+                      if (!complaint) return null;
+                      return <div className="order-complaint mt-2 rounded-xl border border-amber-400/40 bg-amber-500/10 px-3 py-2 text-[11px] font-black leading-relaxed text-amber-200">{complaint}</div>;
+                    })()}
+                    <div className="order-card-meta mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] font-bold text-slate-500">
+                      <span>#{order.order_number}</span>
+                      <span>·</span>
+                      <span>الفني: {order.technician && order.technician !== '-' ? order.technician : 'غير محدد'}</span>
+                      {order.address ? <><span>·</span><span className="truncate">{order.address}</span></> : null}
+                    </div>
+                    <div className="mt-4 pt-4 border-t border-slate-800 flex gap-2">
+                      {!isViewer && <a href={`tel:${order.phone}`} className="flex-1 bg-blue-600 text-white py-2 rounded-xl text-center text-[10px] font-black">اتصال</a>}
+                      {!isViewer && <button type="button" onClick={() => sendWhatsApp(order.phone, `مرحباً أ/ ${order.customer_name}، معك مركز الصيانة بخصوص طلبك رقم ${order.order_number}`)} className="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-center text-[10px] font-black">واتساب</button>}
+                      <a href={invoiceHref(order)} target="_blank" rel="noreferrer" className="flex-1 bg-orange-600/20 border border-orange-500/30 text-orange-300 py-2 rounded-xl text-center text-[10px] font-black hover:bg-orange-600 hover:text-white">فاتورة وتعديل</a>
+		                      {canEditDelete() && (
+	                        <button
+	                          onClick={() => { stopUrgentAlert(); setEditingOrder(order); setFormData(order); setFormStep(1); setShowOrderModal(true); }}
+	                          className="px-3 bg-slate-800 text-blue-400 rounded-xl"
+	                        >
+                          <Edit size={14} />
+                        </button>
+                      )}
+                      {canEditDelete() && (
+                        <button
+                          onClick={() => deleteOrder(order.id)}
+                          className="px-3 bg-slate-800 text-rose-400 rounded-xl"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         )}
 
-        {activeTab === 'technicians' && userRole !== 'viewer' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <TechniciansSection
-              canEditDelete={canEditDelete}
-              canManageTechnicians={canManageTechnicians}
-              copiedId={copiedId}
-              copyTechLink={copyTechLink}
-              deleteTechnician={deleteTechnician}
-              filterTechStatus={filterTechStatus}
-              notifications={notifications}
-              sendOldOrdersReminderToTechnician={sendOldOrdersReminderToTechnician}
-              setEditingTech={setEditingTech}
-              setFilterTechStatus={setFilterTechStatus}
-              setShowTechModal={setShowTechModal}
-              setTechForm={setTechForm}
-              toggleTechnicianActive={toggleTechnicianActive}
-              updateAllPendingOrdersProfit={updateAllPendingOrdersProfit}
-            />
-          </React.Suspense>
+        {activeTab === 'technicians' && userRole !== 'viewer' && (
+          <div className="bg-slate-900 rounded-xl p-4">
+            <div className="flex justify-between items-center mb-4">
+              <div className="flex gap-2">
+                <button onClick={() => setFilterTechStatus('active')} className={`px-3 py-1 rounded-full text-sm ${filterTechStatus==='active'?'bg-orange-600 text-white':'bg-slate-800 text-slate-300'}`}>النشطون</button>
+                <button onClick={() => setFilterTechStatus('inactive')} className={`px-3 py-1 rounded-full text-sm ${filterTechStatus==='inactive'?'bg-orange-600 text-white':'bg-slate-800 text-slate-300'}`}>غير النشطون</button>
+                <button onClick={() => setFilterTechStatus('all')} className={`px-3 py-1 rounded-full text-sm ${filterTechStatus==='all'?'bg-orange-600 text-white':'bg-slate-800 text-slate-300'}`}>الجميع</button>
+              </div>
+              {canManageTechnicians && <button onClick={() => { setEditingTech(null); setTechForm({ name: '', phone: '', specialization: '', is_active: true, username: '', password: '', profit_percentage: 50 }); setShowTechModal(true); }} className="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><Plus size={18} /> إضافة فني</button>}
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-4">
+              {filteredTechnicians.map(tech => (
+                <div key={tech.id} className="bg-slate-800 rounded-xl p-4 text-center border border-slate-700 relative overflow-hidden">
+                  {/* مؤشر حالة الإشعارات الذكي */}
+                  {(() => {
+                    const lastHeartbeat = notifications.find(n => n.user_name === tech.name && n.action === "🔔 جاهز للاستلام");
+                    const isActiveNotif = lastHeartbeat && (new Date().getTime() - new Date(lastHeartbeat.created_at).getTime() < 24 * 60 * 60 * 1000);
+                    return (
+                      <div className={`absolute top-2 right-2 p-1.5 rounded-lg border ${isActiveNotif ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-slate-700/30 border-slate-600/30 text-slate-500'}`} title={isActiveNotif ? 'الإشعارات نشطة ومفعلة' : 'الإشعارات غير مفعلة أو لم يتم استقبال إشارة منذ 24 ساعة'}>
+                        <Bell size={12} className={isActiveNotif ? 'animate-bounce' : ''} />
+                      </div>
+                    );
+                  })()}
+                  <div className="w-16 h-16 bg-slate-700 rounded-full flex items-center justify-center mx-auto mb-3"><Users className="w-8 h-8 text-orange-500" /></div>
+                  <h3 className="font-bold text-white">{tech.name}</h3>
+                  <p className="text-xs text-slate-400">{tech.specialization}</p>
+                  <p className="text-xs text-slate-400 mt-1">نسبة الأرباح: {tech.profit_percentage ?? 50}%</p>
+                   <div className="mt-3 space-y-2">
+                     <div className="flex gap-2">
+                       <button onClick={() => copyTechLink(tech)} className="flex-1 bg-slate-700 text-slate-300 py-2 rounded text-[10px] flex items-center justify-center gap-1"><span>{copiedId===tech.id?<Check size={14}/>:<Copy size={14}/>}</span> نسخ</button>
+                       {canEditDelete() && <button onClick={() => sendOldOrdersReminderToTechnician(tech)} disabled={!tech.phone} className="flex-[1.5] bg-emerald-600/20 border border-emerald-500/30 text-emerald-300 hover:bg-emerald-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-40 py-2 rounded text-[10px] font-black flex items-center justify-center gap-1" title={tech.phone ? 'إرسال قائمة الأوردرات القديمة للفني عبر واتساب' : 'لا يوجد رقم هاتف مسجل'}><Send size={13} /> واتساب المتأخرات</button>}
+                     </div>
+                     {canManageTechnicians && <div className="flex items-center justify-center gap-3 border-t border-slate-700/50 pt-2">
+                       <button onClick={() => { setEditingTech(tech); setTechForm(tech); setShowTechModal(true); }} className="p-1 text-blue-500"><Edit size={16} /></button>
+                       <button onClick={() => deleteTechnician(tech.id, tech.name)} className="p-1 text-red-500"><Trash2 size={16} /></button>
+                       <button onClick={() => toggleTechnicianActive(tech)} className={`p-1 ${tech.is_active!==false?'text-green-500':'text-red-500'}`}>{tech.is_active!==false?'نشط':'تعطيل'}</button>
+                       <button onClick={() => updateAllPendingOrdersProfit(tech.name, tech.profit_percentage ?? 50)} className="p-1 text-purple-500 hover:text-purple-400" title="تحديث نسب الأوردرات غير المكتملة لهذا الفني"><RefreshCw size={16}/></button>
+                     </div>}
+                   </div>
+                </div>
+              ))}
+            </div>
+          </div>
         )}
 
-        {activeTab === 'reports' && userRole !== 'viewer' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <ReportsSection
-              Ic={Ic}
-              detailedStageReport={detailedStageReport}
-              detailedTechnicianReport={detailedTechnicianReport}
-              endDate={endDate}
-              exportToCSV={exportToCSV}
-              filterTechnicianReport={filterTechnicianReport}
-              generateReport={generateReport}
-              monthlyMonth={monthlyMonth}
-              monthlyPeriod={monthlyPeriod}
-              monthlyStats={monthlyStats}
-              monthlyYear={monthlyYear}
-              noWarrantyReport={noWarrantyReport}
-              peakTimes={peakTimes}
-              reportColumns={reportColumns}
-              reportData={reportData}
-              reportLoading={reportLoading}
-              reportRows={reportRows}
-              reportSnapshot={reportSnapshot}
-              reportType={reportType}
-              setEndDate={setEndDate}
-              setFilterTechnicianReport={setFilterTechnicianReport}
-              setMonthlyMonth={setMonthlyMonth}
-              setMonthlyPeriod={setMonthlyPeriod}
-              setMonthlyYear={setMonthlyYear}
-              setReportType={setReportType}
-              setStartDate={setStartDate}
-              startDate={startDate}
-              technicians={technicians}
-            />
-          </React.Suspense>
+        {activeTab === 'reports' && userRole !== 'viewer' && (
+          <div className="bg-slate-900 rounded-xl p-4 space-y-4">
+            <div className="flex flex-wrap gap-4 items-end">
+              <div><label className="block text-sm text-slate-400 mb-1">نوع التقرير</label>
+                <select value={reportType} onChange={(e) => setReportType(e.target.value as any)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
+                  <option value="cash">الخزنة</option><option value="pending_orders">أوردرات غير منفذة (متأخرة)</option><option value="cancelled_orders">أوردرات ملغية</option>
+                  <option value="tech_performance">أداء الفنيين</option><option value="profits">💰 أرباح الشركاء</option><option value="expenses">💸 المصروفات</option><option value="comparison">📊 مقارنة (إيرادات / مصروفات / أرباح)</option><option value="company_profit">🏢 صافي ربح الشركة</option>
+                </select>
+              </div>
+              <div><label className="block text-sm text-slate-400 mb-1">من تاريخ</label><input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="block text-sm text-slate-400 mb-1">إلى تاريخ</label><input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="block text-sm text-slate-400 mb-1">الفني</label><select value={filterTechnicianReport} onChange={(e) => setFilterTechnicianReport(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white min-w-[150px]"><option value="">الكل</option>{technicians.map(tech => <option key={tech.id} value={tech.name}>{tech.name}</option>)}</select></div>
+              <button onClick={generateReport} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-bold">عرض التقرير</button>
+              <button onClick={exportToCSV} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold"><Ic e="📎" /> تصدير CSV</button>
+            </div>
+
+            <div className="rounded-2xl border border-orange-500/20 bg-gradient-to-br from-slate-950/70 to-slate-900/60 p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-black text-white">ملخص الإدارة للفترة</h3>
+                  <p className="mt-1 text-[11px] text-slate-500">من {startDate || 'أول تسجيل'} إلى {endDate || 'اليوم'}{filterTechnicianReport ? ` · الفني: ${filterTechnicianReport}` : ''}</p>
+                </div>
+                <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1 text-[10px] font-black text-emerald-300">بيانات تشغيلية ومالية</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-7">
+                {[
+                  ['إجمالي الأوردرات', reportSnapshot.total, 'text-orange-300'],
+                  ['مكتمل', reportSnapshot.completed, 'text-emerald-300'],
+                  ['قيد المتابعة', reportSnapshot.pending, 'text-blue-300'],
+                  ['إجمالي الفواتير', `${reportSnapshot.invoiceTotal.toLocaleString()} ج.م`, 'text-white'],
+                  ['قطع الغيار', `${reportSnapshot.parts.toLocaleString()} ج.م`, 'text-amber-300'],
+                  ['المواصلات', `${reportSnapshot.transport.toLocaleString()} ج.م`, 'text-cyan-300'],
+                  ['نصيب الفنيين', `${reportSnapshot.technicianShare.toLocaleString()} ج.م`, 'text-purple-300'],
+                ].map(([label, value, color]) => <div key={String(label)} className="rounded-xl border border-slate-800 bg-slate-900/80 p-3"><p className="text-[10px] font-bold text-slate-500">{label}</p><p className={`mt-1 text-lg font-black ${color}`}>{value}</p></div>)}
+              </div>
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+                <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3"><p className="text-[10px] font-bold text-slate-500">نصيب الشركة</p><p className="mt-1 text-lg font-black text-emerald-300">{reportSnapshot.companyShare.toLocaleString()} ج.م</p></div>
+                <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 p-3"><p className="text-[10px] font-bold text-slate-500">دخل الخزنة</p><p className="mt-1 text-lg font-black text-blue-300">{reportSnapshot.income.toLocaleString()} ج.م</p></div>
+                <div className="rounded-xl border border-rose-500/20 bg-rose-500/5 p-3"><p className="text-[10px] font-bold text-slate-500">مصروفات الخزنة</p><p className="mt-1 text-lg font-black text-rose-300">{reportSnapshot.expenses.toLocaleString()} ج.م</p></div>
+                <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3"><p className="text-[10px] font-bold text-slate-500">صافي حركة الخزنة</p><p className="mt-1 text-lg font-black text-indigo-300">{reportSnapshot.netCash.toLocaleString()} ج.م</p></div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-cyan-500/20 bg-slate-950/50 p-4 space-y-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-base font-black text-white">حالة الأوردرات حسب المرحلة</h3><p className="mt-1 text-[11px] text-slate-500">توزيع الفترة المحددة حسب مراحل التشغيل. الإيراد الصافي = الفاتورة − قطع الغيار − المواصلات − نصيب الفني.</p></div><span className="rounded-full bg-cyan-500/10 px-3 py-1 text-[10px] font-black text-cyan-200">{reportRows.length} أوردر</span></div><div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">{detailedStageReport.map((stage) => <div key={stage.value} className={`rounded-xl border p-3 ${stage.value === '__unclassified__' ? 'border-amber-400/20 bg-amber-500/5' : 'border-slate-800 bg-slate-900/80'}`}><p className="truncate text-[10px] font-bold text-slate-400">{stage.label}</p><p className="mt-1 text-xl font-black text-cyan-300">{stage.total}</p><p className="mt-1 text-[9px] font-bold text-emerald-300">نشط: {stage.active}</p></div>)}</div><div className="overflow-x-auto rounded-xl border border-slate-800"><table className="w-full min-w-[760px] text-right text-xs"><thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-3">الفني</th><th className="p-3">الإجمالي</th><th className="p-3">مكتمل</th><th className="p-3">متابعة</th><th className="p-3">ملغي</th><th className="p-3">الإنجاز</th><th className="p-3">الإيراد الصافي</th><th className="p-3">نصيبه</th></tr></thead><tbody>{detailedTechnicianReport.length === 0 ? <tr><td colSpan={8} className="p-6 text-center text-slate-500">لا توجد بيانات للفترة</td></tr> : detailedTechnicianReport.map((row) => <tr key={row.name} className="border-t border-slate-800 text-slate-200"><td className={`p-3 font-black ${row.name === 'بدون فني' ? 'text-amber-300' : 'text-white'}`}>{row.name}</td><td className="p-3 font-black">{row.total}</td><td className="p-3 text-emerald-300">{row.completed}</td><td className="p-3 text-blue-300">{row.pending}</td><td className="p-3 text-rose-300">{row.cancelled}</td><td className={`p-3 font-black ${row.success >= 70 ? 'text-emerald-300' : 'text-amber-300'}`}>{row.success}%</td><td className="p-3">{row.revenue.toLocaleString()} ج.م</td><td className="p-3 text-purple-300">{row.share.toLocaleString()} ج.م</td></tr>)}</tbody></table></div></div>
+
+            <div className="rounded-2xl border border-rose-500/20 bg-slate-950/50 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-base font-black text-white">أوردرات بدون ضمان وأسبابها</h3><p className="mt-1 text-[11px] text-slate-500">الضمان الافتراضي إجباري؛ «بدون ضمان» بتتسجل بسبب قصير من الفني أو المدير.</p></div><span className="rounded-full bg-rose-500/10 px-3 py-1 text-[10px] font-black text-rose-200">{noWarrantyReport.length} أوردر</span></div>
+              {noWarrantyReport.length === 0 ? <p className="rounded-xl border border-dashed border-slate-800 px-3 py-6 text-center text-xs font-bold text-slate-500">مفيش أوردرات بدون ضمان في الفترة دي</p> : (
+                <div className="overflow-x-auto rounded-xl border border-slate-800"><table className="w-full min-w-[640px] text-right text-xs"><thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-3">الأوردر</th><th className="p-3">العميل</th><th className="p-3">الفني</th><th className="p-3">السبب</th><th className="p-3">التاريخ</th></tr></thead><tbody>{noWarrantyReport.map(({ order, reason }: any) => <tr key={`no-warranty-${order.id}`} className="border-t border-slate-800 text-slate-200"><td className="p-3 font-black text-white">#{order.order_number}</td><td className="p-3">{order.customer_name}</td><td className="p-3 text-orange-300">{order.technician || 'بدون فني'}</td><td className={`p-3 font-black ${reason ? 'text-rose-300' : 'text-amber-300'}`}>{reason || 'بدون سبب مسجل'}</td><td className="p-3 text-slate-400">{formatOrderDay(order.created_at || order.date)}</td></tr>)}</tbody></table></div>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-orange-500/20 bg-slate-950/50 p-4 space-y-4">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <div>
+                  <h3 className="text-base font-black text-white">تحليل الشهر والسنة</h3>
+                  <p className="text-[11px] text-slate-500 mt-1">اختر الشهر والفترة لمعرفة ضغط التسجيل ومقارنة الشهور</p>
+                </div>
+                <span className="text-[11px] font-black text-orange-300">أعلى شهر: {monthlyStats.busiestMonth?.label || '-'} ({monthlyStats.busiestMonth?.count || 0})</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label className="text-xs text-slate-400">السنة<select value={monthlyYear} onChange={(event) => setMonthlyYear(Number(event.target.value))} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"><option value={new Date().getFullYear() - 2}>{new Date().getFullYear() - 2}</option><option value={new Date().getFullYear() - 1}>{new Date().getFullYear() - 1}</option><option value={new Date().getFullYear()}>{new Date().getFullYear()}</option><option value={new Date().getFullYear() + 1}>{new Date().getFullYear() + 1}</option></select></label>
+                <label className="text-xs text-slate-400">الشهر<select value={monthlyMonth} onChange={(event) => setMonthlyMonth(Number(event.target.value))} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">{['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'].map((month, index) => <option key={month} value={index + 1}>{month}</option>)}</select></label>
+                <label className="text-xs text-slate-400">الفترة<select value={monthlyPeriod} onChange={(event) => setMonthlyPeriod(event.target.value as typeof monthlyPeriod)} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"><option value="all">الشهر بالكامل</option><option value="start">بداية الشهر (1 - 10)</option><option value="middle">منتصف الشهر (11 - 20)</option><option value="end">نهاية الشهر (21 - آخر الشهر)</option></select></label>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+                <div className="rounded-xl bg-slate-900 border border-slate-800 p-3"><p className="text-[10px] text-slate-500">الفترة المحددة</p><p className="text-sm font-black text-white mt-1">{monthlyStats.monthName}</p><p className="text-[10px] text-orange-300">{monthlyStats.periodStart} - {monthlyStats.periodEnd}</p></div>
+                <div className="rounded-xl bg-slate-900 border border-slate-800 p-3"><p className="text-[10px] text-slate-500">إجمالي الأوردرات</p><p className="text-xl font-black text-orange-400 mt-1">{monthlyStats.total}</p></div>
+                <div className="rounded-xl bg-slate-900 border border-slate-800 p-3"><p className="text-[10px] text-slate-500">مكتمل</p><p className="text-xl font-black text-emerald-400 mt-1">{monthlyStats.completed}</p></div>
+                <div className="rounded-xl bg-slate-900 border border-slate-800 p-3"><p className="text-[10px] text-slate-500">قيد المتابعة</p><p className="text-xl font-black text-blue-400 mt-1">{monthlyStats.pending}</p></div>
+                <div className="rounded-xl bg-slate-900 border border-slate-800 p-3"><p className="text-[10px] text-slate-500">أكثر يوم</p><p className="text-xl font-black text-purple-400 mt-1">{monthlyStats.busiestDay ? `يوم ${monthlyStats.busiestDay}` : '-'}</p></div>
+              </div>
+              <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
+                <h4 className="text-sm font-black text-slate-200 mb-3">الأوردرات خلال شهور {monthlyYear}</h4>
+                <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-2 items-end min-h-[150px]">
+                  {monthlyStats.monthCounts.map((item) => {
+                    const height = monthlyStats.busiestMonth?.count ? Math.max(8, (item.count / monthlyStats.busiestMonth.count) * 100) : 8;
+                    return <div key={item.month} className="flex flex-col items-center justify-end gap-1 h-32"><span className="text-[9px] text-slate-400">{item.count}</span><div className="w-full max-w-8 rounded-t-lg bg-gradient-to-t from-orange-600 to-amber-300" style={{ height: `${height}%` }} title={`${item.label}: ${item.count}`} /><span className="text-[9px] text-slate-500 truncate max-w-full">{item.label.slice(0, 3)}</span></div>;
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-indigo-500/20 bg-slate-950/50 p-4 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-base font-black text-white flex items-center gap-2"><Clock size={18} className="text-orange-400" /> أوقات تسجيل الأوردرات</h3>
+                  <p className="text-[11px] text-slate-500 mt-1">تحليل تلقائي من تاريخ تسجيل الأوردر، بتوقيت القاهرة</p>
+                </div>
+                <div className="text-[11px] text-slate-400">{peakTimes.totalWithTime} أوردر له وقت تسجيل</div>
+              </div>
+              {peakTimes.totalWithTime === 0 ? (
+                <div className="rounded-xl bg-slate-900 p-4 text-center text-sm text-slate-500">لا توجد تواريخ تسجيل تحتوي على وقت يمكن تحليله.</div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
+                    <div className="flex items-center justify-between mb-3"><h4 className="text-sm font-black text-slate-200">أكثر الأيام ازدحاماً</h4><span className="text-[10px] text-orange-400">الأعلى: {peakTimes.days[0]?.label}</span></div>
+                    <div className="space-y-2">
+                      {peakTimes.days.map((item) => {
+                        const width = peakTimes.days[0]?.count ? Math.max(4, (item.count / peakTimes.days[0].count) * 100) : 0;
+                        return <div key={item.label} className="flex items-center gap-2 text-xs"><span className="w-16 text-slate-400">{item.label}</span><div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-l from-orange-500 to-amber-300" style={{ width: `${width}%` }} /></div><span className="w-8 text-left font-black text-slate-200">{item.count}</span></div>;
+                      })}
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
+                    <div className="flex items-center justify-between mb-3"><h4 className="text-sm font-black text-slate-200">ساعات الذروة</h4><span className="text-[10px] text-indigo-300">الأعلى: {peakTimes.hours[0] ? `${peakTimes.hours[0].hour}:00` : '-'}</span></div>
+                    <div className="space-y-2">
+                      {peakTimes.hours.slice(0, 8).map((item) => {
+                        const width = peakTimes.hours[0]?.count ? Math.max(4, (item.count / peakTimes.hours[0].count) * 100) : 0;
+                        const hourLabel = item.hour === 0 ? '12 ص' : item.hour < 12 ? `${item.hour} ص` : item.hour === 12 ? '12 م' : `${item.hour - 12} م`;
+                        return <div key={item.hour} className="flex items-center gap-2 text-xs"><span className="w-12 text-slate-400">{hourLabel}</span><div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-l from-indigo-500 to-cyan-300" style={{ width: `${width}%` }} /></div><span className="w-8 text-left font-black text-slate-200">{item.count}</span></div>;
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {reportLoading && <div className="text-center py-8 text-slate-400">جاري تحميل البيانات...</div>}
+            {!reportLoading && reportData.length === 0 && <div className="text-center py-8 text-slate-400">لا توجد بيانات للفترة المحددة</div>}
+            {!reportLoading && reportData.length > 0 && (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm border-collapse">
+                  <thead className="bg-slate-800">
+                    <tr>
+                      {reportColumns.map((col, idx) => (
+                        <th key={idx} className="p-3 text-right border border-slate-700">{col}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {reportData.map((row, idx) => (
+                      <tr key={idx} className="border-b border-slate-800">
+                        {reportColumns.map((col, colIdx) => {
+                          let val = '';
+                          if (col === 'التاريخ') val = row.date || '';
+                          else if (col === 'النوع') val = row.type === 'income' ? 'دخل' : row.type === 'expense' ? 'مصروف' : row.type === 'profit_distribution' ? 'توزيع أرباح' : row.type || '';
+                          else if (col === 'المبلغ (ج.م)') val = row.amount || '';
+                          else if (col === 'الوصف') val = row.description || '';
+                          else if (col === 'رقم الأوردر') val = row.order_number || '';
+                          else if (col === 'العميل') val = row.customer_name || '';
+                          else if (col === 'الهاتف') val = row.phone || '';
+                          else if (col === 'الجهاز') val = row.device_type || '';
+                          else if (col === 'الماركة') val = row.brand || '';
+                          else if (col === 'الفني') val = row.technician || '';
+                          else if (col === 'الحالة') val = row.status || '';
+                          else if (col === 'سبب الإلغاء') val = row.technician_note || '';
+                          else if (col === 'الشريك') val = row.name || '';
+                          else if (col === 'إجمالي الأرباح (ج.م)') val = row.total || '';
+                          else if (col === 'الإيرادات (ج.م)') val = row.الإيرادات || '';
+                          else if (col === 'المصروفات (ج.م)') val = row.المصروفات || '';
+                          else if (col === 'توزيع الأرباح (ج.م)') val = row.توزيع_الأرباح || '';
+                          else if (col === 'صافي الربح (ج.م)') val = row.صافي_الربح || '';
+                          else if (col === 'عدد الأوردرات') val = row.total_orders || '';
+                          else if (col === 'إجمالي الفواتير (ج.م)') val = row.total_invoice || '';
+                          else if (col === 'قطع الغيار (ج.م)') val = row.parts_cost || '';
+                          else if (col === 'المواصلات (ج.م)') val = row.transport_cost || '';
+                          else if (col === 'نصيب الفني (ج.م)') val = row.technician_share || '';
+                          else if (col === 'صافي ربح الشركة (ج.م)') val = row.company_profit || '';
+                          else if (col === 'إجمالي الأوردرات') val = row.total_orders || '';
+                          else if (col === 'مكتمل') val = row.completed || '';
+                          else if (col === 'ملغي') val = row.cancelled || '';
+                          else if (col === 'متوسط الوقت (ساعات)') val = row.avg_hours || '';
+                          return <td key={colIdx} className="p-3 border border-slate-800">{val}</td>;
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         )}
 
-        {activeTab === 'repeatCustomers' && userRole !== 'viewer' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <RepeatCustomersSection
-              filteredRepeatCustomers={filteredRepeatCustomers}
-              orders={orders}
-              repeatCustomerSearch={repeatCustomerSearch}
-              repeatCustomers={repeatCustomers}
-              setRepeatCustomerSearch={setRepeatCustomerSearch}
-            />
-          </React.Suspense>
+        {activeTab === 'repeatCustomers' && userRole !== 'viewer' && (
+          <div className="space-y-5">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-2xl font-black text-white flex items-center gap-2"><Users className="text-emerald-400" /> العملاء المتكررون</h2>
+                <p className="text-sm text-slate-400 mt-1">عملاء سجلوا أكثر من طلب صيانة، مرتبين حسب عدد الزيارات</p>
+              </div>
+              <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 text-center"><span className="block text-2xl font-black text-emerald-300">{repeatCustomers.length}</span><span className="text-xs text-emerald-200">عميل متكرر</span></div>
+            </div>
+            <div className="relative"><Search className="absolute right-3 top-3 text-slate-500" size={18} /><input value={repeatCustomerSearch} onChange={(event) => setRepeatCustomerSearch(event.target.value)} placeholder="ابحث باسم العميل أو رقم الهاتف" className="w-full bg-slate-900 border border-slate-700 rounded-2xl py-3 pr-10 pl-4 text-white outline-none focus:border-emerald-500" /></div>
+            {filteredRepeatCustomers.length === 0 ? <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-10 text-center text-slate-400">لا توجد بيانات لعملاء متكررين حتى الآن</div> : <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {filteredRepeatCustomers.map((customer) => {
+                const latest = customer.orders[0];
+                const completed = customer.orders.filter((order) => order.status === 'completed').length;
+                return <div key={customer.phone} className="rounded-2xl border border-emerald-500/20 bg-slate-900/70 p-4 space-y-4 hover:border-emerald-400/50 transition-all">
+                  <div className="flex items-start justify-between gap-3"><div><h3 className="text-lg font-black text-white">{customer.name}</h3><p className="text-xs text-slate-500 mt-1" dir="ltr">{customer.phone}</p></div><span className="shrink-0 rounded-full bg-emerald-500/15 border border-emerald-400/30 px-3 py-1 text-xs font-black text-emerald-300">✨ {customer.orders.length} أوردر</span></div>
+                  <div className="grid grid-cols-2 gap-2 text-xs"><div className="rounded-xl bg-slate-950/60 border border-slate-800 p-3"><span className="block text-slate-500 mb-1">مكتمل</span><strong className="text-emerald-300 text-lg">{completed}</strong></div><div className="rounded-xl bg-slate-950/60 border border-slate-800 p-3"><span className="block text-slate-500 mb-1">آخر حالة</span><strong className="text-slate-200">{latest?.status === 'completed' ? 'مكتمل' : latest?.status === 'in-progress' ? 'قيد التنفيذ' : latest?.status === 'cancelled' ? 'ملغي' : 'قيد الانتظار'}</strong></div></div>
+                  <div className="border-t border-slate-800 pt-3 text-xs text-slate-400 space-y-1"><p>آخر أوردر: <span className="text-slate-200">{latest?.order_number || '-'}</span></p><p>آخر زيارة: <span className="text-slate-200">{latest?.created_at ? new Date(latest.created_at).toLocaleDateString('ar-EG') : latest?.date || '-'}</span></p></div>
+                  <details className="text-xs"><summary className="cursor-pointer text-emerald-300 font-bold">عرض سجل الأوردرات</summary><div className="mt-2 space-y-2">{customer.orders.map((order) => <div key={order.id} className="flex items-center justify-between rounded-lg bg-slate-950/50 px-3 py-2"><span className="text-slate-300">{order.order_number}</span><span className="text-slate-500">{order.status === 'completed' ? 'مكتمل' : order.status === 'cancelled' ? 'ملغي' : 'قيد المتابعة'}</span></div>)}</div></details>
+                </div>;
+              })}
+            </div>}
+          </div>
         )}
 
-        {activeTab === 'invoicesReview' && userRole !== 'viewer' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <InvoicesReviewSection
-              canEditDelete={canEditDelete}
-              invoiceDateFilter={invoiceDateFilter}
-              invoiceReviewOrders={invoiceReviewOrders}
-              invoiceSearchTerm={invoiceSearchTerm}
-              printAndSendInvoice={printAndSendInvoice}
-              setInvoiceDateFilter={setInvoiceDateFilter}
-              setInvoiceSearchTerm={setInvoiceSearchTerm}
-            />
-          </React.Suspense>
+        {activeTab === 'invoicesReview' && userRole !== 'viewer' && (
+          <div className="space-y-4">
+            <div className="rounded-3xl border border-orange-500/20 bg-slate-900/70 p-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <div><h2 className="flex items-center gap-2 text-xl font-black text-white"><Printer className="text-orange-400" /> مركز الفواتير</h2><p className="mt-1 text-xs font-bold text-slate-500">الفواتير المكتملة التي تحتاج اعتماد المدير قبل إرسالها للعميل</p></div>
+                <div className="flex flex-wrap gap-2 text-[10px] font-black"><span className="rounded-full bg-orange-500/15 px-3 py-2 text-orange-300">تحتاج مراجعة: {invoiceReviewOrders.length}</span><span className="rounded-full bg-slate-800 px-3 py-2 text-slate-400">المحتوى للعميل: المبلغ والضمان فقط</span></div>
+              </div>
+              <div className="mt-4 flex flex-col gap-2 md:flex-row">
+                <div className="relative flex-1"><Search className="absolute right-3 top-1/2 -translate-y-1/2 text-orange-300" size={17} /><input value={invoiceSearchTerm} onChange={event => setInvoiceSearchTerm(event.target.value)} placeholder="ابحث باسم العميل أو الهاتف أو رقم الأوردر أو الفني..." className="w-full rounded-xl border border-slate-700 bg-slate-800 py-3 pr-10 pl-3 text-xs font-bold text-white outline-none focus:border-orange-400" /></div>
+                <input type="date" value={invoiceDateFilter} onChange={event => setInvoiceDateFilter(event.target.value)} className="rounded-xl border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-bold text-white" aria-label="تصفية فواتير بتاريخ" />
+                <button type="button" onClick={() => { setInvoiceSearchTerm(''); setInvoiceDateFilter(''); }} className="rounded-xl bg-slate-800 px-4 py-2 text-xs font-black text-slate-300 hover:bg-slate-700">مسح الفلاتر</button>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {invoiceReviewOrders.map(order => (
+                <div key={order.id} className="rounded-2xl border border-slate-800 bg-slate-900 p-4 transition hover:border-orange-500/50">
+                  <div className="flex items-start justify-between gap-3"><div><p className="font-black text-white">{order.customer_name}</p><p className="mt-1 text-[10px] font-bold text-slate-500">{order.order_number || `#${order.id}`} · {order.device_type} - {order.brand}</p></div><span className="rounded-full bg-amber-500/15 px-2 py-1 text-[9px] font-black text-amber-300">تحتاج اعتماد</span></div>
+                  <div className="mt-3 grid grid-cols-2 gap-2 text-xs"><div className="rounded-xl bg-slate-950/60 p-2"><span className="text-slate-500">الفني</span><p className="mt-1 font-black text-orange-300">{order.technician || 'غير محدد'}</p></div><div className="rounded-xl bg-slate-950/60 p-2"><span className="text-slate-500">المبلغ</span><p className="mt-1 font-black text-emerald-300">{Number(order.total_amount || 0).toLocaleString()} ج.م</p></div></div>
+                  <div className="mt-3 flex items-center justify-between gap-2"><span className="text-[10px] font-bold text-slate-500">تاريخ التسجيل: {new Date(order.created_at || order.date).toLocaleDateString('ar-EG')}</span>{canEditDelete() && <button onClick={() => printAndSendInvoice(order)} className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-black text-white shadow-lg hover:bg-blue-500"><Printer size={15} className="ml-1 inline" /> اعتماد وطباعة</button>}</div>
+                </div>
+              ))}
+            </div>
+            {invoiceReviewOrders.length === 0 && <div className="rounded-2xl border border-dashed border-slate-800 bg-slate-900/50 py-12 text-center"><Printer size={48} className="mx-auto mb-4 text-slate-700 opacity-20" /><p className="font-bold text-slate-400">لا توجد فواتير مطابقة أو بانتظار المراجعة</p></div>}
+          </div>
         )}
 
-        {activeTab === 'pnl' && userRole !== 'viewer' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <PnlSection
-              archivedOrders={archivedOrders}
-              isAdmin={isAdmin}
-              orders={orders}
-              partners={partners}
-              pnlCompare={pnlCompare}
-              pnlFrom={pnlFrom}
-              pnlFromB={pnlFromB}
-              pnlHiddenCats={pnlHiddenCats}
-              pnlLedger={pnlLedger}
-              pnlShowOldPartners={pnlShowOldPartners}
-              pnlTech={pnlTech}
-              pnlTo={pnlTo}
-              pnlToB={pnlToB}
-              setPnlCompare={setPnlCompare}
-              setPnlFrom={setPnlFrom}
-              setPnlFromB={setPnlFromB}
-              setPnlHiddenCats={setPnlHiddenCats}
-              setPnlShowOldPartners={setPnlShowOldPartners}
-              setPnlTech={setPnlTech}
-              setPnlTo={setPnlTo}
-              setPnlToB={setPnlToB}
-            />
-          </React.Suspense>
-        )}
+        {activeTab === 'pnl' && userRole !== 'viewer' && (() => {
+          const todayStr = getEgyptTodayString();
+          const pad2 = (value: number) => String(value).padStart(2, '0');
+          const fmtDate = (year: number, month: number, day: number) => `${year}-${pad2(month)}-${pad2(day)}`;
+          const daysInMonth = (year: number, month: number) => new Date(year, month, 0).getDate();
+          const [todayYear, todayMonth, todayDay] = todayStr.split('-').map(Number);
 
-        {activeTab === 'cash' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <CashSection
-              Ic={Ic}
-              canEditDelete={canEditDelete}
-              canManageCash={canManageCash}
-              cashBalance={cashBalance}
-              cashFilterDate={cashFilterDate}
-              closeCashDay={closeCashDay}
-              deleteCashEntry={deleteCashEntry}
-              getCashEntryTechnician={getCashEntryTechnician}
-              handleDistributeSelectedProfit={handleDistributeSelectedProfit}
-              handleSendReportForDate={handleSendReportForDate}
-              isAdmin={isAdmin}
-              isCashDateClosed={isCashDateClosed}
-              isCollectionPending={isCollectionPending}
-              orders={orders}
-              reportDate={reportDate}
-              selectedProfitDate={selectedProfitDate}
-              setCashFilterDate={setCashFilterDate}
-              setCashForm={setCashForm}
-              setEditingCash={setEditingCash}
-              setReportDate={setReportDate}
-              setSelectedProfitDate={setSelectedProfitDate}
-              setShowCashModal={setShowCashModal}
-              visibleCashLedger={visibleCashLedger}
-            />
-          </React.Suspense>
+          const presetRange = (key: string): { from: string; to: string } | null => {
+            if (key === 'today') return { from: todayStr, to: todayStr };
+            if (key === 'week') {
+              const weekday = new Date(todayYear, todayMonth - 1, todayDay).getDay();
+              const back = (weekday + 1) % 7;
+              const start = new Date(todayYear, todayMonth - 1, todayDay - back);
+              return { from: fmtDate(start.getFullYear(), start.getMonth() + 1, start.getDate()), to: todayStr };
+            }
+            if (key === 'month') return { from: fmtDate(todayYear, todayMonth, 1), to: fmtDate(todayYear, todayMonth, daysInMonth(todayYear, todayMonth)) };
+            if (key === 'lastMonth') {
+              const month = todayMonth === 1 ? 12 : todayMonth - 1;
+              const year = todayMonth === 1 ? todayYear - 1 : todayYear;
+              return { from: fmtDate(year, month, 1), to: fmtDate(year, month, daysInMonth(year, month)) };
+            }
+            if (key === 'last3') {
+              let month = todayMonth - 2;
+              let year = todayYear;
+              while (month < 1) { month += 12; year -= 1; }
+              return { from: fmtDate(year, month, 1), to: fmtDate(todayYear, todayMonth, daysInMonth(todayYear, todayMonth)) };
+            }
+            if (key === 'year') return { from: fmtDate(todayYear, 1, 1), to: fmtDate(todayYear, 12, 31) };
+            if (key === 'all') return { from: '2000-01-01', to: '2100-12-31' };
+            return null;
+          };
+          const PRESETS = [
+            { key: 'today', label: 'النهاردة' },
+            { key: 'week', label: 'الأسبوع ده' },
+            { key: 'month', label: 'الشهر ده' },
+            { key: 'lastMonth', label: 'الشهر اللي فات' },
+            { key: 'last3', label: 'آخر ٣ شهور' },
+            { key: 'year', label: 'السنة دي' },
+            { key: 'all', label: 'كل الفترة' },
+          ];
+
+          const from = pnlFrom || (presetRange('month') as { from: string; to: string }).from;
+          const to = pnlTo || (presetRange('month') as { from: string; to: string }).to;
+          const fromB = pnlFromB || (presetRange('lastMonth') as { from: string; to: string }).from;
+          const toB = pnlToB || (presetRange('lastMonth') as { from: string; to: string }).to;
+
+          const expenseCategory = (entry: any) => {
+            const stored = String(entry?.category || '').trim();
+            if (stored) return stored;
+            const text = String(entry?.description || '');
+            if (text.includes('اعلان') || text.includes('إعلان')) return 'إعلانات';
+            if (text.includes('ايجار') || text.includes('إيجار') || text.includes('فهمى') || text.includes('لفهمى')) return 'إيجار';
+            if (text.includes('جمعي') || text.includes('جمعية')) return 'جمعية';
+            if (text.includes('مواصلات') || text.includes('نقل') || text.includes('بنزين')) return 'مواصلات';
+            if (text.includes('قهو') || text.includes('ضياف')) return 'مستلزمات';
+            if (text.includes('مرتجع') || text.includes('شكوى') || text.includes('مصنعي')) return 'أخرى';
+            return 'أخرى';
+          };
+
+          const knownPartnerNames = new Set((partners || []).map((partner: any) => String(partner?.name || '').trim()).filter(Boolean));
+
+          const computeRange = (rangeFrom: string, rangeTo: string) => {
+            const inRange = (value: any) => { const day = String(value || '').slice(0, 10); return day >= rangeFrom && day <= rangeTo; };
+            const completedAll = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && inRange(order.created_at));
+            // فلتر الفني بيأثر على كل المؤشرات اللي جاية من الأوردرات؛ المصاريف والتوزيعات على مستوى البزنس كله.
+            const completed = pnlTech ? completedAll.filter((order) => String(order.technician || '').trim() === pnlTech) : completedAll;
+            const sumBy = (list: any[], key: string) => list.reduce((total, item) => total + (Number(item?.[key]) || 0), 0);
+            const numOf = (value: any) => Number(value) || 0;
+            const revenue = sumBy(completed, 'total_amount');
+            const parts = sumBy(completed, 'parts_cost');
+            const transport = sumBy(completed, 'transport_cost');
+            const techShare = sumBy(completed, 'technician_share');
+            const companyShare = sumBy(completed, 'company_share');
+            const ledger = (pnlLedger || []).filter((entry) => inRange(entry.date));
+            const cashIncome = ledger.filter((e) => e.type === 'income').reduce((t, e) => t + (Number(e.amount) || 0), 0);
+            const distributions = ledger.filter((e) => e.type === 'profit_distribution').reduce((t, e) => t + (Number(e.amount) || 0), 0);
+
+            const expenseMap = new Map<string, { category: string; total: number; count: number }>();
+            ledger.filter((e) => e.type === 'expense').forEach((entry) => {
+              const rawKey = expenseCategory(entry);
+              // مدير العمليات مش بيشوف بند الإعلانات لوحده — بيتجمع مع «أخرى» والمجموع يفضل صح.
+              const key = !isAdmin && rawKey === 'إعلانات' ? 'أخرى' : rawKey;
+              const current = expenseMap.get(key) || { category: key, total: 0, count: 0 };
+              current.total += Number(entry.amount) || 0;
+              current.count += 1;
+              expenseMap.set(key, current);
+            });
+            const expenseRows = Array.from(expenseMap.values()).sort((a, b) => b.total - a.total);
+            const expenseTotal = expenseRows.reduce((t, row) => t + row.total, 0);
+
+            const partnerMap = new Map<string, { name: string; total: number; count: number }>();
+            ledger.filter((e) => e.type === 'profit_distribution').forEach((entry) => {
+              const name = String(entry.description || '').replace(/.*توزيع أرباح:\s*/, '').replace(/\s*\(.*/, '').trim() || 'غير محدد';
+              const current = partnerMap.get(name) || { name, total: 0, count: 0 };
+              current.total += Number(entry.amount) || 0;
+              current.count += 1;
+              partnerMap.set(name, current);
+            });
+            const partnerRows = Array.from(partnerMap.values()).sort((a, b) => b.total - a.total);
+            const visiblePartnerRows = pnlShowOldPartners || knownPartnerNames.size === 0
+              ? partnerRows
+              : partnerRows.filter((row) => knownPartnerNames.has(String(row.name || '').trim()));
+
+            const incomeMap = new Map<string, { key: string; total: number; count: number }>();
+            ledger.filter((e) => e.type === 'income').forEach((entry) => {
+              const text = String(entry.description || '');
+              const key = text.includes('عقد') ? 'أرباح عقود' : text.includes('أوردر') ? 'أرباح أوردرات' : 'دخل يدوي / أخرى';
+              const current = incomeMap.get(key) || { key, total: 0, count: 0 };
+              current.total += Number(entry.amount) || 0;
+              current.count += 1;
+              incomeMap.set(key, current);
+            });
+            const incomeRows = Array.from(incomeMap.values()).sort((a, b) => b.total - a.total);
+
+            const sourceMap = new Map<string, { source: string; count: number; revenue: number; company: number }>();
+            let assumedAdsCount = 0;
+            let assumedRevenue = 0;
+            let assumedCompany = 0;
+            completed.forEach((order) => {
+              if ((order as any).source_assumed) {
+                assumedAdsCount += 1;
+                assumedRevenue += numOf(order.total_amount);
+                assumedCompany += numOf(order.company_share);
+                return;
+              }
+              const key = String((order as any).source || '').trim() || 'غير معروف';
+              const current = sourceMap.get(key) || { source: key, count: 0, revenue: 0, company: 0 };
+              current.count += 1;
+              current.revenue += numOf(order.total_amount);
+              current.company += numOf(order.company_share);
+              sourceMap.set(key, current);
+            });
+            const sourceRows = Array.from(sourceMap.values()).sort((a, b) => b.revenue - a.revenue);
+
+            const netProfit = revenue - parts - transport - techShare - expenseTotal;
+            const cashNet = cashIncome - distributions - expenseTotal;
+            const avgOrder = completed.length ? revenue / completed.length : 0;
+            const adsTotal = isAdmin ? (expenseRows.find((row) => row.category === 'إعلانات')?.total || 0) : 0;
+
+            // عدد الأيام الفعلي في الفترة: أيام التقويم، ومحدود بأول حركة مسجلة وآخر يوم ليه بيانات.
+            const dayMs = 86400000;
+            const toMs = (value: string) => new Date(String(value || '').slice(0, 10) + 'T00:00:00').getTime();
+            const activityMs = [
+              ...completed.map((order) => toMs(order.created_at)),
+              ...ledger.map((entry) => toMs(entry.date)),
+            ].filter((value) => Number.isFinite(value) && value > 0);
+            const rangeStartMs = toMs(rangeFrom);
+            const rangeEndMs = Math.min(toMs(rangeTo), toMs(getEgyptTodayString()));
+            const effectiveStartMs = activityMs.length ? Math.max(rangeStartMs, Math.min(...activityMs)) : rangeStartMs;
+            const daysSpan = Math.max(1, Math.round((Math.max(rangeEndMs, effectiveStartMs) - effectiveStartMs) / dayMs) + 1);
+
+            return {
+              from: rangeFrom, to: rangeTo, completed, revenue, parts, transport, techShare, companyShare, cashIncome,
+              distributions, expenseRows, expenseTotal, partnerRows, visiblePartnerRows, incomeRows, netProfit, cashNet,
+              avgOrder, adsTotal, daysSpan, sourceRows, assumedAdsCount, assumedRevenue, assumedCompany,
+              dailyRevenue: revenue / daysSpan,
+              dailyAds: adsTotal / daysSpan,
+              dailyExpenses: expenseTotal / daysSpan,
+              dailyTech: techShare / daysSpan,
+              dailyProfit: netProfit / daysSpan,
+              dailyOrders: completed.length / daysSpan,
+            };
+          };
+
+          const monthlySeries = (() => {
+            const scoped = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && (!pnlTech || String(order.technician || '').trim() === pnlTech));
+            const buckets = new Map<string, { month: string; label: string; revenue: number; expenses: number; parts: number; transport: number; tech: number; profit: number }>();
+            const touch = (month: string) => {
+              if (!buckets.has(month)) {
+                const [year, monthNumber] = month.split('-').map(Number);
+                const label = new Date(year, monthNumber - 1, 1).toLocaleDateString('ar-EG', { month: 'short', year: '2-digit' });
+                buckets.set(month, { month, label, revenue: 0, expenses: 0, parts: 0, transport: 0, tech: 0, profit: 0 });
+              }
+              return buckets.get(month)!;
+            };
+            scoped.forEach((order) => {
+              const month = String(order.created_at || '').slice(0, 7);
+              if (!month) return;
+              const row = touch(month);
+              row.revenue += Number(order.total_amount) || 0;
+              row.parts += Number(order.parts_cost) || 0;
+              row.transport += Number(order.transport_cost) || 0;
+              row.tech += Number(order.technician_share) || 0;
+            });
+            (pnlLedger || []).forEach((entry) => {
+              if (entry.type !== 'expense') return;
+              const month = String(entry.date || '').slice(0, 7);
+              if (!month) return;
+              touch(month).expenses += Number(entry.amount) || 0;
+            });
+            return Array.from(buckets.values())
+              .sort((a, b) => a.month.localeCompare(b.month))
+              .map((row) => ({ ...row, profit: row.revenue - row.parts - row.transport - row.tech - row.expenses }));
+          })();
+
+          const shiftPeriod = (rangeFrom: string, rangeTo: string) => {
+            const dayMs = 86400000;
+            const start = new Date(rangeFrom + 'T00:00:00').getTime();
+            const end = new Date(rangeTo + 'T00:00:00').getTime();
+            const span = Math.max(1, Math.round((end - start) / dayMs) + 1);
+            const prevEnd = new Date(start - dayMs);
+            const prevStart = new Date(prevEnd.getTime() - (span - 1) * dayMs);
+            const fmt = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+            return { from: fmt(prevStart), to: fmt(prevEnd) };
+          };
+
+          const A = computeRange(from, to);
+          const B = computeRange(fromB, toB);
+          const current = A;
+          const completed = current.completed;
+          const revenue = current.revenue;
+          const parts = current.parts;
+          const transport = current.transport;
+          const techShare = current.techShare;
+          const companyShare = current.companyShare;
+          const cashIncome = current.cashIncome;
+          const distributions = current.distributions;
+          const expenseRows = current.expenseRows;
+          const expenseTotal = current.expenseTotal;
+          const partnerRows = current.partnerRows;
+          const visiblePartnerRows = current.visiblePartnerRows;
+          const incomeRows = current.incomeRows;
+          const netProfit = current.netProfit;
+          const cashNet = current.cashNet;
+          const expensesShown = expenseRows.filter((row) => !pnlHiddenCats.includes(row.category)).reduce((t, row) => t + row.total, 0);
+          const hasOldPartnerNames = partnerRows.some((row) => !knownPartnerNames.has(String(row.name || '').trim()));
+          const monthsSpan = Math.max(1, (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + (Number(to.slice(5, 7)) - Number(from.slice(5, 7))) + 1);
+
+          const pct = (value: number, base: number) => (base > 0 ? (Math.round((value / base) * 1000) / 10) + '%' : '—');
+          const money = (value: number) => Math.round(value).toLocaleString('ar-EG');
+          const card = (label: string, value: number, tone = 'text-white', hint?: string) => (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <p className="text-[11px] font-bold text-slate-400">{label}</p>
+              <p className={'mt-1 text-xl font-black ' + tone}>{money(value)} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
+              {hint && <p className="mt-1 text-[10px] font-bold text-slate-500">{hint}</p>}
+            </div>
+          );
+          const pctCard = (label: string, value: number, tone = 'text-white', hint?: string) => (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <p className="text-[11px] font-bold text-slate-400">{label}</p>
+              <p className={'mt-1 text-xl font-black ' + tone}>{(Math.round(value * 10) / 10).toLocaleString('ar-EG')}%</p>
+              {hint && <p className="mt-1 text-[10px] font-bold text-slate-500">{hint}</p>}
+            </div>
+          );
+          const countCard = (label: string, value: number, tone = 'text-white', hint?: string) => (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <p className="text-[11px] font-bold text-slate-400">{label}</p>
+              <p className={'mt-1 text-xl font-black ' + tone}>{Math.round(value).toLocaleString('ar-EG')}</p>
+              {hint && <p className="mt-1 text-[10px] font-bold text-slate-500">{hint}</p>}
+            </div>
+          );
+          const decCard = (label: string, value: number, tone = 'text-white', hint?: string) => (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+              <p className="text-[11px] font-bold text-slate-400">{label}</p>
+              <p className={'mt-1 text-xl font-black ' + tone}>{(Math.round(value * 10) / 10).toLocaleString('ar-EG')}</p>
+              {hint && <p className="mt-1 text-[10px] font-bold text-slate-500">{hint}</p>}
+            </div>
+          );
+          const sectionTitle = (title: string, hint: string) => (
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 className="text-base font-black text-white">{title}</h3>
+              <p className="text-[10.5px] font-bold text-slate-500">{hint}</p>
+            </div>
+          );
+          const presetBar = (currentFrom: string, currentTo: string, apply: (range: { from: string; to: string }) => void) => (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {PRESETS.map((preset) => {
+                const range = presetRange(preset.key);
+                const active = !!range && currentFrom === range.from && currentTo === range.to;
+                return (
+                  <button key={preset.key} type="button" onClick={() => range && apply(range)} className={'rounded-full border px-3 py-1.5 text-[11px] font-black transition ' + (active ? 'border-orange-400 bg-orange-500/20 text-orange-200' : 'border-slate-700 bg-slate-900 text-slate-400 hover:border-slate-500 hover:text-slate-200')}>
+                    {preset.label}
+                  </button>
+                );
+              })}
+            </div>
+          );
+
+          const compareRows: { label: string; a: number; b: number; better: 'up' | 'down' | 'neutral'; money: boolean }[] = [
+            { label: 'الإيرادات (فواتير الأوردرات المكتملة)', a: A.revenue, b: B.revenue, better: 'up', money: true },
+            { label: 'نصيب الشركة من الأوردرات', a: A.companyShare, b: B.companyShare, better: 'up', money: true },
+            { label: 'قطع الغيار', a: A.parts, b: B.parts, better: 'down', money: true },
+            { label: 'المواصلات', a: A.transport, b: B.transport, better: 'down', money: true },
+            { label: 'نصيب الفنيين (تكلفة العمالة)', a: A.techShare, b: B.techShare, better: 'down', money: true },
+            ...Array.from(new Set([...A.expenseRows.map((row) => row.category), ...B.expenseRows.map((row) => row.category)])).map((category) => ({
+              label: 'مصروف: ' + category,
+              a: A.expenseRows.find((row) => row.category === category)?.total || 0,
+              b: B.expenseRows.find((row) => row.category === category)?.total || 0,
+              better: 'down' as const,
+              money: true,
+            })),
+            { label: 'إجمالي المصاريف', a: A.expenseTotal, b: B.expenseTotal, better: 'down', money: true },
+            { label: 'الربح التشغيلي', a: A.netProfit, b: B.netProfit, better: 'up', money: true },
+            { label: 'توزيعات الأرباح', a: A.distributions, b: B.distributions, better: 'neutral', money: true },
+            { label: 'صافي حركة الخزنة', a: A.cashNet, b: B.cashNet, better: 'up', money: true },
+            { label: 'عدد الأوردرات المكتملة', a: A.completed.length, b: B.completed.length, better: 'up', money: false },
+            { label: 'متوسط قيمة الأوردر', a: A.avgOrder, b: B.avgOrder, better: 'up', money: true },
+            { label: 'متوسط الإيرادات في اليوم', a: A.dailyRevenue, b: B.dailyRevenue, better: 'up', money: true },
+            { label: 'متوسط الإعلانات في اليوم', a: A.dailyAds, b: B.dailyAds, better: 'down', money: true },
+            { label: 'متوسط المصاريف في اليوم', a: A.dailyExpenses, b: B.dailyExpenses, better: 'down', money: true },
+            { label: 'متوسط نصيب الفنيين في اليوم', a: A.dailyTech, b: B.dailyTech, better: 'down', money: true },
+            { label: 'متوسط الربح التشغيلي في اليوم', a: A.dailyProfit, b: B.dailyProfit, better: 'up', money: true },
+            { label: 'متوسط عدد الأوردرات في اليوم', a: A.dailyOrders, b: B.dailyOrders, better: 'up', money: false },
+          ];
+          const diffTone = (row: { a: number; b: number; better: 'up' | 'down' | 'neutral' }) => {
+            const diff = row.b - row.a;
+            if (Math.abs(diff) < 0.005 || row.better === 'neutral') return 'text-slate-400';
+            const good = row.better === 'up' ? diff > 0 : diff < 0;
+            return good ? 'text-emerald-300' : 'text-rose-300';
+          };
+          const periodLabel = (range: { from: string; to: string }) => range.from === range.to ? range.from : range.from + ' → ' + range.to;
+
+          return (
+            <div className="space-y-5">
+              <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-black text-white">الأرباح والخسائر</h2>
+                    <p className="mt-1 text-[11px] font-bold text-slate-400">كل رقم هنا جاي من حاجة محددة: أوردرات مكتملة، أو قيود الخزنة، أو توزيعات الشركاء. عرض فقط — مفيش أي تعديل على أي مبلغ.</p>
+                  </div>
+                  <button type="button" onClick={() => setPnlCompare((value) => !value)} className={'rounded-full border px-4 py-2 text-[11px] font-black transition ' + (pnlCompare ? 'border-orange-400 bg-orange-500/20 text-orange-200' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500')}>
+                    {pnlCompare ? 'إلغاء المقارنة' : 'قارن فترتين'}
+                  </button>
+                </div>
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-[11px] font-black text-slate-300">{pnlCompare ? 'الفترة أ' : 'الفترة'}</p>
+                      <select value={pnlTech} onChange={(event) => setPnlTech(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-black text-slate-200">
+                        <option value="">كل الفنيين</option>
+                        {Array.from(new Set([...orders, ...archivedOrders].map((order) => String(order.technician || '').trim()).filter(Boolean))).sort().map((name) => (
+                          <option key={name} value={name}>{name}</option>
+                        ))}
+                      </select>
+                      <button type="button" onClick={() => { const previous = shiftPeriod(from, to); setPnlFromB(previous.from); setPnlToB(previous.to); setPnlCompare(true); }} className="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-black text-slate-300 hover:border-slate-500">قارن بالفترة السابقة</button>
+                    </div>
+                    {presetBar(from, to, (range) => { setPnlFrom(range.from); setPnlTo(range.to); })}
+                    {pnlTech && <p className="text-[10px] font-bold text-amber-300">فلتر الفني شغال: المؤشرات الجاية من الأوردرات بس، والمصاريف والتوزيعات إجمالي البزنس.</p>}
+                  </div>
+                  <div className="flex flex-wrap items-end gap-2">
+                    <label className="text-[11px] font-bold text-slate-400">من تاريخ
+                      <input type="date" value={from} onChange={(e) => setPnlFrom(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                    </label>
+                    <label className="text-[11px] font-bold text-slate-400">إلى تاريخ
+                      <input type="date" value={to} onChange={(e) => setPnlTo(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                    </label>
+                  </div>
+                </div>
+                {pnlCompare && (
+                  <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-orange-400/20 bg-orange-500/5 p-3">
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-black text-orange-200">الفترة ب</p>
+                      {presetBar(fromB, toB, (range) => { setPnlFromB(range.from); setPnlToB(range.to); })}
+                    </div>
+                    <div className="flex flex-wrap items-end gap-2">
+                      <label className="text-[11px] font-bold text-slate-400">من تاريخ
+                        <input type="date" value={fromB} onChange={(e) => setPnlFromB(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                      </label>
+                      <label className="text-[11px] font-bold text-slate-400">إلى تاريخ
+                        <input type="date" value={toB} onChange={(e) => setPnlToB(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                      </label>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {pnlCompare ? (
+                <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                  {sectionTitle('مقارنة الفترتين', 'الفرق = الفترة ب ناقص الفترة أ. أخضر = أحسن، أحمر = أوحش. زيادة أي مصروف بتتحسب أوحش، وزيادة الإيراد والربح بتتحسب أحسن.')}
+                  <div className="overflow-x-auto rounded-xl border border-slate-800">
+                    <table className="w-full min-w-[720px] text-right text-xs">
+                      <thead className="bg-slate-800/80 text-slate-300">
+                        <tr>
+                          <th className="p-2.5">المؤشر</th>
+                          <th className="p-2.5">الفترة أ<div className="text-[10px] font-bold text-slate-400">{periodLabel(A)}</div></th>
+                          <th className="p-2.5">الفترة ب<div className="text-[10px] font-bold text-slate-400">{periodLabel(B)}</div></th>
+                          <th className="p-2.5">الفرق</th>
+                          <th className="p-2.5">النسبة</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {compareRows.map((row) => {
+                          const diff = row.b - row.a;
+                          const tone = diffTone(row);
+                          const fmtValue = (value: number) => row.money ? money(value) + ' ج.م' : Math.round(value).toLocaleString('ar-EG');
+                          return (
+                            <tr key={row.label} className="border-t border-slate-800 text-slate-200">
+                              <td className="p-2.5 font-black text-white">{row.label}</td>
+                              <td className="p-2.5">{fmtValue(row.a)}</td>
+                              <td className="p-2.5">{fmtValue(row.b)}</td>
+                              <td className={'p-2.5 font-black ' + tone}>{(diff > 0 ? '+' : '') + fmtValue(diff)}</td>
+                              <td className={'p-2.5 font-black ' + tone}>{row.a === 0 ? (row.b === 0 ? '—' : 'جديد') : (diff > 0 ? '+' : '') + (Math.round((diff / row.a) * 1000) / 10) + '%'}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                  <p className="text-[10.5px] font-bold text-slate-500">«توزيعات الأرباح» مالوش لون لأنها مش مكسب ولا خسارة — هي فلوس خرجت للشركاء.</p>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('الاتجاه الشهري', pnlTech ? 'إيراد الفني المختار مقابل مصاريف البزنس — شهريًا' : 'الإيراد والمصاريف والربح شهر بشهر من أول يوم فيه بيانات')}
+                    <div className="h-64 w-full" dir="ltr">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <ComposedChart data={monthlySeries} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                          <XAxis dataKey="label" tick={{ fill: '#94a3b8', fontSize: 11 }} />
+                          <YAxis tick={{ fill: '#94a3b8', fontSize: 11 }} tickFormatter={(value: number) => Math.round(value / 1000) + 'k'} />
+                          <Tooltip contentStyle={{ background: '#0f172a', border: '1px solid #1e293b', borderRadius: 12, direction: 'rtl' }} formatter={(value: any) => Math.round(Number(value)).toLocaleString('ar-EG') + ' ج.م'} />
+                          <Legend wrapperStyle={{ fontSize: 11 }} />
+                          <Bar dataKey="profit" name="الربح التشغيلي" fill="#f97316" radius={[6, 6, 0, 0]} />
+                          <Line type="monotone" dataKey="revenue" name="الإيراد" stroke="#34d399" strokeWidth={2.5} dot={false} />
+                          <Line type="monotone" dataKey="expenses" name="المصاريف" stroke="#fb7185" strokeWidth={2.5} dot={false} />
+                        </ComposedChart>
+                      </ResponsiveContainer>
+                    </div>
+                    <p className="text-[10px] font-bold text-slate-500">الربح التشغيلي في الرسم = إيراد الأوردرات ناقص قطع الغيار والمواصلات ونصيب الفنيين ومصاريف الخزنة في نفس الشهر — نفس معادلة كارت «صافي الربح التشغيلي» في القسم اللي تحت.</p>
+                  </div>
+
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('١) الفلوس دخلت منين', 'من الأوردرات المكتملة في الفترة + قيود الدخل في الخزنة')}
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                      {card('إجمالي فواتير الأوردرات المكتملة', revenue, 'text-emerald-300', completed.length + ' أوردر مكتمل')}
+                      {card('نصيب الشركة من الأوردرات', companyShare, 'text-cyan-300', 'المبلغ المسجل كحق الشركة')}
+                      {card('دخل الخزنة المسجل', cashIncome, 'text-emerald-300', (pnlLedger || []).filter((e) => { const day = String(e.date || '').slice(0, 10); return day >= from && day <= to && e.type === 'income'; }).length + ' قيد دخل')}
+                      {card('متوسط قيمة الأوردر', completed.length ? revenue / completed.length : 0, 'text-white', 'إيراد الأوردرات ÷ عددها')}
+                    </div>
+                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                      <table className="w-full min-w-[520px] text-right text-xs">
+                        <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">مصدر الدخل</th><th className="p-2.5">عدد القيود</th><th className="p-2.5">المبلغ</th><th className="p-2.5">من دخل الخزنة</th></tr></thead>
+                        <tbody>
+                          {incomeRows.length === 0 ? <tr><td colSpan={4} className="p-4 text-center text-slate-500">مفيش دخل مسجل في الفترة</td></tr> : incomeRows.map((row) => (
+                            <tr key={row.key} className="border-t border-slate-800 text-slate-200"><td className="p-2.5 font-bold">{row.key}</td><td className="p-2.5">{row.count}</td><td className="p-2.5 text-emerald-300">{money(row.total)}</td><td className="p-2.5">{pct(row.total, cashIncome)}</td></tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('٢) طلعت في إيه', 'قيود المصروفات في الخزنة مجمّعة بنوع المصروف — اضغط على البند تخفيه أو ترجّعه')}
+                    <div className="flex flex-wrap gap-2">
+                      {expenseRows.map((row) => {
+                        const hidden = pnlHiddenCats.includes(row.category);
+                        return (
+                          <button key={row.category} type="button" onClick={() => setPnlHiddenCats((currentCats) => hidden ? currentCats.filter((item) => item !== row.category) : [...currentCats, row.category])} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (hidden ? 'border-slate-700 bg-slate-900 text-slate-500 line-through' : 'border-rose-400/40 bg-rose-500/10 text-rose-200')}>
+                            {row.category}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                      {card('المصاريف المعروضة', expensesShown, 'text-rose-300', expenseRows.filter((r) => !pnlHiddenCats.includes(r.category)).reduce((t, r) => t + r.count, 0) + ' قيد')}
+                      {card('إجمالي كل المصاريف', expenseTotal, 'text-rose-300', expenseRows.reduce((t, r) => t + r.count, 0) + ' قيد')}
+                      {pctCard('نسبة المصاريف من الإيرادات', revenue ? (expensesShown / revenue) * 100 : 0, 'text-amber-300', 'المصاريف ÷ إيراد الأوردرات')}
+                      {pctCard('نسبة المصاريف من دخل الخزنة', cashIncome ? (expensesShown / cashIncome) * 100 : 0, 'text-amber-300', 'المصاريف ÷ دخل الخزنة')}
+                    </div>
+                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                      <table className="w-full min-w-[640px] text-right text-xs">
+                        <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">البند</th><th className="p-2.5">المبلغ</th><th className="p-2.5">عدد القيود</th><th className="p-2.5">من المصاريف</th><th className="p-2.5">من الإيرادات</th><th className="p-2.5">المتوسط الشهري</th></tr></thead>
+                        <tbody>
+                          {expenseRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">مفيش مصروفات مسجلة في الفترة</td></tr> : expenseRows.map((row) => (
+                            <tr key={row.category} className={'border-t border-slate-800 text-slate-200 ' + (pnlHiddenCats.includes(row.category) ? 'opacity-40' : '')}>
+                              <td className="p-2.5 font-black text-white">{row.category}</td>
+                              <td className="p-2.5 text-rose-300">{money(row.total)}</td>
+                              <td className="p-2.5">{row.count}</td>
+                              <td className="p-2.5">{pct(row.total, expenseTotal)}</td>
+                              <td className="p-2.5">{pct(row.total, revenue)}</td>
+                              <td className="p-2.5 text-slate-300">{money(row.total / monthsSpan)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <p className="text-[10.5px] font-bold text-slate-500">التجميع من «نوع المصروف» المسجل على القيد. القيود القديمة اللي من غير نوع بتتصنّف من نص الوصف لحد ما تتحدّث.</p>
+                  </div>
+
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('٣) فضل كام', 'من الأوردرات: الإيراد ناقص قطع الغيار والمواصلات ونصيب الفنيين والمصاريف. نصيب الفنيين هو تكلفة العمالة الحقيقية (نسبة الفني من كل أوردر) ومفيش مرتبات ثابتة. ومن الخزنة: الدخل ناقص المصروفات والتوزيعات')}
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                      {card('قطع الغيار', parts, 'text-amber-300', pct(parts, revenue) + ' من الإيرادات')}
+                      {card('المواصلات', transport, 'text-amber-300', pct(transport, revenue) + ' من الإيرادات')}
+                      {card('نصيب الفنيين', techShare, 'text-purple-300', pct(techShare, revenue) + ' من الإيرادات · ده تكلفة العمالة الحقيقية مش مرتبات')}
+                      {card('صافي الربح التشغيلي', netProfit, netProfit >= 0 ? 'text-emerald-300' : 'text-rose-300', 'بعد خصم المصروفات المعروضة')}
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                      {card('توزيعات الأرباح', distributions, 'text-rose-300', visiblePartnerRows.length + ' شريك')}
+                      {card('صافي حركة الخزنة', cashNet, cashNet >= 0 ? 'text-emerald-300' : 'text-rose-300', 'دخل − مصروفات − توزيعات')}
+                      {countCard('أوردرات مكتملة', completed.length, 'text-white', 'في الفترة المحددة')}
+                      {card('متوسط صافي ربح الأوردر', completed.length ? netProfit / completed.length : 0, 'text-white', 'صافي الربح ÷ عدد الأوردرات')}
+                    </div>
+                    <p className="text-[10.5px] font-bold text-slate-500">الربح التشغيلي = نصيب الشركة من الأوردرات ناقص مصاريف الخزنة. صافي حركة الخزنة = اللي دخل الخزنة فعلاً ناقص اللي خرج منها (مصاريف وتوزيعات).</p>
+                  </div>
+
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('٤) المتوسط اليومي', 'محسوب على ' + current.daysSpan + ' يوم فعلي في الفترة المختارة — وجنب كل متوسط إجمالي الفترة')}
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                      {card('متوسط الإيرادات في اليوم', current.dailyRevenue, 'text-emerald-300', 'إجمالي الفترة: ' + money(revenue) + ' ج.م')}
+                      {card('متوسط الإعلانات في اليوم', current.dailyAds, 'text-rose-300', 'إجمالي الإعلانات: ' + money(current.adsTotal) + ' ج.م')}
+                      {card('متوسط المصاريف في اليوم', current.dailyExpenses, 'text-rose-300', 'إجمالي المصاريف: ' + money(expenseTotal) + ' ج.م')}
+                      {card('متوسط نصيب الفنيين في اليوم', current.dailyTech, 'text-purple-300', 'إجمالي نصيب الفنيين: ' + money(techShare) + ' ج.م')}
+                      {card('متوسط الربح التشغيلي في اليوم', current.dailyProfit, current.dailyProfit >= 0 ? 'text-emerald-300' : 'text-rose-300', 'إجمالي الربح التشغيلي: ' + money(netProfit) + ' ج.م')}
+                      {decCard('متوسط عدد الأوردرات في اليوم', current.dailyOrders, 'text-white', 'إجمالي الأوردرات: ' + completed.length + ' أوردر')}
+                      {card('متوسط قيمة الأوردر', current.avgOrder, 'text-white', 'إجمالي الفواتير: ' + money(revenue) + ' ج.م')}
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('٥) الأوردرات حسب المصدر', isAdmin ? 'من حقل «مصدر الأوردر» المسجل على كل أوردر — الأوردرات القديمة مسجلة «غير معروف»' : 'إجمالي الإيرادات فقط')}
+                    {isAdmin && current.assumedAdsCount > 0 && (
+                      <div className="rounded-xl border border-amber-400/30 bg-amber-500/5 p-3 text-[11px] font-bold text-amber-200">
+                        تقديري — {current.assumedAdsCount} أوردر قديم اتحول لجوجل ادس بتقدير المدير مش بتسجيل فعلي: إيراد {money(current.assumedRevenue)} ج.م · نصيب شركة {money(current.assumedCompany)} ج.م.
+                        <span className="block text-[10px] font-bold text-amber-300/80">السطر ده مستثنى من الأرقام المؤكدة فوق، ومن تكلفة الأوردر الإعلانية.</span>
+                      </div>
+                    )}
+                    {!isAdmin ? (
+                      <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-4">
+                        <p className="text-[11px] font-bold text-slate-400">إجمالي إيرادات الأوردرات المكتملة</p>
+                        <p className="mt-1 text-xl font-black text-emerald-300">{money(revenue)} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
+                        <p className="mt-1 text-[10px] font-bold text-slate-500">تفصيل المصادر وصرف الإعلانات متاح لمدير النظام فقط.</p>
+                      </div>
+                    ) : (
+                    <>
+                    <div className="overflow-x-auto rounded-xl border border-slate-800">
+                      <table className="w-full min-w-[620px] text-right text-xs">
+                        <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">المصدر</th><th className="p-2.5">عدد الأوردرات</th><th className="p-2.5">الإيراد</th><th className="p-2.5">نصيب الشركة</th><th className="p-2.5">متوسط الأوردر</th><th className="p-2.5">من الإيراد</th></tr></thead>
+                        <tbody>
+                          {current.sourceRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">{current.assumedAdsCount > 0 ? 'مفيش أوردرات مصدرها مسجل فعليًا في الفترة — الموجود تقديري في السطر تحت' : 'مفيش أوردرات مكتملة في الفترة'}</td></tr> : current.sourceRows.map((row) => (
+                            <tr key={row.source} className="border-t border-slate-800 text-slate-200">
+                              <td className="p-2.5 font-black text-white">{row.source}</td>
+                              <td className="p-2.5">{row.count}</td>
+                              <td className="p-2.5 text-emerald-300">{money(row.revenue)}</td>
+                              <td className="p-2.5 text-cyan-300">{money(row.company)}</td>
+                              <td className="p-2.5">{money(row.count ? row.revenue / row.count : 0)}</td>
+                              <td className="p-2.5">{pct(row.revenue, revenue)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                    <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-[11px] font-bold text-slate-300">
+                      صرف إعلانات جوجل في نفس الفترة: <span className="text-rose-300">{money(current.adsTotal)} ج.م</span>
+                      {(() => {
+                        const adsOrders = current.sourceRows.find((row) => row.source === 'جوجل ادس');
+                        if (!adsOrders || !adsOrders.count) return <span className="text-slate-500"> · مفيش أوردرات مسجلة من جوجل ادس في الفترة</span>;
+                        return <> · أوردرات جوجل ادس: {adsOrders.count} · تكلفة إعلانية لكل أوردر: <span className="text-amber-300">{money(current.adsTotal / adsOrders.count)} ج.م</span> · نصيب الشركة من أوردرات جوجل ادس: <span className="text-cyan-300">{money(adsOrders.company)} ج.م</span></>;
+                      })()}
+                    </div>
+                    </>
+                    )}
+                  </div>
+
+                  <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
+                    {sectionTitle('٦) كل شريك خد كام', 'من قيود «توزيع أرباح» في الخزنة داخل الفترة')}
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-black text-emerald-300">إجمالي التوزيعات في الفترة: {money(distributions)} ج.م</p>
+                      {hasOldPartnerNames && knownPartnerNames.size > 0 && (
+                        <button type="button" onClick={() => setPnlShowOldPartners((value) => !value)} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (pnlShowOldPartners ? 'border-slate-600 bg-slate-800 text-slate-200' : 'border-slate-700 bg-slate-900 text-slate-400')}>
+                          {pnlShowOldPartners ? 'اخفي الأسماء القديمة' : 'اعرض الأسماء القديمة'}
+                        </button>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                      {visiblePartnerRows.length === 0 ? <p className="text-xs font-bold text-slate-500">مفيش توزيعات في الفترة</p> : visiblePartnerRows.map((row) => (
+                        <div key={row.name} className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+                          <p className="text-[11px] font-bold text-slate-400">{row.name}</p>
+                          <p className="mt-1 text-xl font-black text-emerald-300">{money(row.total)} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>
+                          <p className="mt-1 text-[10px] font-bold text-slate-500">{row.count} قيد · {pct(row.total, distributions)} من التوزيعات</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          );
+        })()}
+
+        {activeTab === 'cash' && (
+          <div className="space-y-4">
+            <div className="flex justify-between items-center flex-wrap gap-3">
+              <div className="bg-emerald-500/20 p-4 rounded-xl border border-emerald-500/20"><p className="text-slate-400">صافي نصيب الخزنة (المحل)</p><p className="text-3xl font-bold text-emerald-400">{cashBalance.toLocaleString()} ج.م</p><p className="text-[11px] text-slate-500 mt-1">الربع المخصص للخزنة بعد خصم المصروفات والتوزيعات</p></div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-black text-slate-400">عرض الخزنة:</span>
+                <input type="date" value={cashFilterDate} onChange={e=>setCashFilterDate(e.target.value)} className="p-2 bg-slate-800 border border-slate-700 rounded-lg text-white"/>
+                <button onClick={()=>setCashFilterDate(getEgyptTodayString())} className="bg-emerald-700/70 text-white px-3 py-2 rounded-lg text-sm">اليوم</button>
+                <button onClick={()=>setCashFilterDate('')} className="bg-slate-700 text-white px-3 py-2 rounded-lg text-sm">كل السجل</button>
+                {canManageCash && <button onClick={()=>{setEditingCash(null); setCashForm({type:'expense',amount:0,description:'',date:new Date().toISOString().split('T')[0],category:''}); setShowCashModal(true);}} className="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><Plus size={16}/> حركة جديدة</button>}
+                {isAdmin && <button onClick={closeCashDay} disabled={!cashFilterDate || isCashDateClosed(cashFilterDate)} className="bg-emerald-700 text-white px-4 py-2 rounded-lg flex items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"><CheckCircle2 size={16}/> {isCashDateClosed(cashFilterDate) ? 'اليوم مغلق' : 'إغلاق اليوم'}</button>}
+              </div>
+            </div>
+            <div className="bg-purple-600/10 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border border-purple-500/30">
+              <div className="flex flex-col gap-1"><p className="text-sm font-semibold text-purple-300"><Ic e="📅" /> توزيع أرباح الشركاء</p><p className="text-xs text-slate-400">يتم توزيع صافي دخل اليوم على الشركاء حسب النسب، ويبقى ربع الخزنة للمحل وتُخصم المصروفات منه.</p></div>
+              <div className="flex flex-wrap items-center gap-3"><input type="date" value={selectedProfitDate} onChange={e=>setSelectedProfitDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm"/>{canManageCash && <button onClick={handleDistributeSelectedProfit} className="bg-purple-600 hover:bg-purple-700 text-white px-5 py-2 rounded-lg text-sm font-bold flex items-center gap-2"><DollarSign size={16}/> توزيع الأرباح المستحقة حتى التاريخ</button>}</div>
+            </div>
+            <div className="bg-blue-600/10 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 border border-blue-500/30">
+              <div className="flex flex-col gap-1"><p className="text-sm font-semibold text-blue-300"><Ic e="📊" /> إرسال تقرير الخزنة للشركاء</p><p className="text-xs text-slate-400">اختر التاريخ ثم اضغط زر الإرسال ليظهر التقرير داخل البرنامج فقط</p></div>
+              <div className="flex flex-wrap items-center gap-3"><input type="date" value={reportDate} onChange={e=>setReportDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-white text-sm"/>{canEditDelete() && <button onClick={handleSendReportForDate} className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg text-sm font-bold flex items-center gap-2"><Send size={16}/> حفظ التقرير داخل البرنامج</button>}</div>
+            </div>
+            {(() => {
+              const sumByType = (type: string) => visibleCashLedger.filter((entry: any) => entry.type === type).reduce((total: number, entry: any) => total + (Number(entry.amount) || 0), 0);
+              const incomeToday = sumByType('income');
+              const expenseToday = sumByType('expense');
+              const distributedToday = sumByType('profit_distribution');
+              const incomeByTechnician: Record<string, number> = {};
+              visibleCashLedger.filter((entry: any) => entry.type === 'income').forEach((entry: any) => { const name = getCashEntryTechnician(entry) || 'بدون فني'; incomeByTechnician[name] = (incomeByTechnician[name] || 0) + (Number(entry.amount) || 0); });
+              const stillOwed = orders.filter((order: any) => isCollectionPending(order));
+              const stillOwedTotal = stillOwed.reduce((total: number, order: any) => total + (Number(order.total_amount) || 0), 0);
+              return <section className="rounded-[1.5rem] border border-orange-400/30 bg-slate-950/45 p-4 shadow-lg" aria-label="ملخص اليوم">
+                <h3 className="mb-3 text-sm font-black text-white">ملخص {cashFilterDate ? `يوم ${cashFilterDate}` : 'كل السجل'}</h3>
+                <div className="grid gap-2 sm:grid-cols-4">
+                  <div className="rounded-xl border border-slate-700 p-3"><div className="text-lg font-black text-white">{incomeToday.toLocaleString()} ج.م</div><div className="text-[10px] font-bold text-slate-400">اللي اتحصّل</div></div>
+                  <div className="rounded-xl border border-slate-700 p-3"><div className="text-lg font-black text-white">{expenseToday.toLocaleString()} ج.م</div><div className="text-[10px] font-bold text-slate-400">المصروفات</div></div>
+                  <div className="rounded-xl border border-slate-700 p-3"><div className="text-lg font-black text-white">{distributedToday.toLocaleString()} ج.م</div><div className="text-[10px] font-bold text-slate-400">توزيع الأرباح</div></div>
+                  <div className="rounded-xl border border-orange-400/30 p-3"><div className="text-lg font-black text-white">{stillOwed.length} أوردر · {stillOwedTotal.toLocaleString()} ج.م</div><div className="text-[10px] font-bold text-slate-400">لسه متحصّلش (كل الأوردرات المفتوحة)</div></div>
+                </div>
+                {Object.keys(incomeByTechnician).length > 0 && <div className="mt-3 flex flex-wrap gap-2">{Object.entries(incomeByTechnician).map(([name, amount]) => <span key={name} className="rounded-full border border-slate-700 px-3 py-1 text-[10px] font-black text-slate-200">{name}: {amount.toLocaleString()} ج.م</span>)}</div>}
+              </section>;
+            })()}
+            <div className="bg-slate-900 rounded-xl overflow-x-auto">
+              <table className="w-full text-sm"><thead className="bg-slate-800"><tr><th className="p-3">التاريخ</th><th>النوع</th><th>المبلغ</th><th>الفني</th><th>الوصف</th><th>إجراءات</th></tr></thead>
+              <tbody>{visibleCashLedger.map((entry) => (
+                <tr key={entry.id} className="border-b border-slate-800">
+                  <td className="p-3 text-slate-300">{entry.date}</td>
+                  <td className="text-slate-300">{entry.type==='income'?'💰 دخل':entry.type==='expense'?'💸 مصروف':'📤 توزيع أرباح'}</td>
+                  <td className={entry.type==='income'?'text-green-400':'text-red-400'}>{entry.amount} ج.م</td>
+                  <td className="whitespace-nowrap text-orange-300 font-black">{getCashEntryTechnician(entry) || '—'}</td>
+                  <td className="max-w-xs break-words text-slate-300">{entry.description}</td>
+                  <td>{isAdmin && <button onClick={()=>deleteCashEntry(entry.id)} className="text-red-400" aria-label="حذف قيد الخزنة"><Trash2 size={16}/></button>}</td>
+                </tr>
+              ))}</tbody></table>
+            </div>
+          </div>
         )}
 
         {activeTab === 'contracts' && (userRole === 'admin' || userRole === 'manager') && <ContractsAdmin technicians={technicians} userRole={userRole} />}
         {activeTab === 'inquiries' && (userRole === 'admin' || userRole === 'manager') && <InquiriesTab />}
         {activeTab === 'ads' && userRole === 'admin' && <AdsComparisonTab userRole={userRole} />}
-        {activeTab === 'partners' && userRole !== 'viewer' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <PartnersSection
-              canManagePartners={canManagePartners}
-              deletePartner={deletePartner}
-              partners={partners}
-              setEditingPartner={setEditingPartner}
-              setPartnerForm={setPartnerForm}
-              setShowPartnerModal={setShowPartnerModal}
-            />
-          </React.Suspense>
+        {activeTab === 'partners' && userRole !== 'viewer' && (
+          <div className="space-y-4">
+            <div className="flex justify-end">{canManagePartners && <button onClick={()=>{setEditingPartner(null); setPartnerForm({name:'',share_percentage:0,phone:'',is_active:true}); setShowPartnerModal(true);}} className="bg-orange-600 text-white px-4 py-2 rounded-lg flex items-center gap-2"><UserPlus size={16}/> إضافة شريك</button>}</div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {partners.map(partner => (
+                <div key={partner.id} className="bg-slate-900 rounded-xl p-4 border border-slate-800">
+                  <div className="flex justify-between"><h3 className="font-bold text-white">{partner.name}</h3><span className={`text-xs px-2 py-1 rounded-full ${partner.is_active?'bg-green-500/20 text-green-400':'bg-red-500/20 text-red-400'}`}>{partner.is_active?'نشط':'غير نشط'}</span></div>
+                  <p className="text-2xl font-bold text-orange-500 mt-2">{partner.share_percentage}%</p>
+                  <p className="text-sm text-slate-400">📞 {partner.phone||'لا يوجد'}</p>
+                  {canManagePartners && <div className="flex gap-2 mt-3"><button onClick={()=>{setEditingPartner(partner); setPartnerForm(partner); setShowPartnerModal(true);}} className="text-blue-500"><Edit size={16}/></button><button onClick={()=>deletePartner(partner.id, partner.name)} className="text-red-500"><Trash2 size={16}/></button></div>}
+                </div>
+              ))}
+            </div>
+          </div>
         )}
 
-        {activeTab === 'systemHealth' && userRole === 'admin' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <SystemHealthSection
-              Ic={Ic}
-              archivedOrders={archivedOrders}
-              auditEntries={auditEntries}
-              bookingFailures24h={bookingFailures24h}
-              exportSystemBackup={exportSystemBackup}
-              orders={orders}
-              restoreAuditEntry={restoreAuditEntry}
-              systemHealthStats={systemHealthStats}
-              technicians={technicians}
-              users={users}
-            />
-          </React.Suspense>
+        {activeTab === 'systemHealth' && userRole === 'admin' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-emerald-500/20 bg-slate-900/70 p-5">
+              <div><h2 className="flex items-center gap-2 text-xl font-black text-white"><ShieldCheck className="text-emerald-400" /> صحة النظام والنسخ الاحتياطي</h2><p className="mt-1 text-xs font-bold text-slate-500">مراقبة القراءة فقط وتصدير نسخة دون تغيير أي بيانات</p></div>
+              <button type="button" onClick={exportSystemBackup} className="rounded-2xl bg-emerald-600 px-4 py-3 text-xs font-black text-white shadow-lg hover:bg-emerald-500"><Download size={16} className="ml-1 inline" /> تنزيل نسخة احتياطية</button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {[[systemHealthStats.totalOrders,'كل الأوردرات'],[systemHealthStats.activeOrders,'الأوردرات النشطة'],[systemHealthStats.archivedOrders,'الأرشيف'],[systemHealthStats.cashEntries,'قيود الخزنة'],[systemHealthStats.technicians,'الفنيون'],[systemHealthStats.activeTechnicians,'الفنيون النشطون'],[systemHealthStats.users,'حسابات المستخدمين'],[systemHealthStats.unreadNotifications,'إشعارات غير مقروءة'],[bookingFailures24h,'محاولات حجز فاشلة (٢٤ ساعة)']].map(([value,label]) => <div key={String(label)} className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><div className="text-2xl font-black text-emerald-300">{value}</div><div className="mt-1 text-[10px] font-bold text-slate-500">{label}</div></div>)}
+            </div>
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 className="font-black text-white">حالة البيانات</h3><p className="mt-2 text-xs font-bold text-emerald-300"><Ic e="✓" /> البيانات محملة داخل اللوحة</p><p className="mt-1 text-[11px] text-slate-500">الأوردرات والخزنة والإشعارات محفوظة دون تغيير.</p></div>
+              <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><h3 className="font-black text-white">آخر نشاط</h3><p className="mt-2 text-xs text-slate-400">آخر إشعار: {systemHealthStats.lastNotificationAt ? new Date(systemHealthStats.lastNotificationAt).toLocaleString('ar-EG') : 'لا يوجد'}</p><p className="mt-1 text-xs text-slate-400">آخر قيد خزنة: {systemHealthStats.lastCashAt ? new Date(systemHealthStats.lastCashAt).toLocaleString('ar-EG') : 'لا يوجد'}</p></div>
+            </div>
+            <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4"><div className="mb-3 flex items-center justify-between"><h3 className="font-black text-white">سجل التعديلات</h3><span className="text-[10px] font-bold text-slate-500">آخر {auditEntries.length} عملية</span></div>{auditEntries.length === 0 ? <p className="text-xs text-slate-500">ستظهر هنا تعديلات الأوردرات والخزنة والفواتير الجديدة.</p> : <div className="space-y-2">{auditEntries.map((entry: any) => { let record: any = {}; try { record = JSON.parse(String(entry.details || '{}')); } catch { record = {}; } const canRestore = record.entity_id && record.entity_id !== 'new' && record.before && ['orders', 'cash_ledger'].includes(record.entity); return <div key={entry.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-950/60 p-3"><div><div className="text-xs font-black text-slate-200">{String(entry.action).replace('تدقيق: ', '')}</div><div className="mt-1 text-[10px] text-slate-500">{entry.user_name || 'المدير'} · {entry.created_at ? new Date(entry.created_at).toLocaleString('ar-EG') : ''} · {record.entity_id || '—'}</div></div>{canRestore && <button type="button" onClick={() => restoreAuditEntry(entry)} className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[10px] font-black text-amber-300 hover:bg-amber-500/20">استرجاع السابق</button>}</div>; })}</div>}</div>
+            <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 p-4 text-xs font-bold text-amber-200">النسخة الاحتياطية تُنزّل على جهازك بصيغة JSON للقراءة والاسترجاع اليدوي، ولا تحذف أو تعدّل أي سجل داخل Supabase. سجلات التدقيق تُحفظ داخل سجل الإشعارات ولا تُحذف عند استدعاء العرض.</div>
+          </div>
         )}
-        {activeTab === 'notifications' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <NotificationsSection
-              Ic={Ic}
-              deleteAllNotifications={deleteAllNotifications}
-              deleteNotification={deleteNotification}
-              isActionableNotification={isActionableNotification}
-              markAllNotificationsRead={markAllNotificationsRead}
-              notifView={notifView}
-              notifViewCounts={notifViewCounts}
-              notificationCategory={notificationCategory}
-              notificationSearch={notificationSearch}
-              notifications={notifications}
-              openNotificationTarget={openNotificationTarget}
-              orders={orders}
-              readNotificationIds={readNotificationIds}
-              setNotifView={setNotifView}
-              setNotificationCategory={setNotificationCategory}
-              setNotificationSearch={setNotificationSearch}
-              setVisibleNotificationsCount={setVisibleNotificationsCount}
-              smartNotifications={smartNotifications}
-              userRole={userRole}
-              visibleNotificationsCount={visibleNotificationsCount}
-            />
-          </React.Suspense>
+        {activeTab === 'notifications' && (
+          <div className="space-y-3 w-full max-w-full overflow-hidden">
+            <div className="flex flex-col gap-3 bg-slate-900/50 border border-slate-800 p-4 rounded-2xl">
+              <div className="flex justify-between items-center">
+              <div><h2 className="text-lg md:text-xl font-bold text-white flex items-center gap-2"><Ic e="🔔" /> مركز الإشعارات الذكي</h2><p className="mt-1 text-[11px] font-bold text-slate-400">الجديد يظهر أولًا، واضغط على الإشعار لفتح الحدث المرتبط</p></div>
+              {userRole === 'admin' && notifView === 'log' && notifications.length > 0 && (
+                <button
+                  onClick={deleteAllNotifications}
+                  className="bg-red-500/20 hover:bg-red-500/30 text-red-400 px-4 py-2 rounded-xl text-xs font-black flex items-center gap-1.5 transition-all shadow-lg active:scale-95"
+                >
+                  <Trash size={14}/> مسح الكل (فوري)
+                </button>
+              )}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => { setNotifView('action'); setVisibleNotificationsCount(20); }} className={`rounded-xl px-3 py-2.5 text-xs font-black transition ${notifView === 'action' ? 'bg-orange-600 text-white shadow-lg' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}><Ic e="⚡" /> مطلوب إجراء{notifViewCounts.actionUnread > 0 ? ` (${notifViewCounts.actionUnread} جديد)` : ` (${notifViewCounts.action})`}</button>
+                <button type="button" onClick={() => { setNotifView('log'); setVisibleNotificationsCount(20); }} className={`rounded-xl px-3 py-2.5 text-xs font-black transition ${notifView === 'log' ? 'bg-orange-600 text-white shadow-lg' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}><Ic e="🗂️" /> سجل النشاط ({notifViewCounts.log})</button>
+              </div>
+              {(() => {
+                const unreadInView = notifications.filter(n => (notifView === 'action') === isActionableNotification(n) && !readNotificationIds.has(Number(n.id))).length;
+                return unreadInView > 0 ? (
+                  <button type="button" onClick={markAllNotificationsRead} className="w-full rounded-xl bg-orange-600 px-3 py-2.5 text-xs font-black text-white transition hover:bg-orange-700">✓ تعليم الكل كمقروء ({unreadInView})</button>
+                ) : null;
+              })()}
+            </div>
+            <div className="hidden">
+              <div className="rounded-2xl border border-orange-400/30 bg-orange-500/10 p-3"><div className="text-2xl font-black text-orange-300">{notifications.filter(n => !readNotificationIds.has(Number(n.id))).length}</div><div className="text-[10px] font-bold text-orange-200/70">غير مقروء</div></div>
+              <div className="rounded-2xl border border-rose-400/30 bg-rose-500/10 p-3"><div className="text-2xl font-black text-rose-300">{notifications.filter(n => `${n.action || ''} ${n.details || ''}`.includes('تحصيل') || `${n.action || ''} ${n.details || ''}`.includes('متأخر')).length}</div><div className="text-[10px] font-bold text-rose-200/70">عاجل</div></div>
+              <div className="rounded-2xl border border-blue-400/30 bg-blue-500/10 p-3"><div className="text-2xl font-black text-blue-300">{notifications.filter(n => `${n.action || ''} ${n.details || ''}`.includes('أوردر') || `${n.action || ''} ${n.details || ''}`.includes('طلب')).length}</div><div className="text-[10px] font-bold text-blue-200/70">أوردرات</div></div>
+              <div className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-3"><div className="text-2xl font-black text-emerald-300">{notifications.length}</div><div className="text-[10px] font-bold text-emerald-200/70">كل السجل</div></div>
+            </div>
+            <div className="flex flex-col gap-2 rounded-2xl border border-slate-800 bg-slate-950/40 p-3 md:flex-row md:items-center">
+              <input value={notificationSearch} onChange={event => { setNotificationSearch(event.target.value); setVisibleNotificationsCount(20); }} placeholder="ابحث برقم الأوردر أو اسم الفني أو نوع الحدث..." className="min-w-0 flex-1 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-orange-500" />
+              <div className="flex flex-wrap gap-1.5">{([['all','الكل'],['urgent','عاجل'],['orders','أوردرات'],['money','مالي'],['system','نظام']] as const).map(([value, label]) => <button key={value} type="button" onClick={() => { setNotificationCategory(value); setVisibleNotificationsCount(20); }} className={`rounded-xl px-3 py-2 text-[10px] font-black transition ${notificationCategory === value ? 'bg-orange-600 text-white' : 'bg-slate-800 text-slate-400 hover:bg-slate-700'}`}>{label}</button>)}</div>
+            </div>
+            <div className="space-y-2.5">
+              {smartNotifications.slice(0, visibleNotificationsCount).map(notif=>{
+                const isLogin = notif.action?.includes('دخول');
+                const isOrder = notif.action?.includes('أوردر') || notif.action?.includes('طلب');
+                const isMoney = notif.action?.includes('خزنة') || notif.action?.includes('أرباح');
+
+                return (
+                  <div key={notif.id} onClick={() => openNotificationTarget(notif)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') openNotificationTarget(notif); }} className={`${readNotificationIds.has(Number(notif.id)) ? 'bg-slate-900/60' : 'bg-slate-900'} rounded-2xl p-4 flex justify-between items-center border-l-4 w-full cursor-pointer hover:bg-slate-800/90 active:scale-[0.99] transition-all ${
+                    isLogin ? 'border-blue-500' : isOrder ? 'border-orange-500' : isMoney ? 'border-emerald-500' : 'border-slate-700'
+                  }`}>
+                    <div className="flex items-center gap-3 overflow-hidden">
+                      <div className={`w-10 h-10 shrink-0 rounded-full flex items-center justify-center ${
+                        isLogin ? 'bg-blue-500/10 text-blue-400' : isOrder ? 'bg-orange-500/10 text-orange-400' : isMoney ? 'bg-emerald-500/10 text-emerald-400' : 'bg-slate-800 text-slate-400'
+                      }`}>
+                        {isLogin ? <LogIn size={18} /> : isMoney ? <DollarSign size={18} /> : <Bell size={18} />}
+                      </div>
+                      <div className="overflow-hidden">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className={`text-[11px] font-black px-2 py-0.5 rounded-full ${
+                            isLogin ? 'bg-blue-500/20 text-blue-400' : isOrder ? 'bg-orange-500/20 text-orange-400' : isMoney ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-400'
+                          }`}>
+                            {notif.action}
+                          </span>
+                          <span className="text-[11px] font-bold text-slate-400">{new Date(notif.created_at).toLocaleString('ar-EG')}</span>{!readNotificationIds.has(Number(notif.id)) && <span className="rounded-full bg-orange-500/20 px-2 py-0.5 text-[11px] font-black text-orange-300">جديد</span>}
+                        </div>
+                        <p className="text-[13px] md:text-sm text-slate-200 mt-1 font-medium leading-6 line-clamp-2 break-words">{notif.details}</p>
+                      </div>
+                    </div>
+                    {userRole === 'admin' && (
+                      <button onClick={(event)=>{ event.stopPropagation(); deleteNotification(notif.id); }} className="w-9 h-9 shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-600 hover:text-white transition-all flex items-center justify-center ml-2" title="حذف الإشعار">
+                        <Trash2 size={14}/>
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {smartNotifications.length === 0 && <div className="text-center py-12 text-slate-500 text-sm">{notifView === 'action' ? '✅ لا توجد إجراءات مطلوبة الآن' : 'لا توجد إشعارات مطابقة'}</div>}
+            {smartNotifications.length > visibleNotificationsCount && <button type="button" onClick={() => setVisibleNotificationsCount(count => count + 20)} className="w-full rounded-2xl border border-slate-800 bg-slate-900 py-3 text-xs font-black text-orange-300 hover:bg-slate-800">عرض المزيد ({smartNotifications.length - visibleNotificationsCount})</button>}
+          </div>
         )}
 
 
         {/* تبويب الإحصائيات الذكية */}
-        {activeTab === 'feedback' && canEditDelete() &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <FeedbackSection
-              Ic={Ic}
-              feedbackOrders={feedbackOrders}
-              fetchNotifications={fetchNotifications}
-              loading={loading}
-              notifications={notifications}
-              showToast={showToast}
-            />
-          </React.Suspense>
+        {activeTab === 'feedback' && canEditDelete() && (
+          <div className="space-y-4">
+            <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 flex justify-between items-center">
+              <div>
+                <h2 className="text-xl font-black text-white"><Ic e="⭐" /> تقييمات العملاء</h2>
+                <p className="text-sm text-slate-400 mt-2">تظهر هنا التقييمات التي يرسلها العملاء من رابط التقييم بعد إتمام الخدمة.</p>
+              </div>
+              <button
+                onClick={() => { fetchNotifications(); showToast("🔄 جاري تحديث التقييمات...", "info"); }}
+                className="p-3 bg-slate-800 hover:bg-slate-700 text-orange-500 rounded-xl transition-all active:scale-95"
+                title="تحديث البيانات"
+              >
+                <RefreshCw size={20} className={loading ? 'animate-spin' : ''} />
+              </button>
+            </div>
+            {(() => {
+              const feedbackItems = notifications.filter((notification) => notification.action === 'تقييم عميل');
+              const orderKeyOf = (details: string) => ((details || '').match(/(MG-[A-Za-z0-9-]+)/) || [])[1] || '';
+              // تقييم واحد لكل أوردر: نفس الأوردر كان بيتقيّم أكتر من مرة فالمتوسط كان بيتحسب مكرر.
+              const latestByOrder = new Map<string, any>();
+              feedbackItems.forEach((item) => {
+                const key = orderKeyOf(item.details || '') || `notification-${item.id}`;
+                const previous = latestByOrder.get(key);
+                if (!previous || new Date(item.created_at).getTime() > new Date(previous.created_at).getTime()) latestByOrder.set(key, item);
+              });
+              const uniqueRatings = Array.from(latestByOrder.values());
+              const scores = uniqueRatings.map((notification) => Number((notification.details || '').match(/(\d+)\/5/)?.[1] || 0)).filter(Boolean);
+              const average = scores.length ? (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1) : '-';
+              return (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-yellow-400">{average}</div><div className="text-xs text-slate-400 mt-1">متوسط التقييم</div></div>
+                    <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-orange-400">{uniqueRatings.length}</div><div className="text-xs text-slate-400 mt-1">تقييمات (أوردر لكل تقييم)</div></div>
+                  </div>
+                  <div className="space-y-3">
+                    {[...uniqueRatings].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map((notification) => {
+                      const details = notification.details || '';
+                      const ratingMatch = details.match(/(\d+)\/5/);
+                      const orderValue = (details.match(/(?:لأوردر|الأوردر)\s*[:#]?\s*([^:|]+)/) || details.match(/(MG-[A-Za-z0-9-]+)/) || [])[1]?.trim() || '';
+                      const commentMatch = details.match(/التعليق:\s*([\s\S]*)$/);
+                      const ratingValue = ratingMatch?.[1] || '-';
+                      const commentValue = commentMatch?.[1]?.trim() || '';
+                      return (
+                        <div key={notification.id} className="bg-slate-900 rounded-2xl border border-slate-800 p-4">
+                          <div className="flex flex-wrap justify-between gap-2 items-start">
+                            <span className="flex items-center gap-2">
+                              <span className="text-yellow-400 font-black">{ratingValue} / 5 ⭐</span>
+                            </span>
+                            <span className="text-xs text-slate-500">{new Date(notification.created_at).toLocaleString('ar-EG')}</span>
+                          </div>
+                          {orderValue && <div className="text-xs text-orange-400 mt-2">رقم الأوردر: {orderValue}</div>}
+                          {orderValue && (
+                            <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-bold">
+                              <span className="rounded-full bg-slate-800 px-3 py-1 text-slate-200">العميل: {feedbackOrders[orderValue]?.customer_name || 'غير معروف'}</span>
+                              <span className="rounded-full bg-slate-800 px-3 py-1 text-orange-300">الفني: {feedbackOrders[orderValue]?.technician || 'غير محدد'}</span>
+                            </div>
+                          )}
+                          <div className="mt-3 rounded-xl bg-slate-800/70 border border-slate-700/70 p-3">
+                            <p className="text-[10px] text-slate-500 mb-1">تعليق العميل</p>
+                            <p className="text-slate-200 leading-7 break-words">{commentValue || 'لم يكتب العميل تعليقاً نصياً.'}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                    {uniqueRatings.length === 0 && <div className="text-center py-10 text-slate-400">لا توجد تقييمات عملاء حتى الآن.</div>}
+                  </div>
+                </>
+              );
+            })()}
+          </div>
         )}
 
-        {activeTab === 'analytics' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <AnalyticsSection
-              Ic={Ic}
-              archivedOrders={archivedOrders}
-              clearFilters={clearFilters}
-              isAdmin={isAdmin}
-              orders={orders}
-              sendExpenseWarning={sendExpenseWarning}
-              setActiveTab={setActiveTab}
-              setFilterDeviceType={setFilterDeviceType}
-              setFilterTechnician={setFilterTechnician}
-              setSearchTerm={setSearchTerm}
-              technicianExpenseStats={technicianExpenseStats}
-              technicians={technicians}
-            />
-          </React.Suspense>
+        {activeTab === 'analytics' && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {/* أفضل الفنيين */}
+              <div className="hidden bg-slate-900 p-6 rounded-[2rem] border border-slate-800 shadow-2xl" aria-hidden="true">
+                <h3 className="text-lg font-black text-white mb-6 flex items-center gap-3"><Users className="text-blue-500" /> أفضل الفنيين</h3>
+                <div className="space-y-4">
+                  <div className="max-h-[780px] overflow-y-auto space-y-4 pr-1">
+                  {technicianExpenseStats.map((t) => (
+	                      <button type="button" onClick={() => { clearFilters(); setFilterTechnician(t.name); setActiveTab('orders'); }} key={t.id || t.name} className={`w-full text-right flex flex-col gap-3 bg-slate-950/50 p-4 rounded-2xl border ${t.partsAlert || t.transportAlert || t.successAlert ? 'border-rose-500/50' : 'border-slate-800/50'} hover:border-blue-500/50 transition-all active:scale-[0.98] group`}>
+                        <div className="flex justify-between items-center">
+                          <div className="flex flex-col">
+                            <span className="text-sm font-bold text-white">{t.name}</span>
+                            {t.archived > 0 && <span className="text-[9px] text-rose-500 font-bold">⚠️ {t.archived} مهمل (أرشيف)</span>}
+                          </div>
+                          <span className="bg-blue-600/20 text-blue-400 px-3 py-1 rounded-full text-[10px] font-black">{t.completed} / {t.total} مكتمل</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                            <div className="bg-blue-500 h-full transition-all duration-1000" style={{ width: `${t.percentage}%` }}></div>
+                          </div>
+                          <span className="text-[10px] font-black text-slate-400">{t.percentage}%</span>
+                        </div>
+                        <div className="flex items-center justify-between gap-2 text-[9px] text-slate-500">
+                          <span>إجمالي الفواتير: <b className="text-slate-300">{t.totalInvoice.toLocaleString()} ج.م</b></span>
+                          <span>{t.total} أوردر</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 mt-1">
+                          <div className={`bg-slate-900/50 p-2 rounded-xl border ${t.partsAlert ? 'border-rose-500/60' : 'border-slate-800/30'} relative overflow-hidden`}>
+                            <div className="absolute bottom-0 left-0 h-0.5 bg-rose-500/30" style={{ width: `${t.partsPercent}%` }}></div>
+                            <div className="flex justify-between items-start">
+                              <p className="text-[8px] font-bold text-slate-500 mb-0.5"><Ic e="⚙️" /> قطع غيار</p>
+                              <span className={`text-[7px] font-black ${t.partsAlert ? 'text-rose-400' : 'text-rose-500/50'}`}>{t.partsPercent.toFixed(1)}%</span>
+                            </div>
+                            <p className="text-[10px] font-black text-rose-400">{t.totalParts.toLocaleString()} ج.م</p>
+                          </div>
+                          <div className={`bg-slate-900/50 p-2 rounded-xl border ${t.transportAlert ? 'border-amber-500/60' : 'border-slate-800/30'} relative overflow-hidden`}>
+                            <div className="absolute bottom-0 left-0 h-0.5 bg-amber-500/30" style={{ width: `${t.transportPercent}%` }}></div>
+                            <div className="flex justify-between items-start">
+                              <p className="text-[8px] font-bold text-slate-500 mb-0.5"><Ic e="🚗" /> مواصلات</p>
+                              <span className={`text-[7px] font-black ${t.transportAlert ? 'text-amber-300' : 'text-amber-500/50'}`}>{t.transportPercent.toFixed(1)}%</span>
+                            </div>
+                            <p className="text-[10px] font-black text-amber-400">{t.totalTransport.toLocaleString()} ج.م</p>
+                          </div>
+                        </div>
+                        {(t.partsAlert || t.transportAlert || t.successAlert) && (
+                          <div className="flex items-center justify-between gap-2 rounded-xl bg-rose-500/10 border border-rose-500/30 px-3 py-2">
+                            <div className="flex items-center gap-2 text-[9px] text-rose-300 font-bold">
+                              <AlertCircle size={14} />
+                              <span>{[
+                                t.partsAlert ? 'قطع الغيار أعلى من 40%' : '',
+                                t.transportAlert ? 'المواصلات أعلى من 15%' : '',
+                                t.successAlert ? `نسبة النجاح ${t.successRate}% (أقل من 70%)` : ''
+                              ].filter(Boolean).join('، ')}</span>
+                            </div>
+                            {isAdmin && <button onClick={(e) => { e.stopPropagation(); sendExpenseWarning(t); }} className="shrink-0 bg-rose-600 hover:bg-rose-700 text-white px-2 py-1.5 rounded-lg text-[9px] font-black flex items-center gap-1"><Send size={12} /> إرسال إنذار</button>}
+                          </div>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                  {technicians.length === 0 && <p className="text-center text-slate-500 py-4">لا يوجد فنيون مسجلون</p>}
+                </div>
+              </div>
+
+              {/* توزيع الأجهزة */}
+              <div className="bg-slate-900 p-6 rounded-[2rem] border border-slate-800 shadow-2xl">
+                <h3 className="text-lg font-black text-white mb-6 flex items-center gap-3"><Cpu className="text-orange-500" /> توزيع الأجهزة</h3>
+                <div className="space-y-4">
+                  {(() => {
+                    const allValidOrders = [...orders, ...archivedOrders];
+                    const total = allValidOrders.length;
+                    const counts = new Map<string, number>();
+                    allValidOrders.forEach(o => {
+                      const key = String(o?.device_type ?? '').trim();
+                      if (!key) return;
+                      counts.set(key, (counts.get(key) || 0) + 1);
+                    });
+                    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+                    const rows: Array<[string, number, boolean]> = sorted.slice(0, 8).map(([name, count]) => [name, count, false] as [string, number, boolean]);
+                    const rest = sorted.slice(8).reduce((sum, [, count]) => sum + count, 0);
+                    const withoutDevice = total - sorted.reduce((sum, [, count]) => sum + count, 0);
+                    if (rest > 0) rows.push(['أنواع تانية', rest, true]);
+                    if (withoutDevice > 0) rows.push(['بدون نوع مسجل', withoutDevice, true]);
+                    if (!rows.length) return <p className="text-center text-slate-500 py-4">لا توجد بيانات متاحة</p>;
+                    return rows.map(([device, count, noFilter]) => {
+                      const percentage = total > 0 ? (count / total) * 100 : 0;
+                      return (
+                        <button type="button" onClick={() => { clearFilters(); if (!noFilter) setFilterDeviceType(device); setActiveTab('orders'); }} key={device} className="w-full text-right space-y-2 group active:scale-[0.98] transition-all">
+                          <div className="flex justify-between text-xs font-bold group-hover:text-white transition-colors">
+                            <span className="text-slate-400 group-hover:text-slate-200">{device}</span>
+                            <span className="text-slate-200">{count} ({Math.round(percentage)}%)</span>
+                          </div>
+                          <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden border border-white/5">
+                            <div className="bg-orange-500 h-full transition-all duration-1000 shadow-[0_0_8px_rgba(249,115,22,0.4)]" style={{ width: `${percentage}%` }}></div>
+                          </div>
+                        </button>
+                      );
+                    });
+                  })()}
+                </div>
+              </div>
+
+              {/* أكثر الماركات عطلاً */}
+              <div className="bg-slate-900 p-6 rounded-[2rem] border border-slate-800 shadow-2xl">
+                <h3 className="text-lg font-black text-white mb-6 flex items-center gap-3"><Star className="text-yellow-500" /> أكثر الماركات عطلاً</h3>
+                <div className="flex flex-wrap gap-2">
+                  {(() => {
+                    const allValidOrders = [...orders, ...archivedOrders];
+                    const counts = new Map<string, number>();
+                    let withoutBrand = 0;
+                    allValidOrders.forEach(o => {
+                      const key = String(o?.brand ?? '').trim();
+                      if (!key) { withoutBrand += 1; return; }
+                      counts.set(key, (counts.get(key) || 0) + 1);
+                    });
+                    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+                    const rows: Array<[string, number, boolean]> = sorted.slice(0, 12).map(([name, count]) => [name, count, false] as [string, number, boolean]);
+                    const rest = sorted.slice(12).reduce((sum, [, count]) => sum + count, 0);
+                    if (rest > 0) rows.push(['ماركات تانية', rest, true]);
+                    if (withoutBrand > 0) rows.push(['بدون ماركة', withoutBrand, true]);
+                    if (!rows.length) return <p className="text-center text-slate-500 py-4">لا توجد بيانات متاحة</p>;
+                    return rows.map(([brand, count, noFilter]) => (
+                      <button type="button" onClick={() => { clearFilters(); if (!noFilter) setSearchTerm(brand); setActiveTab('orders'); }} key={brand} className="bg-slate-950/50 border border-slate-800 hover:border-yellow-500/50 px-4 py-3 rounded-2xl flex flex-col items-center min-w-[80px] flex-1 transition-all active:scale-95 group">
+                        <span className="text-[10px] text-slate-500 font-bold group-hover:text-yellow-500 transition-colors">{brand}</span>
+                        <span className="text-lg font-black text-white">{count}</span>
+                      </button>
+                    ));
+                  })()}
+                </div>
+              </div>
+            </div>
+          </div>
         )}
 
-        {activeTab === 'performance' && userRole !== 'viewer' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <PerformanceSection
-              TechnicianPerformanceAdmin={TechnicianPerformanceAdmin}
-              archivedOrders={archivedOrders}
-              clearFilters={clearFilters}
-              orders={orders}
-              setActiveTab={setActiveTab}
-              setFilterDelay={setFilterDelay}
-              setFilterStatus={setFilterStatus}
-              setFilterTechnician={setFilterTechnician}
-              setShowCompletedOrders={setShowCompletedOrders}
-              technicians={technicians}
-            />
-          </React.Suspense>
+        {activeTab === 'performance' && userRole !== 'viewer' && (
+          <TechnicianPerformanceAdmin 
+            orders={[...orders, ...archivedOrders]} 
+            technicians={technicians} 
+            onFilter={(type, value) => {
+              clearFilters();
+              if (type === 'status') {
+                if (value === 'completed') setShowCompletedOrders(true);
+                setFilterStatus(value);
+              } else if (type === 'technician') {
+                setFilterTechnician(value);
+              } else if (type === 'tech-status') {
+                if (value.status === 'completed') setShowCompletedOrders(true);
+                setFilterTechnician(value.tech);
+                setFilterStatus(value.status);
+              } else if (type === 'tech-delay') {
+                setFilterTechnician(value);
+                setFilterDelay('delayed');
+              }
+              setActiveTab('orders');
+            }}
+          />
         )}
-        {activeTab === 'permissions' && userRole === 'admin' &&(
-          <React.Suspense fallback={<SectionFallback />}>
-            <PermissionsSection
-              AdminPermissions={AdminPermissions}
-              deleteUserAccount={deleteUserAccount}
-              setEditingUserAccount={setEditingUserAccount}
-              setShowUserModal={setShowUserModal}
-              setUserForm={setUserForm}
-              syncTechniciansToUsers={syncTechniciansToUsers}
-              toggleUserAccountStatus={toggleUserAccountStatus}
-              userRole={userRole}
-              users={users}
-            />
-          </React.Suspense>
+        {activeTab === 'permissions' && userRole === 'admin' && (
+          <AdminPermissions
+            users={users}
+            canEdit={userRole === 'admin'}
+            onEdit={(u) => { setEditingUserAccount(u); setUserForm(u || { name: '', username: '', password: '', role: 'viewer', is_active: true }); setShowUserModal(true); }}
+            onDelete={deleteUserAccount}
+            onToggle={toggleUserAccountStatus}
+            onSync={syncTechniciansToUsers}
+          />
         )}
         <div className="mt-8 flex flex-col items-center gap-2">
           <div className="text-[10px] text-slate-500 opacity-20 mt-4">
@@ -5775,133 +6808,494 @@ ${trackingUrl}
         <ScrollButtons />
       </div>
 
-      {showManualPushModal && isAdmin &&(
-        <React.Suspense fallback={null}>
-          <ManualPushModal
-            manualPushMessage={manualPushMessage}
-            manualPushSending={manualPushSending}
-            manualPushTarget={manualPushTarget}
-            manualPushTitle={manualPushTitle}
-            setManualPushMessage={setManualPushMessage}
-            setManualPushTarget={setManualPushTarget}
-            setManualPushTitle={setManualPushTitle}
-            setShowManualPushModal={setShowManualPushModal}
-            technicians={technicians}
-          />
-        </React.Suspense>
+      {showManualPushModal && isAdmin && (
+        <div className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-lg rounded-3xl border border-blue-500/30 bg-slate-900 p-5 shadow-2xl">
+            <div className="mb-5 flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-black text-white">إرسال إشعار خارجي للفنيين</h3>
+                <p className="mt-1 text-xs text-slate-400">سيصل إلى الأجهزة المشتركة حتى إذا كان البرنامج مغلقًا.</p>
+              </div>
+              <button type="button" onClick={() => setShowManualPushModal(false)} className="rounded-xl p-2 text-slate-400 hover:bg-slate-800 hover:text-white" aria-label="إغلاق"><X size={20} /></button>
+            </div>
+            <div className="space-y-3">
+              <label className="block text-right text-xs font-black text-slate-300">المستلم
+                <select value={manualPushTarget} onChange={(e) => setManualPushTarget(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500">
+                  <option value="all">كل الفنيين المشتركين</option>
+                  {technicians.filter((tech: any) => tech.is_active !== false).map((tech: any) => <option key={tech.id} value={String(tech.id)}>{tech.name || `فني ${tech.id}`}</option>)}
+                </select>
+              </label>
+              <label className="block text-right text-xs font-black text-slate-300">عنوان الرسالة
+                <input value={manualPushTitle} onChange={(e) => setManualPushTitle(e.target.value)} maxLength={120} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500" />
+              </label>
+              <label className="block text-right text-xs font-black text-slate-300">نص الرسالة
+                <textarea value={manualPushMessage} onChange={(e) => setManualPushMessage(e.target.value)} maxLength={1000} rows={4} placeholder="اكتب الرسالة التي تريد إرسالها..." className="mt-1 w-full resize-none rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500" />
+              </label>
+              <div className="flex gap-2 pt-2">
+                <button type="button" onClick={() => setShowManualPushModal(false)} className="flex-1 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-black text-slate-300 hover:bg-slate-700">إلغاء</button>
+                <button type="button" disabled={manualPushSending} onClick={() => { void handleManualPushSend(); }} className="flex-1 rounded-xl bg-blue-600 px-4 py-3 text-sm font-black text-white shadow-lg shadow-blue-900/30 hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-50">{manualPushSending ? 'جاري الإرسال...' : 'إرسال الإشعار'}</button>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
-      {showReturnModal && selectedOrderForReturn &&(
-        <React.Suspense fallback={null}>
-          <ReturnModal
-            handleReturnOrder={handleReturnOrder}
-            isSubmitting={isSubmitting}
-            returnReason={returnReason}
-            selectedOrderForReturn={selectedOrderForReturn}
-            setReturnReason={setReturnReason}
-            setShowReturnModal={setShowReturnModal}
-          />
-        </React.Suspense>
+      {showReturnModal && selectedOrderForReturn && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4 backdrop-blur-sm">
+          <div className="bg-slate-900 border-2 border-rose-500/30 rounded-2xl p-6 w-full max-w-md shadow-2xl shadow-rose-900/20">
+            <div className="flex items-center gap-3 mb-4 text-rose-400">
+              <RotateCcw size={24} />
+              <h3 className="text-xl font-black">إعادة الأوردر كمرتجع</h3>
+            </div>
+            <p className="text-sm text-slate-400 mb-4 leading-relaxed">سيتم إرجاع الأوردر للفني <strong className="text-white">{selectedOrderForReturn.technician}</strong> وتنبيهه بوجود مشكلة صيانة. يرجى كتابة التحذير أو سبب الإرجاع:</p>
+            <textarea
+              rows={4}
+              value={returnReason}
+              onChange={(e) => setReturnReason(e.target.value)}
+              placeholder="مثلاً: الجهاز لا يبرد جيداً، العميل يشتكي من صوت عالي..."
+              className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm outline-none focus:border-rose-500 transition-all mb-4"
+              required
+            />
+            <div className="flex gap-3">
+              <button
+                onClick={handleReturnOrder}
+                disabled={isSubmitting || !returnReason.trim()}
+                className="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl transition-all active:scale-95 disabled:opacity-50"
+              >
+                {isSubmitting ? 'جاري الإرسال...' : 'إرسال للفني ⚠️'}
+              </button>
+              <button
+                onClick={() => { setShowReturnModal(false); setReturnReason(""); }}
+                className="flex-1 bg-slate-800 text-slate-300 font-bold py-3 rounded-xl hover:bg-slate-700 transition-all"
+              >
+                إلغاء
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
-      {showOrderModal && canEditDelete() &&(
-        <React.Suspense fallback={null}>
-          <OrderFormModal
-            Ic={Ic}
-            OPERATION_STAGES={OPERATION_STAGES}
-            additionalPhones={additionalPhones}
-            customBrand={customBrand}
-            customDevice={customDevice}
-            customerLookupLoading={customerLookupLoading}
-            editingOrder={editingOrder}
-            followUpForm={followUpForm}
-            formData={formData}
-            formStep={formStep}
-            handleFormChange={handleFormChange}
-            isOtherBrand={isOtherBrand}
-            isOtherDevice={isOtherDevice}
-            isSubmitting={isSubmitting}
-            managerWarrantyReason={managerWarrantyReason}
-            orderModalScrollRef={orderModalScrollRef}
-            orders={orders}
-            previousCustomer={previousCustomer}
-            saveOrder={saveOrder}
-            setAdditionalPhones={setAdditionalPhones}
-            setCustomBrand={setCustomBrand}
-            setCustomDevice={setCustomDevice}
-            setFollowUpForm={setFollowUpForm}
-            setFormData={setFormData}
-            setFormStep={setFormStep}
-            setManagerWarrantyReason={setManagerWarrantyReason}
-            setShowOrderModal={setShowOrderModal}
-            showToast={showToast}
-            technicians={technicians}
-          />
-        </React.Suspense>
+      {showOrderModal && canEditDelete() && (
+        <div className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-3 sm:p-4 overflow-y-auto">
+          <div ref={orderModalScrollRef} id="order-edit-modal-scroll" className="bg-slate-900 rounded-2xl p-4 sm:p-6 w-full max-w-2xl max-h-[calc(100vh-1.5rem)] overflow-y-auto shadow-xl">
+            <div className="flex justify-between mb-4 sticky top-0 bg-slate-900/95 backdrop-blur-sm z-10 pb-3 border-b border-slate-800"><h3 className="text-xl font-bold text-white">{editingOrder ? 'تعديل أوردر' : 'أوردر جديد'}</h3><button type="button" onClick={() => setShowOrderModal(false)} className="text-slate-400 hover:text-white" aria-label="إغلاق نافذة الأوردر"><X size={20} /></button></div>
+            {/* Step Indicator */}
+            <div className="flex items-center justify-between mb-6 px-2">
+              {[1, 2, 3].map((step) => (
+                <React.Fragment key={step}>
+                  <div className="flex flex-col items-center gap-1.5 relative z-10">
+                    <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs transition-all ${formStep >= step ? 'bg-orange-600 text-white shadow-lg shadow-orange-900/40' : 'bg-slate-800 text-slate-500 border border-slate-700'}`}>
+                      {formStep > step ? <Check size={14} /> : step}
+                    </div>
+                    <span className={`text-[9px] font-black uppercase tracking-tighter ${formStep >= step ? 'text-orange-400' : 'text-slate-600'}`}>
+                      {step === 1 ? 'العميل' : step === 2 ? 'الجهاز' : 'التكليف'}
+                    </span>
+                  </div>
+                  {step < 3 && <div className={`flex-1 h-0.5 mx-2 rounded-full transition-all ${formStep > step ? 'bg-orange-600' : 'bg-slate-800'}`}></div>}
+                </React.Fragment>
+              ))}
+            </div>
+
+            <div className="space-y-5">
+              <form id="order-main-form" onSubmit={(e) => { e.preventDefault(); if (formStep === 3) saveOrder(e); }} className="space-y-5">
+                {/* Step 1: Customer Details */}
+                {formStep === 1 && (
+                  <div className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
+                    <div className="bg-slate-800/40 p-4 rounded-2xl border border-white/5 space-y-4">
+                      <div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">مصدر الأوردر <span className="font-bold text-slate-600">(اختياري)</span></label>
+                        <select value={String((formData as any).source || 'غير معروف')} onChange={e => handleFormChange('source' as any, e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold focus:border-orange-500 outline-none transition-colors">
+                          {ORDER_SOURCES.map((source) => <option key={source} value={source}>{source}</option>)}
+                        </select>
+                        <p className="mt-1 text-[10px] font-bold text-slate-500">بيتسجل أوتوماتيك لو العميل جه من إعلان أو خريطة، وتقدر تعدّله.</p>
+                      </div>
+                      <label className="flex items-start gap-2 rounded-xl border border-slate-800 bg-slate-950/40 p-3 text-[11px] font-bold text-slate-300">
+                        <input type="checkbox" checked={Boolean((formData as any).contact_released)} onChange={e => handleFormChange('contact_released' as any, e.target.checked)} className="mt-0.5" />
+                        <span>السماح للفني بالتواصل مع العميل في الأوردر المرتجع<span className="block text-[10px] font-bold text-slate-500">مقفول افتراضيًا — الفني بيشوف رقم الأوردر والتاريخ بس.</span></span>
+                      </label>
+                      <div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">رقم الهاتف</label>
+                        <div className="relative">
+                          <input type="tel" value={formData.phone || ''} onChange={e => handleFormChange('phone', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold focus:border-orange-500 outline-none transition-colors" placeholder="01xxxxxxxxx" required />
+                          {customerLookupLoading && <div className="absolute left-3 top-3"><RefreshCw size={16} className="animate-spin text-orange-500" /></div>}
+                        </div>
+                        <div className="mt-2 space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[10px] font-black text-slate-500">أرقام بديلة للعميل <span className="font-bold text-slate-600">(اختياري)</span></span>
+                            {additionalPhones.length < 2 && <button type="button" onClick={() => setAdditionalPhones((current) => [...current, ''])} className="inline-flex items-center gap-1 text-[10px] font-black text-orange-400 hover:text-orange-300"><Plus size={13} /> إضافة رقم</button>}
+                          </div>
+                          {additionalPhones.map((phone, index) => <div key={`admin-additional-phone-${index}`} className="flex items-center gap-2">
+                            <Phone size={13} className="shrink-0 text-slate-500" />
+                            <input type="tel" value={phone} onChange={(event) => setAdditionalPhones((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} className="min-w-0 flex-1 rounded-xl border border-slate-800 bg-slate-950/50 p-2.5 text-sm font-bold text-white outline-none transition-colors focus:border-orange-500" placeholder={`رقم بديل ${index + 1}`} aria-label={`رقم هاتف بديل ${index + 1}`} />
+                            <button type="button" onClick={() => setAdditionalPhones((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/10" aria-label="حذف الرقم البديل"><Trash2 size={14} /></button>
+                          </div>)}
+                        </div>
+                        {previousCustomer && (
+                          <div className="mt-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 flex items-center justify-between gap-3 animate-in zoom-in-95">
+                            <div className="min-w-0">
+                              <p className="text-[10px] font-black text-emerald-300">✨ عميل سابق: {previousCustomer.customer_name}</p>
+                              <p className="text-[9px] text-emerald-400/80 truncate">{previousCustomer.address}</p>
+                            </div>
+                            <button type="button" onClick={() => setFormData(c => ({ ...c, customer_name: previousCustomer.customer_name || c.customer_name, address: previousCustomer.address || c.address }))} className="shrink-0 bg-emerald-600 text-white px-2 py-1 rounded-lg text-[9px] font-black">استخدام</button>
+                          </div>
+                        )}
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">اسم العميل</label>
+                        <input type="text" value={formData.customer_name || ''} onChange={e => handleFormChange('customer_name', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold focus:border-orange-500 outline-none transition-colors" placeholder="الاسم بالكامل" required />
+                      </div>
+                      <div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">العنوان</label>
+                        <div className="relative">
+                          <textarea rows={2} value={formData.address || ''} onChange={e => handleFormChange('address', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold focus:border-orange-500 outline-none transition-colors" placeholder="العنوان بالتفصيل" />
+                          <MapPin size={16} className="absolute left-3 top-3 text-slate-600" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 2: Device & Problem */}
+                {formStep === 2 && (
+                  <div className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
+                    <div className="bg-slate-800/40 p-4 rounded-2xl border border-white/5 space-y-4">
+                      <div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase mb-3 block">نوع الجهاز</label>
+                        <div className="grid grid-cols-3 gap-2">
+                          {DEVICE_TYPES.map(d => (
+                            <button
+                              key={d}
+                              type="button"
+                              onClick={() => handleFormChange('device_type', d)}
+                              className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${formData.device_type === d ? 'bg-orange-600 border-orange-500 text-white shadow-lg' : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-600'}`}
+                            >
+                              <span className="text-xl">{DEVICE_ICONS[d] || '⚙️'}</span>
+                              <span className="text-[9px] font-black">{d}</span>
+                            </button>
+                          ))}
+                          <button
+                            type="button"
+                            onClick={() => handleFormChange('device_type', 'other')}
+                            className={`p-3 rounded-xl border flex flex-col items-center gap-1.5 transition-all ${isOtherDevice ? 'bg-orange-600 border-orange-500 text-white shadow-lg' : 'bg-slate-950/40 border-slate-800 text-slate-400 hover:border-slate-600'}`}
+                          >
+                            <span className="text-xl"><Ic e="✨" /></span>
+                            <span className="text-[9px] font-black">أخرى</span>
+                          </button>
+                        </div>
+                        {isOtherDevice && <input type="text" placeholder="اكتب نوع الجهاز هنا..." value={customDevice} onChange={e => setCustomDevice(e.target.value)} className="w-full bg-slate-950/50 border border-orange-500/30 rounded-xl p-3 mt-3 text-white font-bold outline-none" required />}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">الماركة</label>
+                          <select value={formData.brand} onChange={e => handleFormChange('brand', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500 transition-colors">
+                            <option value="">اختر الماركة</option>
+                            {BRAND_OPTIONS.map(b => <option key={b} value={b}>{b}</option>)}
+                            <option value="other">أخرى</option>
+                          </select>
+                        </div>
+                        {isOtherBrand && <div className="self-end"><input type="text" placeholder="ماركة مخصصة" value={customBrand} onChange={e => setCustomBrand(e.target.value)} className="w-full bg-slate-950/50 border border-orange-500/30 rounded-xl p-3 text-white font-bold outline-none" required /></div>}
+                      </div>
+
+                      <div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">وصف المشكلة</label>
+                        <textarea rows={3} value={formData.problem_description || ''} onChange={e => handleFormChange('problem_description', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold focus:border-orange-500 outline-none transition-colors" placeholder="ما هي مشكلة الجهاز؟" />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Step 3: Assignment & Financials */}
+                {formStep === 3 && (
+                  <div className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
+                    <div className="bg-slate-800/40 p-4 rounded-2xl border border-white/5 space-y-4">
+                      <div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">الفني المسؤول</label>
+                        <div className="relative">
+                          <select value={formData.technician} onChange={e => handleFormChange('technician', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500 transition-colors appearance-none">
+                            <option value="">لم يتم التعيين بعد</option>
+                            {technicians.map(t => <option key={t.id} value={t.name}>{t.name}</option>)}
+                          </select>
+                          <Users size={16} className="absolute left-3 top-3.5 text-slate-600 pointer-events-none" />
+                        </div>
+                      </div>
+
+                      <div className="follow-up-editor rounded-2xl border border-orange-500/20 bg-orange-500/5 p-3 space-y-2">
+                        <div className="flex items-center justify-between gap-2"><div><h4 className="text-xs font-black text-orange-200">تنظيم المتابعة</h4><p className="mt-1 text-[10px] font-bold text-slate-500">حدد الخطوة التالية حتى لا يتوقف الأوردر بلا مسؤولية</p></div><span className="rounded-full bg-slate-900 px-2 py-1 text-[9px] font-black text-slate-500">إلزامي للمتابعة</span></div>
+                        <label className="block text-[11px] font-black text-slate-500 uppercase">1. المرحلة الحالية — الإجراء التالي يظهر تلقائيًا<select value={followUpForm.stage} onChange={e => { const stage = OPERATION_STAGES.find(item => item.value === e.target.value); setFollowUpForm({ ...followUpForm, stage: e.target.value, nextAction: stage?.nextAction || '' }); }} className="mt-1 w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500"><option value="">اختر مرحلة واحدة</option>{OPERATION_STAGES.map(stage => <option key={stage.value} value={stage.value}>{stage.label} ← {stage.nextAction}</option>)}</select></label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <label className="text-[11px] font-black text-slate-500 uppercase">موعد المتابعة القادم<input type="date" value={followUpForm.followUpDate} onChange={e => setFollowUpForm({ ...followUpForm, followUpDate: e.target.value })} className="mt-1 w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500" /></label>
+                          <label className="text-[11px] font-black text-slate-500 uppercase">مسؤول المتابعة<input value={followUpForm.owner} onChange={e => setFollowUpForm({ ...followUpForm, owner: e.target.value })} placeholder="المدير أو اسم الفني" className="mt-1 w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500" /></label>
+                        </div>
+                        <label className="text-[11px] font-black text-slate-500 uppercase block">سبب التعطيل إن وجد<textarea rows={2} value={followUpForm.blocker} onChange={e => setFollowUpForm({ ...followUpForm, blocker: e.target.value })} placeholder="مثال: في انتظار قطعة أو عدم رد العميل" className="mt-1 w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500" /></label>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">إجمالي المبلغ</label>
+                          <div className="relative">
+                            <input type="number" value={formData.total_amount || 0} onChange={e => handleFormChange('total_amount', parseFloat(e.target.value) || 0)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-emerald-500 transition-colors" />
+                            <span className="absolute left-3 top-3 text-[10px] font-black text-slate-600">ج.م</span>
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">الحالة</label>
+                          <select value={formData.status} onChange={e => handleFormChange('status', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500 transition-colors">
+                            <option value="pending">معلق</option>
+                            <option value="in-progress">قيد التنفيذ</option>
+                            <option value="inspected">تم الكشف</option>
+                            <option value="completed">مكتمل</option>
+                            <option value="cancelled">ملغي</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      {/* v3.9.2: Financial fields now universal for all orders */}
+                      <div className="pt-4 border-t border-white/5 space-y-4">
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">ثمن قطع الغيار</label>
+                            <div className="relative">
+                              <input type="number" value={formData.parts_cost || 0} onChange={e => handleFormChange('parts_cost', parseFloat(e.target.value) || 0)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500 transition-colors" />
+                              <span className="absolute left-3 top-3 text-[10px] font-black text-slate-600">ج.م</span>
+                            </div>
+                          </div>
+                          <div>
+                            <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">المواصلات</label>
+                            <div className="relative">
+                              <input type="number" value={formData.transport_cost || 0} onChange={e => handleFormChange('transport_cost', parseFloat(e.target.value) || 0)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500 transition-colors" />
+                              <span className="absolute left-3 top-3 text-[10px] font-black text-slate-600">ج.م</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-4">
+                          <label className="flex items-center gap-2 text-xs font-black text-slate-300 cursor-pointer"><input type="checkbox" checked={formData.is_paid} onChange={e => handleFormChange('is_paid', e.target.checked)} className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-emerald-600" /> تم التحصيل</label>
+                          <label className="flex items-center gap-2 text-xs font-black text-slate-300 cursor-pointer"><input type="checkbox" checked={formData.invoice_approved} onChange={e => handleFormChange('invoice_approved', e.target.checked)} className="w-4 h-4 rounded border-slate-700 bg-slate-900 text-blue-600" /> اعتماد الفاتورة</label>
+                        </div>
+
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">فترة الضمان</label>
+                            <div className="flex flex-wrap gap-1.5">
+                              {WARRANTY_PRESETS.map(preset => (
+                                <button key={preset.value} type="button" onClick={() => handleFormChange('warranty_period', preset.value)} className={`rounded-full border px-2.5 py-1 text-[10px] font-black transition ${(formData.warranty_period || '') === preset.value ? 'border-orange-400 bg-orange-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-orange-400'}`}>{preset.label}</button>
+                              ))}
+                              <button type="button" onClick={() => handleFormChange('warranty_period', NO_WARRANTY_VALUE)} className={`rounded-full border px-2.5 py-1 text-[10px] font-black transition ${(formData.warranty_period || '') === NO_WARRANTY_VALUE ? 'border-rose-400 bg-rose-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-400'}`}>بدون ضمان</button>
+                            </div>
+                            <input value={formData.warranty_period || ''} onChange={e => handleFormChange('warranty_period', e.target.value)} placeholder="أو اكتب المدة بنفسك، مثال: 18 شهر" className="mt-2 w-full bg-slate-950/50 border border-slate-800 rounded-xl p-2.5 text-[11px] text-white font-bold outline-none focus:border-orange-500" />
+                            {String(formData.warranty_period || '').includes('بدون') && (
+                              <div className="mt-2 rounded-xl border border-rose-500/40 bg-rose-500/10 p-2">
+                                <p className="text-[10px] font-black text-rose-200">سبب بدون ضمان (بيظهر في التقارير)</p>
+                                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                  {NO_WARRANTY_REASON_PRESETS.map(reason => (
+                                    <button key={reason} type="button" onClick={() => setManagerWarrantyReason(reason)} className={`rounded-full border px-2 py-0.5 text-[9px] font-black transition ${managerWarrantyReason === reason ? 'border-rose-300 bg-rose-600 text-white' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-rose-400'}`}>{reason}</button>
+                                  ))}
+                                </div>
+                                <input value={managerWarrantyReason} onChange={e => setManagerWarrantyReason(e.target.value)} placeholder="أو اكتب سبب قصير" className="mt-1.5 w-full bg-slate-950/50 border border-slate-800 rounded-lg p-2 text-[10px] text-white font-bold outline-none" />
+                              </div>
+                            )}
+                          </div>
+                          <div>
+                            <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">تاريخ الفاتورة</label>
+                            <input type="date" value={formData.invoice_date || new Date().toISOString().split('T')[0]} onChange={e => handleFormChange('invoice_date', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-[11px] text-white font-bold outline-none" />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">قطع الغيار المستخدمة (للفاتورة)</label>
+                          <textarea rows={2} value={formData.parts_used || ''} onChange={e => handleFormChange('parts_used', e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-[11px] text-white font-bold outline-none" placeholder="مثلاً: طلمبة طرد، سير موتور..." />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </form>
+
+              {/* Navigation Buttons (v3.9.2: Moved outside form to prevent accidental submission) */}
+              <div className="flex gap-3 pt-4 sticky bottom-0 bg-slate-900 py-3 border-t border-slate-800">
+                {formStep > 1 && (
+                  <button type="button" onClick={() => setFormStep(s => s - 1)} className="flex-1 h-12 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl font-black text-xs transition-all flex items-center justify-center gap-2 active:scale-95">
+                    <ChevronRight size={18} /> السابق
+                  </button>
+                )}
+                
+                {formStep < 3 ? (
+                  <button 
+                    type="button" 
+                    onClick={() => {
+                      if (formStep === 1 && (!formData.customer_name || !formData.phone)) return showToast("يرجى إكمال بيانات العميل", "error");
+                      setFormStep(s => s + 1);
+                    }} 
+                    className="flex-[2] h-12 bg-orange-600 hover:bg-orange-500 text-white rounded-2xl font-black text-xs shadow-lg shadow-orange-900/20 transition-all flex items-center justify-center gap-2 active:scale-95"
+                  >
+                    التالي <ChevronLeft size={18} />
+                  </button>
+                ) : (
+                  <button 
+                    type="button"
+                    onClick={() => {
+                      const form = document.getElementById('order-main-form') as HTMLFormElement;
+                      if (form) form.requestSubmit();
+                    }}
+                    disabled={isSubmitting} 
+                    className="flex-[2] h-12 bg-emerald-600 hover:bg-emerald-500 text-white rounded-2xl font-black text-xs shadow-lg shadow-emerald-900/20 transition-all flex items-center justify-center gap-2 active:scale-95"
+                  >
+                    {isSubmitting ? <RefreshCw size={18} className="animate-spin" /> : <Check size={18} />}
+                    {editingOrder ? 'حفظ التعديلات' : 'تأكيد وحفظ الأوردر'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
       )}
 
-      {showTechModal && canEditDelete() &&(
-        <React.Suspense fallback={null}>
-          <TechModal
-            editingTech={editingTech}
-            saveTechnician={saveTechnician}
-            setTechForm={setTechForm}
-            techForm={techForm}
-          />
-        </React.Suspense>
+      {showTechModal && canEditDelete() && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold text-white mb-4">{editingTech ? 'تعديل فني' : 'فني جديد'}</h3>
+            <form onSubmit={saveTechnician} className="space-y-4">
+              <input type="text" placeholder="الاسم" value={techForm.name} onChange={e => setTechForm({...techForm, name: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
+              <input type="text" placeholder="رقم الهاتف" value={techForm.phone} onChange={e => setTechForm({...techForm, phone: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" />
+              <input type="text" placeholder="التخصص" value={techForm.specialization} onChange={e => setTechForm({...techForm, specialization: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" />
+              <input type="text" placeholder="اسم المستخدم" value={techForm.username} onChange={e => setTechForm({...techForm, username: e.target.value})} readOnly={!!editingTech} title={editingTech ? "اسم المستخدم هو هوية الدخول ولا يمكن تغييره" : ""} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" />
+              <input type="password" placeholder={editingTech ? 'كلمة المرور (اتركها فارغة بدون تغيير)' : 'كلمة المرور'} value={techForm.password} onChange={e => setTechForm({...techForm, password: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required={!editingTech} />
+              <input type="number" placeholder="نسبة الفني (%)" value={techForm.profit_percentage} onChange={e => setTechForm({...techForm, profit_percentage: parseInt(e.target.value)})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" />
+              <label className="flex items-center gap-2 text-slate-300"><input type="checkbox" checked={techForm.is_active} onChange={e => setTechForm({...techForm, is_active: e.target.checked})} /> نشط</label>
+              <button type="submit" className="w-full bg-orange-600 text-white py-2 rounded-lg font-bold">حفظ</button>
+            </form>
+          </div>
+        </div>
       )}
 
-      {showPartnerModal && canEditDelete() &&(
-        <React.Suspense fallback={null}>
-          <PartnerModal
-            addNotification={addNotification}
-            canManagePartners={canManagePartners}
-            editingPartner={editingPartner}
-            fetchAPI={fetchAPI}
-            fetchPartners={fetchPartners}
-            partnerForm={partnerForm}
-            partners={partners}
-            setEditingPartner={setEditingPartner}
-            setPartnerForm={setPartnerForm}
-            setShowPartnerModal={setShowPartnerModal}
-            showToast={showToast}
-          />
-        </React.Suspense>
+      {showPartnerModal && canEditDelete() && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold text-white mb-4">{editingPartner ? 'تعديل شريك' : 'إضافة شريك'}</h3>
+            <form onSubmit={async (e) => {
+              e.preventDefault();
+              if (!canManagePartners) return showToast("مدير العمليات لا يملك صلاحية تعديل الشركاء", "error");
+              try {
+                if (editingPartner) await fetchAPI(`partners?id=eq.${editingPartner.id}`, { method: 'PATCH', body: JSON.stringify(partnerForm) });
+                else await fetchAPI('partners', { method: 'POST', body: JSON.stringify(partnerForm) });
+                await addNotification(editingPartner ? 'تعديل شريك' : 'إضافة شريك', `تم ${editingPartner ? 'تعديل' : 'إضافة'} الشريك ${partnerForm.name}`);
+                setShowPartnerModal(false); setEditingPartner(null); setPartnerForm({ name: '', share_percentage: 0, phone: '', is_active: true });
+                fetchPartners();
+              } catch (err) { console.error(err); }
+            }} className="space-y-4">
+              <input type="text" placeholder="اسم الشريك" value={partnerForm.name} onChange={e => setPartnerForm({...partnerForm, name: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
+              <input type="number" placeholder="نسبة الربح (%)" value={partnerForm.share_percentage} onChange={e => setPartnerForm({...partnerForm, share_percentage: parseFloat(e.target.value)})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
+              <input type="text" placeholder="رقم الهاتف" value={partnerForm.phone} onChange={e => setPartnerForm({...partnerForm, phone: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" />
+              <label className="flex items-center gap-2 text-slate-300"><input type="checkbox" checked={partnerForm.is_active} onChange={e => setPartnerForm({...partnerForm, is_active: e.target.checked})} /> نشط</label>
+              <button type="submit" className="w-full bg-orange-600 text-white py-2 rounded-lg font-bold">حفظ</button>
+            </form>
+          </div>
+        </div>
       )}
 
-      {showCashModal && canEditDelete() &&(
-        <React.Suspense fallback={null}>
-          <CashModal
-            EXPENSE_CATEGORIES={EXPENSE_CATEGORIES}
-            addCashEntry={addCashEntry}
-            cashForm={cashForm}
-            editingCash={editingCash}
-            setCashForm={setCashForm}
-          />
-        </React.Suspense>
-      )}
-      {showSettleModal && selectedOrder && canEditDelete() &&(
-        <React.Suspense fallback={null}>
-          <SettleModal
-            handleSettleChange={handleSettleChange}
-            selectedOrder={selectedOrder}
-            settleForm={settleForm}
-            submitSettlement={submitSettlement}
-            technicians={technicians}
-          />
-        </React.Suspense>
+      {showCashModal && canEditDelete() && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold text-white mb-4">{editingCash ? 'تعديل حركة' : 'إضافة حركة'}</h3>
+            <form onSubmit={addCashEntry} className="space-y-4">
+              <select value={cashForm.type} onChange={e => setCashForm({...cashForm, type: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"><option value="income">💰 دخل</option><option value="expense">💸 مصروف</option></select>
+              {cashForm.type === 'expense' && (
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-slate-400">نوع المصروف <span className="text-rose-400">*</span></label>
+                  <select value={cashForm.category || ''} onChange={e => setCashForm({...cashForm, category: e.target.value})} required className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
+                    <option value="">— اختر نوع المصروف —</option>
+                    {EXPENSE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+                  </select>
+                </div>
+              )}
+              <input type="number" placeholder="المبلغ" value={cashForm.amount} onChange={e => setCashForm({...cashForm, amount: parseFloat(e.target.value)})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
+              <input type="text" placeholder="الوصف" value={cashForm.description} onChange={e => setCashForm({...cashForm, description: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
+              <input type="date" value={cashForm.date} onChange={e => setCashForm({...cashForm, date: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" required />
+              <button type="submit" className="w-full bg-orange-600 text-white py-2 rounded-lg font-bold">حفظ</button>
+            </form>
+          </div>
+        </div>
       )}
 
-      {showUserModal && userRole === 'admin' &&(
-        <React.Suspense fallback={null}>
-          <UserModal
-            editingUserAccount={editingUserAccount}
-            saveUserAccount={saveUserAccount}
-            setShowUserModal={setShowUserModal}
-            setUserForm={setUserForm}
-            userForm={userForm}
-          />
-        </React.Suspense>
+      {closeTechPicker && canEditDelete() && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4" dir="rtl">
+          <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md border border-orange-500/30">
+            <h3 className="text-xl font-bold text-white mb-2">اختر الفني</h3>
+            <p className="text-sm text-slate-400 mb-4">لا يمكن إغلاق الأوردر بدون فني. اختر الفني ليكتمل الإغلاق ويُحسب نصيبه من نسبته.</p>
+            <select value={closeTechChoice} onChange={(e) => setCloseTechChoice(e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white font-bold outline-none focus:border-orange-500">
+              <option value="">— اختر الفني —</option>
+              {technicians.filter((t: any) => t.is_active !== false && String(t.name || '').trim()).map((t: any) => (
+                <option key={t.id} value={t.name}>{t.name} ({t.profit_percentage ?? 50}%)</option>
+              ))}
+            </select>
+            <div className="flex gap-3 mt-5">
+              <button type="button" onClick={confirmCloseTechPicker} disabled={!closeTechChoice} className="flex-1 bg-orange-600 disabled:opacity-40 text-white font-black py-3 rounded-xl">تأكيد وإغلاق الأوردر</button>
+              <button type="button" onClick={() => { setCloseTechPicker(null); setCloseTechChoice(''); }} className="flex-1 bg-slate-800 text-slate-300 font-bold py-3 rounded-xl">إلغاء</button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showSettleModal && selectedOrder && canEditDelete() && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+          <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
+            <h3 className="text-xl font-bold text-white mb-4">تصفية الأوردر</h3>
+            <div className="space-y-4">
+              <div><label className="text-sm text-slate-400">المبلغ الإجمالي</label><input type="number" value={settleForm.total_amount} onChange={(e) => handleSettleChange('total_amount', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="text-sm text-slate-400">قطع غيار</label><input type="number" value={settleForm.parts_cost} onChange={(e) => handleSettleChange('parts_cost', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="text-sm text-slate-400">مواصلات</label><input type="number" value={settleForm.transport_cost} onChange={(e) => handleSettleChange('transport_cost', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div className="bg-slate-800 p-3 rounded-lg space-y-2">
+                <div className="flex justify-between"><span className="text-slate-400">الصافي:</span><span className="text-white font-bold">{settleForm.net_amount} ج.م</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">نصيب الفني ({technicians.find(t => t.name === selectedOrder?.technician)?.profit_percentage ?? 50}%):</span><span className="text-green-400 font-bold">{settleForm.technician_share} ج.م</span></div>
+                <div className="flex justify-between"><span className="text-slate-400">نصيب الشركة:</span><span className="text-orange-400 font-bold">{settleForm.company_share} ج.م</span></div>
+              </div>
+              <button onClick={() => { if (!window.confirm(`مراجعة نهائية لتحصيل ${Number(settleForm.total_amount || 0).toLocaleString('ar-EG')} ج.م من الأوردر ${selectedOrder.order_number}؟`)) return; void submitSettlement(); }} className="w-full bg-orange-600 hover:bg-orange-700 text-white py-2 rounded-lg font-bold">تأكيد التصفية بعد المراجعة</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showUserModal && userRole === 'admin' && (
+        <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[200] p-4">
+          <div className="bg-slate-900 border border-slate-800 rounded-[2rem] p-8 w-full max-w-md shadow-2xl animate-in zoom-in-95 duration-300">
+            <div className="flex justify-between items-center mb-6">
+              <h3 className="text-xl font-black text-white flex items-center gap-2">
+                <UserPlus className="text-orange-500" /> {editingUserAccount ? 'تعديل بيانات مستخدم' : 'إضافة مستخدم جديد'}
+              </h3>
+              <button onClick={() => setShowUserModal(false)} className="text-slate-500 hover:text-white"><X size={20} /></button>
+            </div>
+            <form onSubmit={saveUserAccount} className="space-y-4">
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mr-2">الاسم الكامل</label>
+                <input type="text" value={userForm.name} onChange={e => setUserForm({...userForm, name: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-orange-500 transition-all" placeholder="مثلاً: أحمد محمد" required />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mr-2">اسم المستخدم (للدخول)</label>
+                <input type="text" value={userForm.username} onChange={e => setUserForm({...userForm, username: e.target.value})} readOnly={!!editingUserAccount} title={editingUserAccount ? "اسم المستخدم هو هوية الدخول ولا يمكن تغييره" : ""} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-orange-500 transition-all" placeholder="username" required />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mr-2">كلمة المرور</label>
+                <input type="text" value={userForm.password} onChange={e => setUserForm({...userForm, password: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-orange-500 transition-all" placeholder={editingUserAccount ? 'اتركها فارغة بدون تغيير' : '123456'} required={!editingUserAccount} />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest mr-2">الصلاحية (الدور)</label>
+                <select value={userForm.role} onChange={e => setUserForm({...userForm, role: e.target.value})} className="w-full bg-slate-800 border border-slate-700 rounded-xl px-4 py-3 text-white outline-none focus:border-orange-500 transition-all">
+                  <option value="admin">مدير عام (صلاحيات كاملة)</option>
+                  <option value="manager">مدير فرع (تعديل وتحصيل)</option>
+                  <option value="data-entry">مدخل بيانات (إضافة فقط)</option>
+                  <option value="tech">فني (يفتح برنامج الفنيين)</option>
+                  <option value="viewer">مشاهد (رؤية فقط)</option>
+                </select>
+              </div>
+              <div className="flex items-center gap-2 py-2">
+                <input type="checkbox" id="user_active" checked={userForm.is_active} onChange={e => setUserForm({...userForm, is_active: e.target.checked})} className="w-4 h-4 rounded bg-slate-800 border-slate-700 text-orange-600 focus:ring-orange-500" />
+                <label htmlFor="user_active" className="text-sm text-slate-300 font-bold">الحساب نشط ويسمح له بالدخول</label>
+              </div>
+              <button type="submit" className="w-full bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white font-black py-4 rounded-xl transition-all active:scale-95 shadow-xl shadow-orange-900/20 mt-4">
+                {editingUserAccount ? 'تحديث البيانات' : 'إنشاء الحساب الآن'}
+              </button>
+            </form>
+          </div>
+        </div>
       )}
     </div>
   );
