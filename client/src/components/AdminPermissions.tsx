@@ -6,8 +6,6 @@ import { authedHeaders } from '../lib/authedFetch';
 
 interface User {
   id: number;
-// إيميلات الحسابات ما تتكتبش في الشاشة: أي اسم مستخدم فيه @ يتعرض كاسم ودور بس.
-const isEmailLikeUsername = (username?: string) => String(username || '').includes('@');
 
   username: string;
   name: string;
@@ -17,6 +15,9 @@ const isEmailLikeUsername = (username?: string) => String(username || '').includ
   is_active: boolean;
   created_at: string;
 }
+
+// إيميلات الحسابات ما تتكتبش في الشاشة: أي اسم مستخدم فيه @ يتعرض كاسم ودور بس.
+const isEmailLikeUsername = (username?: string) => String(username || '').includes('@');
 
 const fetchAPI = async (endpoint: string, options?: RequestInit) => {
   const url = `${supabaseUrl}/rest/v1/${endpoint}`;
