@@ -169,7 +169,7 @@ export default function HooverService() {
 
               <div className="bg-red-600 p-10 rounded-[2.5rem] text-white shadow-2xl shadow-red-900/20">
                 <h4 className="text-3xl font-black mb-4">تواصل مباشر مع الفني</h4>
-                <p className="font-bold opacity-90 mb-8 text-lg">تحدث مع مهندس الصيانة الآن واعرف تكلفة الإصلاح التقريبية مجاناً.</p>
+                <p className="font-bold opacity-90 mb-8 text-lg">اتكلم مع الفني واعرف سبب العطل والتكلفة وسعر القطعة قبل أي شغل.</p>
                 <div className="flex flex-wrap gap-4">
                   <a href="https://wa.me/201558625259" className="inline-flex items-center gap-2 bg-white text-red-600 px-8 py-4 rounded-2xl font-black transition-transform hover:scale-105">
                     <MessageCircle className="w-6 h-6" />
