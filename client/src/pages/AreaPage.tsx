@@ -20,6 +20,9 @@ export interface AreaPageData {
   faqs: { q: string; a: string }[];
   faults?: { title: string; text: string }[];
   streets?: string[];
+  costTitle?: string;
+  costText?: string;
+  costPoints?: string[];
   arrival?: string;
 }
 
@@ -117,7 +120,25 @@ export default function AreaPage({ data, heroCta = true }: { data: AreaPageData;
             <p className="text-lg font-bold leading-relaxed text-slate-600">{data.branchText}</p>
           </div>
         </section>
-        <section className="bg-slate-50 py-16">
+        {data.costTitle && data.costText && (
+          <section className="bg-slate-50 py-16">
+            <div className="container mx-auto max-w-4xl px-4 text-right">
+              <h2 className="mb-4 text-3xl font-black text-slate-900">{data.costTitle}</h2>
+              <p className="text-lg font-bold leading-relaxed text-slate-600">{data.costText}</p>
+              {data.costPoints && (
+                <ul className="mt-5 grid gap-3">
+                  {data.costPoints.map((c) => (
+                    <li key={c} className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 font-bold text-slate-800">
+                      <CheckCircle className="mt-0.5 h-5 w-5 shrink-0 text-orange-600" />
+                      <span>{c}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </section>
+        )}
+        <section className="bg-white py-16">
           <div className="container mx-auto max-w-4xl px-4">
             <h2 className="mb-6 text-center text-3xl font-black text-slate-900">الأجهزة اللي بنصلحها في {data.name}</h2>
             <nav aria-label={`خدمات الصيانة في ${data.name}`} className="mb-6 grid gap-4 sm:grid-cols-2">{Object.values(applianceServices).map((service) => <a key={service.slug} href={`/${service.slug}`} className="rounded-2xl border border-slate-200 bg-white p-5 text-lg font-black text-slate-900 underline decoration-orange-400 underline-offset-4 hover:border-orange-500 hover:text-orange-700">{service.shortTitle}</a>)}</nav>
