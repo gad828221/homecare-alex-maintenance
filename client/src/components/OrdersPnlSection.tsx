@@ -91,22 +91,22 @@ export function PnlSection(props: Record<string, any>) {
 
           const computeRange = (rangeFrom: string, rangeTo: string) => {
             const inRange = (value: any) => { const day = String(value || '').slice(0, 10); return day >= rangeFrom && day <= rangeTo; };
-            const completedAll = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && inRange(order.created_at));
+            const completedAll = [...orders, ...archivedOrders].filter((order: any) => order.status === 'completed' && !order.deleted_at && inRange(order.created_at));
             // فلتر الفني بيأثر على كل المؤشرات اللي جاية من الأوردرات؛ المصاريف والتوزيعات على مستوى البزنس كله.
-            const completed = pnlTech ? completedAll.filter((order) => String(order.technician || '').trim() === pnlTech) : completedAll;
-            const sumBy = (list: any[], key: string) => list.reduce((total, item) => total + (Number(item?.[key]) || 0), 0);
+            const completed = pnlTech ? completedAll.filter((order: any) => String(order.technician || '').trim() === pnlTech) : completedAll;
+            const sumBy = (list: any[], key: string) => list.reduce((total: any, item: any) => total + (Number(item?.[key]) || 0), 0);
             const numOf = (value: any) => Number(value) || 0;
             const revenue = sumBy(completed, 'total_amount');
             const parts = sumBy(completed, 'parts_cost');
             const transport = sumBy(completed, 'transport_cost');
             const techShare = sumBy(completed, 'technician_share');
             const companyShare = sumBy(completed, 'company_share');
-            const ledger = (pnlLedger || []).filter((entry) => inRange(entry.date));
-            const cashIncome = ledger.filter((e) => e.type === 'income').reduce((t, e) => t + (Number(e.amount) || 0), 0);
-            const distributions = ledger.filter((e) => e.type === 'profit_distribution').reduce((t, e) => t + (Number(e.amount) || 0), 0);
+            const ledger = (pnlLedger || []).filter((entry: any) => inRange(entry.date));
+            const cashIncome = ledger.filter((e: any) => e.type === 'income').reduce((t: any, e: any) => t + (Number(e.amount) || 0), 0);
+            const distributions = ledger.filter((e: any) => e.type === 'profit_distribution').reduce((t: any, e: any) => t + (Number(e.amount) || 0), 0);
 
             const expenseMap = new Map<string, { category: string; total: number; count: number }>();
-            ledger.filter((e) => e.type === 'expense').forEach((entry) => {
+            ledger.filter((e: any) => e.type === 'expense').forEach((entry: any) => {
               const rawKey = expenseCategory(entry);
               // مدير العمليات مش بيشوف بند الإعلانات لوحده — بيتجمع مع «أخرى» والمجموع يفضل صح.
               const key = !isAdmin && rawKey === 'إعلانات' ? 'أخرى' : rawKey;
@@ -115,24 +115,24 @@ export function PnlSection(props: Record<string, any>) {
               current.count += 1;
               expenseMap.set(key, current);
             });
-            const expenseRows = Array.from(expenseMap.values()).sort((a, b) => b.total - a.total);
-            const expenseTotal = expenseRows.reduce((t, row) => t + row.total, 0);
+            const expenseRows = Array.from(expenseMap.values()).sort((a: any, b: any) => b.total - a.total);
+            const expenseTotal = expenseRows.reduce((t: any, row: any) => t + row.total, 0);
 
             const partnerMap = new Map<string, { name: string; total: number; count: number }>();
-            ledger.filter((e) => e.type === 'profit_distribution').forEach((entry) => {
+            ledger.filter((e: any) => e.type === 'profit_distribution').forEach((entry: any) => {
               const name = String(entry.description || '').replace(/.*توزيع أرباح:\s*/, '').replace(/\s*\(.*/, '').trim() || 'غير محدد';
               const current = partnerMap.get(name) || { name, total: 0, count: 0 };
               current.total += Number(entry.amount) || 0;
               current.count += 1;
               partnerMap.set(name, current);
             });
-            const partnerRows = Array.from(partnerMap.values()).sort((a, b) => b.total - a.total);
+            const partnerRows = Array.from(partnerMap.values()).sort((a: any, b: any) => b.total - a.total);
             const visiblePartnerRows = pnlShowOldPartners || knownPartnerNames.size === 0
               ? partnerRows
-              : partnerRows.filter((row) => knownPartnerNames.has(String(row.name || '').trim()));
+              : partnerRows.filter((row: any) => knownPartnerNames.has(String(row.name || '').trim()));
 
             const incomeMap = new Map<string, { key: string; total: number; count: number }>();
-            ledger.filter((e) => e.type === 'income').forEach((entry) => {
+            ledger.filter((e: any) => e.type === 'income').forEach((entry: any) => {
               const text = String(entry.description || '');
               const key = text.includes('عقد') ? 'أرباح عقود' : text.includes('أوردر') ? 'أرباح أوردرات' : 'دخل يدوي / أخرى';
               const current = incomeMap.get(key) || { key, total: 0, count: 0 };
@@ -140,13 +140,13 @@ export function PnlSection(props: Record<string, any>) {
               current.count += 1;
               incomeMap.set(key, current);
             });
-            const incomeRows = Array.from(incomeMap.values()).sort((a, b) => b.total - a.total);
+            const incomeRows = Array.from(incomeMap.values()).sort((a: any, b: any) => b.total - a.total);
 
             const sourceMap = new Map<string, { source: string; count: number; revenue: number; company: number }>();
             let assumedAdsCount = 0;
             let assumedRevenue = 0;
             let assumedCompany = 0;
-            completed.forEach((order) => {
+            completed.forEach((order: any) => {
               if ((order as any).source_assumed) {
                 assumedAdsCount += 1;
                 assumedRevenue += numOf(order.total_amount);
@@ -160,20 +160,20 @@ export function PnlSection(props: Record<string, any>) {
               current.company += numOf(order.company_share);
               sourceMap.set(key, current);
             });
-            const sourceRows = Array.from(sourceMap.values()).sort((a, b) => b.revenue - a.revenue);
+            const sourceRows = Array.from(sourceMap.values()).sort((a: any, b: any) => b.revenue - a.revenue);
 
             const netProfit = revenue - parts - transport - techShare - expenseTotal;
             const cashNet = cashIncome - distributions - expenseTotal;
             const avgOrder = completed.length ? revenue / completed.length : 0;
-            const adsTotal = isAdmin ? (expenseRows.find((row) => row.category === 'إعلانات')?.total || 0) : 0;
+            const adsTotal = isAdmin ? (expenseRows.find((row: any) => row.category === 'إعلانات')?.total || 0) : 0;
 
             // عدد الأيام الفعلي في الفترة: أيام التقويم، ومحدود بأول حركة مسجلة وآخر يوم ليه بيانات.
             const dayMs = 86400000;
             const toMs = (value: string) => new Date(String(value || '').slice(0, 10) + 'T00:00:00').getTime();
             const activityMs = [
-              ...completed.map((order) => toMs(order.created_at)),
-              ...ledger.map((entry) => toMs(entry.date)),
-            ].filter((value) => Number.isFinite(value) && value > 0);
+              ...completed.map((order: any) => toMs(order.created_at)),
+              ...ledger.map((entry: any) => toMs(entry.date)),
+            ].filter((value: any) => Number.isFinite(value) && value > 0);
             const rangeStartMs = toMs(rangeFrom);
             const rangeEndMs = Math.min(toMs(rangeTo), toMs(getEgyptTodayString()));
             const effectiveStartMs = activityMs.length ? Math.max(rangeStartMs, Math.min(...activityMs)) : rangeStartMs;
@@ -193,7 +193,7 @@ export function PnlSection(props: Record<string, any>) {
           };
 
           const monthlySeries = (() => {
-            const scoped = [...orders, ...archivedOrders].filter((order) => order.status === 'completed' && !order.deleted_at && (!pnlTech || String(order.technician || '').trim() === pnlTech));
+            const scoped = [...orders, ...archivedOrders].filter((order: any) => order.status === 'completed' && !order.deleted_at && (!pnlTech || String(order.technician || '').trim() === pnlTech));
             const buckets = new Map<string, { month: string; label: string; revenue: number; expenses: number; parts: number; transport: number; tech: number; profit: number }>();
             const touch = (month: string) => {
               if (!buckets.has(month)) {
@@ -203,7 +203,7 @@ export function PnlSection(props: Record<string, any>) {
               }
               return buckets.get(month)!;
             };
-            scoped.forEach((order) => {
+            scoped.forEach((order: any) => {
               const month = String(order.created_at || '').slice(0, 7);
               if (!month) return;
               const row = touch(month);
@@ -212,15 +212,15 @@ export function PnlSection(props: Record<string, any>) {
               row.transport += Number(order.transport_cost) || 0;
               row.tech += Number(order.technician_share) || 0;
             });
-            (pnlLedger || []).forEach((entry) => {
+            (pnlLedger || []).forEach((entry: any) => {
               if (entry.type !== 'expense') return;
               const month = String(entry.date || '').slice(0, 7);
               if (!month) return;
               touch(month).expenses += Number(entry.amount) || 0;
             });
             return Array.from(buckets.values())
-              .sort((a, b) => a.month.localeCompare(b.month))
-              .map((row) => ({ ...row, profit: row.revenue - row.parts - row.transport - row.tech - row.expenses }));
+              .sort((a: any, b: any) => a.month.localeCompare(b.month))
+              .map((row: any) => ({ ...row, profit: row.revenue - row.parts - row.transport - row.tech - row.expenses }));
           })();
 
           const shiftPeriod = (rangeFrom: string, rangeTo: string) => {
@@ -252,8 +252,8 @@ export function PnlSection(props: Record<string, any>) {
           const incomeRows = current.incomeRows;
           const netProfit = current.netProfit;
           const cashNet = current.cashNet;
-          const expensesShown = expenseRows.filter((row) => !pnlHiddenCats.includes(row.category)).reduce((t, row) => t + row.total, 0);
-          const hasOldPartnerNames = partnerRows.some((row) => !knownPartnerNames.has(String(row.name || '').trim()));
+          const expensesShown = expenseRows.filter((row: any) => !pnlHiddenCats.includes(row.category)).reduce((t: any, row: any) => t + row.total, 0);
+          const hasOldPartnerNames = partnerRows.some((row: any) => !knownPartnerNames.has(String(row.name || '').trim()));
           const monthsSpan = Math.max(1, (Number(to.slice(0, 4)) - Number(from.slice(0, 4))) * 12 + (Number(to.slice(5, 7)) - Number(from.slice(5, 7))) + 1);
 
           const pct = (value: number, base: number) => (base > 0 ? (Math.round((value / base) * 1000) / 10) + '%' : '—');
@@ -294,7 +294,7 @@ export function PnlSection(props: Record<string, any>) {
           );
           const presetBar = (currentFrom: string, currentTo: string, apply: (range: { from: string; to: string }) => void) => (
             <div className="flex flex-wrap items-center gap-1.5">
-              {PRESETS.map((preset) => {
+              {PRESETS.map((preset: any) => {
                 const range = presetRange(preset.key);
                 const active = !!range && currentFrom === range.from && currentTo === range.to;
                 return (
@@ -312,10 +312,10 @@ export function PnlSection(props: Record<string, any>) {
             { label: 'قطع الغيار', a: A.parts, b: B.parts, better: 'down', money: true },
             { label: 'المواصلات', a: A.transport, b: B.transport, better: 'down', money: true },
             { label: 'نصيب الفنيين (تكلفة العمالة)', a: A.techShare, b: B.techShare, better: 'down', money: true },
-            ...Array.from(new Set([...A.expenseRows.map((row) => row.category), ...B.expenseRows.map((row) => row.category)])).map((category) => ({
+            ...Array.from(new Set([...A.expenseRows.map((row: any) => row.category), ...B.expenseRows.map((row: any) => row.category)])).map((category: any) => ({
               label: 'مصروف: ' + category,
-              a: A.expenseRows.find((row) => row.category === category)?.total || 0,
-              b: B.expenseRows.find((row) => row.category === category)?.total || 0,
+              a: A.expenseRows.find((row: any) => row.category === category)?.total || 0,
+              b: B.expenseRows.find((row: any) => row.category === category)?.total || 0,
               better: 'down' as const,
               money: true,
             })),
@@ -348,7 +348,7 @@ export function PnlSection(props: Record<string, any>) {
                     <h2 className="text-lg font-black text-white">الأرباح والخسائر</h2>
                     <p className="mt-1 text-[11px] font-bold text-slate-400">كل رقم هنا جاي من حاجة محددة: أوردرات مكتملة، أو قيود الخزنة، أو توزيعات الشركاء. عرض فقط — مفيش أي تعديل على أي مبلغ.</p>
                   </div>
-                  <button type="button" onClick={() => setPnlCompare((value) => !value)} className={'rounded-full border px-4 py-2 text-[11px] font-black transition ' + (pnlCompare ? 'border-orange-400 bg-orange-500/20 text-orange-200' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500')}>
+                  <button type="button" onClick={() => setPnlCompare((value: any) => !value)} className={'rounded-full border px-4 py-2 text-[11px] font-black transition ' + (pnlCompare ? 'border-orange-400 bg-orange-500/20 text-orange-200' : 'border-slate-700 bg-slate-900 text-slate-300 hover:border-slate-500')}>
                     {pnlCompare ? 'إلغاء المقارنة' : 'قارن فترتين'}
                   </button>
                 </div>
@@ -356,23 +356,23 @@ export function PnlSection(props: Record<string, any>) {
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="text-[11px] font-black text-slate-300">{pnlCompare ? 'الفترة أ' : 'الفترة'}</p>
-                      <select value={pnlTech} onChange={(event) => setPnlTech(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-black text-slate-200">
+                      <select value={pnlTech} onChange={(event: any) => setPnlTech(event.target.value)} className="rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] font-black text-slate-200">
                         <option value="">كل الفنيين</option>
-                        {Array.from(new Set([...orders, ...archivedOrders].map((order) => String(order.technician || '').trim()).filter(Boolean))).sort().map((name) => (
+                        {Array.from(new Set([...orders, ...archivedOrders].map((order: any) => String(order.technician || '').trim()).filter(Boolean))).sort().map((name: any) => (
                           <option key={name} value={name}>{name}</option>
                         ))}
                       </select>
                       <button type="button" onClick={() => { const previous = shiftPeriod(from, to); setPnlFromB(previous.from); setPnlToB(previous.to); setPnlCompare(true); }} className="rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-[11px] font-black text-slate-300 hover:border-slate-500">قارن بالفترة السابقة</button>
                     </div>
-                    {presetBar(from, to, (range) => { setPnlFrom(range.from); setPnlTo(range.to); })}
+                    {presetBar(from, to, (range: any) => { setPnlFrom(range.from); setPnlTo(range.to); })}
                     {pnlTech && <p className="text-[10px] font-bold text-amber-300">فلتر الفني شغال: المؤشرات الجاية من الأوردرات بس، والمصاريف والتوزيعات إجمالي البزنس.</p>}
                   </div>
                   <div className="flex flex-wrap items-end gap-2">
                     <label className="text-[11px] font-bold text-slate-400">من تاريخ
-                      <input type="date" value={from} onChange={(e) => setPnlFrom(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                      <input type="date" value={from} onChange={(e: any) => setPnlFrom(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
                     </label>
                     <label className="text-[11px] font-bold text-slate-400">إلى تاريخ
-                      <input type="date" value={to} onChange={(e) => setPnlTo(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                      <input type="date" value={to} onChange={(e: any) => setPnlTo(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
                     </label>
                   </div>
                 </div>
@@ -380,14 +380,14 @@ export function PnlSection(props: Record<string, any>) {
                   <div className="flex flex-wrap items-end justify-between gap-3 rounded-xl border border-orange-400/20 bg-orange-500/5 p-3">
                     <div className="space-y-2">
                       <p className="text-[11px] font-black text-orange-200">الفترة ب</p>
-                      {presetBar(fromB, toB, (range) => { setPnlFromB(range.from); setPnlToB(range.to); })}
+                      {presetBar(fromB, toB, (range: any) => { setPnlFromB(range.from); setPnlToB(range.to); })}
                     </div>
                     <div className="flex flex-wrap items-end gap-2">
                       <label className="text-[11px] font-bold text-slate-400">من تاريخ
-                        <input type="date" value={fromB} onChange={(e) => setPnlFromB(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                        <input type="date" value={fromB} onChange={(e: any) => setPnlFromB(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
                       </label>
                       <label className="text-[11px] font-bold text-slate-400">إلى تاريخ
-                        <input type="date" value={toB} onChange={(e) => setPnlToB(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
+                        <input type="date" value={toB} onChange={(e: any) => setPnlToB(e.target.value)} className="mt-1 block rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm text-white" />
                       </label>
                     </div>
                   </div>
@@ -409,7 +409,7 @@ export function PnlSection(props: Record<string, any>) {
                         </tr>
                       </thead>
                       <tbody>
-                        {compareRows.map((row) => {
+                        {compareRows.map((row: any) => {
                           const diff = row.b - row.a;
                           const tone = diffTone(row);
                           const fmtValue = (value: number) => row.money ? money(value) + ' ج.م' : Math.round(value).toLocaleString('ar-EG');
@@ -454,14 +454,14 @@ export function PnlSection(props: Record<string, any>) {
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
                       {card('إجمالي فواتير الأوردرات المكتملة', revenue, 'text-emerald-300', completed.length + ' أوردر مكتمل')}
                       {card('نصيب الشركة من الأوردرات', companyShare, 'text-cyan-300', 'المبلغ المسجل كحق الشركة')}
-                      {card('دخل الخزنة المسجل', cashIncome, 'text-emerald-300', (pnlLedger || []).filter((e) => { const day = String(e.date || '').slice(0, 10); return day >= from && day <= to && e.type === 'income'; }).length + ' قيد دخل')}
+                      {card('دخل الخزنة المسجل', cashIncome, 'text-emerald-300', (pnlLedger || []).filter((e: any) => { const day = String(e.date || '').slice(0, 10); return day >= from && day <= to && e.type === 'income'; }).length + ' قيد دخل')}
                       {card('متوسط قيمة الأوردر', completed.length ? revenue / completed.length : 0, 'text-white', 'إيراد الأوردرات ÷ عددها')}
                     </div>
                     <div className="overflow-x-auto rounded-xl border border-slate-800">
                       <table className="w-full min-w-[520px] text-right text-xs">
                         <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">مصدر الدخل</th><th className="p-2.5">عدد القيود</th><th className="p-2.5">المبلغ</th><th className="p-2.5">من دخل الخزنة</th></tr></thead>
                         <tbody>
-                          {incomeRows.length === 0 ? <tr><td colSpan={4} className="p-4 text-center text-slate-500">مفيش دخل مسجل في الفترة</td></tr> : incomeRows.map((row) => (
+                          {incomeRows.length === 0 ? <tr><td colSpan={4} className="p-4 text-center text-slate-500">مفيش دخل مسجل في الفترة</td></tr> : incomeRows.map((row: any) => (
                             <tr key={row.key} className="border-t border-slate-800 text-slate-200"><td className="p-2.5 font-bold">{row.key}</td><td className="p-2.5">{row.count}</td><td className="p-2.5 text-emerald-300">{money(row.total)}</td><td className="p-2.5">{pct(row.total, cashIncome)}</td></tr>
                           ))}
                         </tbody>
@@ -472,18 +472,18 @@ export function PnlSection(props: Record<string, any>) {
                   <div className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900/40 p-4">
                     {sectionTitle('٢) طلعت في إيه', 'قيود المصروفات في الخزنة مجمّعة بنوع المصروف — اضغط على البند تخفيه أو ترجّعه')}
                     <div className="flex flex-wrap gap-2">
-                      {expenseRows.map((row) => {
+                      {expenseRows.map((row: any) => {
                         const hidden = pnlHiddenCats.includes(row.category);
                         return (
-                          <button key={row.category} type="button" onClick={() => setPnlHiddenCats((currentCats) => hidden ? currentCats.filter((item) => item !== row.category) : [...currentCats, row.category])} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (hidden ? 'border-slate-700 bg-slate-900 text-slate-500 line-through' : 'border-rose-400/40 bg-rose-500/10 text-rose-200')}>
+                          <button key={row.category} type="button" onClick={() => setPnlHiddenCats((currentCats: any) => hidden ? currentCats.filter((item: any) => item !== row.category) : [...currentCats, row.category])} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (hidden ? 'border-slate-700 bg-slate-900 text-slate-500 line-through' : 'border-rose-400/40 bg-rose-500/10 text-rose-200')}>
                             {row.category}
                           </button>
                         );
                       })}
                     </div>
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                      {card('المصاريف المعروضة', expensesShown, 'text-rose-300', expenseRows.filter((r) => !pnlHiddenCats.includes(r.category)).reduce((t, r) => t + r.count, 0) + ' قيد')}
-                      {card('إجمالي كل المصاريف', expenseTotal, 'text-rose-300', expenseRows.reduce((t, r) => t + r.count, 0) + ' قيد')}
+                      {card('المصاريف المعروضة', expensesShown, 'text-rose-300', expenseRows.filter((r: any) => !pnlHiddenCats.includes(r.category)).reduce((t: any, r: any) => t + r.count, 0) + ' قيد')}
+                      {card('إجمالي كل المصاريف', expenseTotal, 'text-rose-300', expenseRows.reduce((t: any, r: any) => t + r.count, 0) + ' قيد')}
                       {pctCard('نسبة المصاريف من الإيرادات', revenue ? (expensesShown / revenue) * 100 : 0, 'text-amber-300', 'المصاريف ÷ إيراد الأوردرات')}
                       {pctCard('نسبة المصاريف من دخل الخزنة', cashIncome ? (expensesShown / cashIncome) * 100 : 0, 'text-amber-300', 'المصاريف ÷ دخل الخزنة')}
                     </div>
@@ -491,7 +491,7 @@ export function PnlSection(props: Record<string, any>) {
                       <table className="w-full min-w-[640px] text-right text-xs">
                         <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">البند</th><th className="p-2.5">المبلغ</th><th className="p-2.5">عدد القيود</th><th className="p-2.5">من المصاريف</th><th className="p-2.5">من الإيرادات</th><th className="p-2.5">المتوسط الشهري</th></tr></thead>
                         <tbody>
-                          {expenseRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">مفيش مصروفات مسجلة في الفترة</td></tr> : expenseRows.map((row) => (
+                          {expenseRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">مفيش مصروفات مسجلة في الفترة</td></tr> : expenseRows.map((row: any) => (
                             <tr key={row.category} className={'border-t border-slate-800 text-slate-200 ' + (pnlHiddenCats.includes(row.category) ? 'opacity-40' : '')}>
                               <td className="p-2.5 font-black text-white">{row.category}</td>
                               <td className="p-2.5 text-rose-300">{money(row.total)}</td>
@@ -557,7 +557,7 @@ export function PnlSection(props: Record<string, any>) {
                       <table className="w-full min-w-[620px] text-right text-xs">
                         <thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-2.5">المصدر</th><th className="p-2.5">عدد الأوردرات</th><th className="p-2.5">الإيراد</th><th className="p-2.5">نصيب الشركة</th><th className="p-2.5">متوسط الأوردر</th><th className="p-2.5">من الإيراد</th></tr></thead>
                         <tbody>
-                          {current.sourceRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">{current.assumedAdsCount > 0 ? 'مفيش أوردرات مصدرها مسجل فعليًا في الفترة — الموجود تقديري في السطر تحت' : 'مفيش أوردرات مكتملة في الفترة'}</td></tr> : current.sourceRows.map((row) => (
+                          {current.sourceRows.length === 0 ? <tr><td colSpan={6} className="p-4 text-center text-slate-500">{current.assumedAdsCount > 0 ? 'مفيش أوردرات مصدرها مسجل فعليًا في الفترة — الموجود تقديري في السطر تحت' : 'مفيش أوردرات مكتملة في الفترة'}</td></tr> : current.sourceRows.map((row: any) => (
                             <tr key={row.source} className="border-t border-slate-800 text-slate-200">
                               <td className="p-2.5 font-black text-white">{row.source}</td>
                               <td className="p-2.5">{row.count}</td>
@@ -573,7 +573,7 @@ export function PnlSection(props: Record<string, any>) {
                     <div className="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-[11px] font-bold text-slate-300">
                       صرف إعلانات جوجل في نفس الفترة: <span className="text-rose-300">{money(current.adsTotal)} ج.م</span>
                       {(() => {
-                        const adsOrders = current.sourceRows.find((row) => row.source === 'جوجل ادس');
+                        const adsOrders = current.sourceRows.find((row: any) => row.source === 'جوجل ادس');
                         if (!adsOrders || !adsOrders.count) return <span className="text-slate-500"> · مفيش أوردرات مسجلة من جوجل ادس في الفترة</span>;
                         return <> · أوردرات جوجل ادس: {adsOrders.count} · تكلفة إعلانية لكل أوردر: <span className="text-amber-300">{money(current.adsTotal / adsOrders.count)} ج.م</span> · نصيب الشركة من أوردرات جوجل ادس: <span className="text-cyan-300">{money(adsOrders.company)} ج.م</span></>;
                       })()}
@@ -587,13 +587,13 @@ export function PnlSection(props: Record<string, any>) {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="text-xs font-black text-emerald-300">إجمالي التوزيعات في الفترة: {money(distributions)} ج.م</p>
                       {hasOldPartnerNames && knownPartnerNames.size > 0 && (
-                        <button type="button" onClick={() => setPnlShowOldPartners((value) => !value)} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (pnlShowOldPartners ? 'border-slate-600 bg-slate-800 text-slate-200' : 'border-slate-700 bg-slate-900 text-slate-400')}>
+                        <button type="button" onClick={() => setPnlShowOldPartners((value: any) => !value)} className={'rounded-full border px-3 py-1 text-[11px] font-black transition ' + (pnlShowOldPartners ? 'border-slate-600 bg-slate-800 text-slate-200' : 'border-slate-700 bg-slate-900 text-slate-400')}>
                           {pnlShowOldPartners ? 'اخفي الأسماء القديمة' : 'اعرض الأسماء القديمة'}
                         </button>
                       )}
                     </div>
                     <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-                      {visiblePartnerRows.length === 0 ? <p className="text-xs font-bold text-slate-500">مفيش توزيعات في الفترة</p> : visiblePartnerRows.map((row) => (
+                      {visiblePartnerRows.length === 0 ? <p className="text-xs font-bold text-slate-500">مفيش توزيعات في الفترة</p> : visiblePartnerRows.map((row: any) => (
                         <div key={row.name} className="rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
                           <p className="text-[11px] font-bold text-slate-400">{row.name}</p>
                           <p className="mt-1 text-xl font-black text-emerald-300">{money(row.total)} <span className="text-[11px] font-bold text-slate-500">ج.م</span></p>

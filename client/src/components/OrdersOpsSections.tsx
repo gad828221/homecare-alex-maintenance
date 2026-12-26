@@ -72,7 +72,7 @@ export function CashSection(props: Record<string, any>) {
             })()}
             <div className="bg-slate-900 rounded-xl overflow-x-auto">
               <table className="w-full text-sm"><thead className="bg-slate-800"><tr><th className="p-3">التاريخ</th><th>النوع</th><th>المبلغ</th><th>الفني</th><th>الوصف</th><th>إجراءات</th></tr></thead>
-              <tbody>{visibleCashLedger.map((entry) => (
+              <tbody>{visibleCashLedger.map((entry: any) => (
                 <tr key={entry.id} className="border-b border-slate-800">
                   <td className="p-3 text-slate-300">{entry.date}</td>
                   <td className="text-slate-300">{entry.type==='income'?'💰 دخل':entry.type==='expense'?'💸 مصروف':'📤 توزيع أرباح'}</td>
@@ -89,8 +89,8 @@ export function CashSection(props: Record<string, any>) {
 
 export function TechniciansSection(props: Record<string, any>) {
   const { canEditDelete, canManageTechnicians, copiedId, copyTechLink, deleteTechnician, filterTechStatus,
-    notifications, sendOldOrdersReminderToTechnician, setEditingTech, setFilterTechStatus, setShowTechModal,
-    setTechForm, toggleTechnicianActive, updateAllPendingOrdersProfit } = props;
+    filteredTechnicians, notifications, sendOldOrdersReminderToTechnician, setEditingTech,
+    setFilterTechStatus, setShowTechModal, setTechForm, toggleTechnicianActive, updateAllPendingOrdersProfit } = props;
   return (
           <div className="bg-slate-900 rounded-xl p-4">
             <div className="flex justify-between items-center mb-4">
@@ -185,7 +185,7 @@ export function NotificationsSection(props: Record<string, any>) {
                 const isMoney = notif.action?.includes('خزنة') || notif.action?.includes('أرباح');
 
                 return (
-                  <div key={notif.id} onClick={() => openNotificationTarget(notif)} role="button" tabIndex={0} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') openNotificationTarget(notif); }} className={`${readNotificationIds.has(Number(notif.id)) ? 'bg-slate-900/60' : 'bg-slate-900'} rounded-2xl p-4 flex justify-between items-center border-l-4 w-full cursor-pointer hover:bg-slate-800/90 active:scale-[0.99] transition-all ${
+                  <div key={notif.id} onClick={() => openNotificationTarget(notif)} role="button" tabIndex={0} onKeyDown={(event: any) => { if (event.key === 'Enter' || event.key === ' ') openNotificationTarget(notif); }} className={`${readNotificationIds.has(Number(notif.id)) ? 'bg-slate-900/60' : 'bg-slate-900'} rounded-2xl p-4 flex justify-between items-center border-l-4 w-full cursor-pointer hover:bg-slate-800/90 active:scale-[0.99] transition-all ${
                     isLogin ? 'border-blue-500' : isOrder ? 'border-orange-500' : isMoney ? 'border-emerald-500' : 'border-slate-700'
                   }`}>
                     <div className="flex items-center gap-3 overflow-hidden">
@@ -207,7 +207,7 @@ export function NotificationsSection(props: Record<string, any>) {
                       </div>
                     </div>
                     {userRole === 'admin' && (
-                      <button onClick={(event)=>{ event.stopPropagation(); deleteNotification(notif.id); }} className="w-9 h-9 shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-600 hover:text-white transition-all flex items-center justify-center ml-2" title="حذف الإشعار">
+                      <button onClick={(event: any) =>{ event.stopPropagation(); deleteNotification(notif.id); }} className="w-9 h-9 shrink-0 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-500 hover:bg-rose-600 hover:text-white transition-all flex items-center justify-center ml-2" title="حذف الإشعار">
                         <Trash2 size={14}/>
                       </button>
                     )}
@@ -269,7 +269,7 @@ export function PerformanceSection(props: Record<string, any>) {
           <TechnicianPerformanceAdmin 
             orders={[...orders, ...archivedOrders]} 
             technicians={technicians} 
-            onFilter={(type, value) => {
+            onFilter={(type: any, value: any) => {
               clearFilters();
               if (type === 'status') {
                 if (value === 'completed') setShowCompletedOrders(true);
@@ -297,7 +297,7 @@ export function PermissionsSection(props: Record<string, any>) {
           <AdminPermissions
             users={users}
             canEdit={userRole === 'admin'}
-            onEdit={(u) => { setEditingUserAccount(u); setUserForm(u || { name: '', username: '', password: '', role: 'viewer', is_active: true }); setShowUserModal(true); }}
+            onEdit={(u: any) => { setEditingUserAccount(u); setUserForm(u || { name: '', username: '', password: '', role: 'viewer', is_active: true }); setShowUserModal(true); }}
             onDelete={deleteUserAccount}
             onToggle={toggleUserAccountStatus}
             onSync={syncTechniciansToUsers}

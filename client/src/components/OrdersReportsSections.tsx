@@ -34,14 +34,14 @@ export function ReportsSection(props: Record<string, any>) {
           <div className="bg-slate-900 rounded-xl p-4 space-y-4">
             <div className="flex flex-wrap gap-4 items-end">
               <div><label className="block text-sm text-slate-400 mb-1">نوع التقرير</label>
-                <select value={reportType} onChange={(e) => setReportType(e.target.value as any)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
+                <select value={reportType} onChange={(e: any) => setReportType(e.target.value as any)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
                   <option value="cash">الخزنة</option><option value="pending_orders">أوردرات غير منفذة (متأخرة)</option><option value="cancelled_orders">أوردرات ملغية</option>
                   <option value="tech_performance">أداء الفنيين</option><option value="profits">💰 أرباح الشركاء</option><option value="expenses">💸 المصروفات</option><option value="comparison">📊 مقارنة (إيرادات / مصروفات / أرباح)</option><option value="company_profit">🏢 صافي ربح الشركة</option>
                 </select>
               </div>
-              <div><label className="block text-sm text-slate-400 mb-1">من تاريخ</label><input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
-              <div><label className="block text-sm text-slate-400 mb-1">إلى تاريخ</label><input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
-              <div><label className="block text-sm text-slate-400 mb-1">الفني</label><select value={filterTechnicianReport} onChange={(e) => setFilterTechnicianReport(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white min-w-[150px]"><option value="">الكل</option>{technicians.map(tech => <option key={tech.id} value={tech.name}>{tech.name}</option>)}</select></div>
+              <div><label className="block text-sm text-slate-400 mb-1">من تاريخ</label><input type="date" value={startDate} onChange={(e: any) => setStartDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="block text-sm text-slate-400 mb-1">إلى تاريخ</label><input type="date" value={endDate} onChange={(e: any) => setEndDate(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="block text-sm text-slate-400 mb-1">الفني</label><select value={filterTechnicianReport} onChange={(e: any) => setFilterTechnicianReport(e.target.value)} className="bg-slate-800 border border-slate-700 rounded-lg p-2 text-white min-w-[150px]"><option value="">الكل</option>{technicians.map(tech => <option key={tech.id} value={tech.name}>{tech.name}</option>)}</select></div>
               <button onClick={generateReport} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-lg font-bold">عرض التقرير</button>
               <button onClick={exportToCSV} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-bold"><Ic e="📎" /> تصدير CSV</button>
             </div>
@@ -73,7 +73,7 @@ export function ReportsSection(props: Record<string, any>) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-cyan-500/20 bg-slate-950/50 p-4 space-y-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-base font-black text-white">حالة الأوردرات حسب المرحلة</h3><p className="mt-1 text-[11px] text-slate-500">توزيع الفترة المحددة حسب مراحل التشغيل. الإيراد الصافي = الفاتورة − قطع الغيار − المواصلات − نصيب الفني.</p></div><span className="rounded-full bg-cyan-500/10 px-3 py-1 text-[10px] font-black text-cyan-200">{reportRows.length} أوردر</span></div><div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">{detailedStageReport.map((stage) => <div key={stage.value} className={`rounded-xl border p-3 ${stage.value === '__unclassified__' ? 'border-amber-400/20 bg-amber-500/5' : 'border-slate-800 bg-slate-900/80'}`}><p className="truncate text-[10px] font-bold text-slate-400">{stage.label}</p><p className="mt-1 text-xl font-black text-cyan-300">{stage.total}</p><p className="mt-1 text-[9px] font-bold text-emerald-300">نشط: {stage.active}</p></div>)}</div><div className="overflow-x-auto rounded-xl border border-slate-800"><table className="w-full min-w-[760px] text-right text-xs"><thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-3">الفني</th><th className="p-3">الإجمالي</th><th className="p-3">مكتمل</th><th className="p-3">متابعة</th><th className="p-3">ملغي</th><th className="p-3">الإنجاز</th><th className="p-3">الإيراد الصافي</th><th className="p-3">نصيبه</th></tr></thead><tbody>{detailedTechnicianReport.length === 0 ? <tr><td colSpan={8} className="p-6 text-center text-slate-500">لا توجد بيانات للفترة</td></tr> : detailedTechnicianReport.map((row) => <tr key={row.name} className="border-t border-slate-800 text-slate-200"><td className={`p-3 font-black ${row.name === 'بدون فني' ? 'text-amber-300' : 'text-white'}`}>{row.name}</td><td className="p-3 font-black">{row.total}</td><td className="p-3 text-emerald-300">{row.completed}</td><td className="p-3 text-blue-300">{row.pending}</td><td className="p-3 text-rose-300">{row.cancelled}</td><td className={`p-3 font-black ${row.success >= 70 ? 'text-emerald-300' : 'text-amber-300'}`}>{row.success}%</td><td className="p-3">{row.revenue.toLocaleString()} ج.م</td><td className="p-3 text-purple-300">{row.share.toLocaleString()} ج.م</td></tr>)}</tbody></table></div></div>
+            <div className="rounded-2xl border border-cyan-500/20 bg-slate-950/50 p-4 space-y-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-base font-black text-white">حالة الأوردرات حسب المرحلة</h3><p className="mt-1 text-[11px] text-slate-500">توزيع الفترة المحددة حسب مراحل التشغيل. الإيراد الصافي = الفاتورة − قطع الغيار − المواصلات − نصيب الفني.</p></div><span className="rounded-full bg-cyan-500/10 px-3 py-1 text-[10px] font-black text-cyan-200">{reportRows.length} أوردر</span></div><div className="grid grid-cols-2 gap-2 md:grid-cols-4 xl:grid-cols-8">{detailedStageReport.map((stage: any) => <div key={stage.value} className={`rounded-xl border p-3 ${stage.value === '__unclassified__' ? 'border-amber-400/20 bg-amber-500/5' : 'border-slate-800 bg-slate-900/80'}`}><p className="truncate text-[10px] font-bold text-slate-400">{stage.label}</p><p className="mt-1 text-xl font-black text-cyan-300">{stage.total}</p><p className="mt-1 text-[9px] font-bold text-emerald-300">نشط: {stage.active}</p></div>)}</div><div className="overflow-x-auto rounded-xl border border-slate-800"><table className="w-full min-w-[760px] text-right text-xs"><thead className="bg-slate-800/80 text-slate-300"><tr><th className="p-3">الفني</th><th className="p-3">الإجمالي</th><th className="p-3">مكتمل</th><th className="p-3">متابعة</th><th className="p-3">ملغي</th><th className="p-3">الإنجاز</th><th className="p-3">الإيراد الصافي</th><th className="p-3">نصيبه</th></tr></thead><tbody>{detailedTechnicianReport.length === 0 ? <tr><td colSpan={8} className="p-6 text-center text-slate-500">لا توجد بيانات للفترة</td></tr> : detailedTechnicianReport.map((row: any) => <tr key={row.name} className="border-t border-slate-800 text-slate-200"><td className={`p-3 font-black ${row.name === 'بدون فني' ? 'text-amber-300' : 'text-white'}`}>{row.name}</td><td className="p-3 font-black">{row.total}</td><td className="p-3 text-emerald-300">{row.completed}</td><td className="p-3 text-blue-300">{row.pending}</td><td className="p-3 text-rose-300">{row.cancelled}</td><td className={`p-3 font-black ${row.success >= 70 ? 'text-emerald-300' : 'text-amber-300'}`}>{row.success}%</td><td className="p-3">{row.revenue.toLocaleString()} ج.م</td><td className="p-3 text-purple-300">{row.share.toLocaleString()} ج.م</td></tr>)}</tbody></table></div></div>
 
             <div className="rounded-2xl border border-rose-500/20 bg-slate-950/50 p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2"><div><h3 className="text-base font-black text-white">أوردرات بدون ضمان وأسبابها</h3><p className="mt-1 text-[11px] text-slate-500">الضمان الافتراضي إجباري؛ «بدون ضمان» بتتسجل بسبب قصير من الفني أو المدير.</p></div><span className="rounded-full bg-rose-500/10 px-3 py-1 text-[10px] font-black text-rose-200">{noWarrantyReport.length} أوردر</span></div>
@@ -91,9 +91,9 @@ export function ReportsSection(props: Record<string, any>) {
                 <span className="text-[11px] font-black text-orange-300">أعلى شهر: {monthlyStats.busiestMonth?.label || '-'} ({monthlyStats.busiestMonth?.count || 0})</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <label className="text-xs text-slate-400">السنة<select value={monthlyYear} onChange={(event) => setMonthlyYear(Number(event.target.value))} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"><option value={new Date().getFullYear() - 2}>{new Date().getFullYear() - 2}</option><option value={new Date().getFullYear() - 1}>{new Date().getFullYear() - 1}</option><option value={new Date().getFullYear()}>{new Date().getFullYear()}</option><option value={new Date().getFullYear() + 1}>{new Date().getFullYear() + 1}</option></select></label>
-                <label className="text-xs text-slate-400">الشهر<select value={monthlyMonth} onChange={(event) => setMonthlyMonth(Number(event.target.value))} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">{['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'].map((month, index) => <option key={month} value={index + 1}>{month}</option>)}</select></label>
-                <label className="text-xs text-slate-400">الفترة<select value={monthlyPeriod} onChange={(event) => setMonthlyPeriod(event.target.value as typeof monthlyPeriod)} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"><option value="all">الشهر بالكامل</option><option value="start">بداية الشهر (1 - 10)</option><option value="middle">منتصف الشهر (11 - 20)</option><option value="end">نهاية الشهر (21 - آخر الشهر)</option></select></label>
+                <label className="text-xs text-slate-400">السنة<select value={monthlyYear} onChange={(event: any) => setMonthlyYear(Number(event.target.value))} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"><option value={new Date().getFullYear() - 2}>{new Date().getFullYear() - 2}</option><option value={new Date().getFullYear() - 1}>{new Date().getFullYear() - 1}</option><option value={new Date().getFullYear()}>{new Date().getFullYear()}</option><option value={new Date().getFullYear() + 1}>{new Date().getFullYear() + 1}</option></select></label>
+                <label className="text-xs text-slate-400">الشهر<select value={monthlyMonth} onChange={(event: any) => setMonthlyMonth(Number(event.target.value))} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">{['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'].map((month: any, index: any) => <option key={month} value={index + 1}>{month}</option>)}</select></label>
+                <label className="text-xs text-slate-400">الفترة<select value={monthlyPeriod} onChange={(event: any) => setMonthlyPeriod(event.target.value as typeof monthlyPeriod)} className="mt-1 w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white"><option value="all">الشهر بالكامل</option><option value="start">بداية الشهر (1 - 10)</option><option value="middle">منتصف الشهر (11 - 20)</option><option value="end">نهاية الشهر (21 - آخر الشهر)</option></select></label>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
                 <div className="rounded-xl bg-slate-900 border border-slate-800 p-3"><p className="text-[10px] text-slate-500">الفترة المحددة</p><p className="text-sm font-black text-white mt-1">{monthlyStats.monthName}</p><p className="text-[10px] text-orange-300">{monthlyStats.periodStart} - {monthlyStats.periodEnd}</p></div>
@@ -105,7 +105,7 @@ export function ReportsSection(props: Record<string, any>) {
               <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
                 <h4 className="text-sm font-black text-slate-200 mb-3">الأوردرات خلال شهور {monthlyYear}</h4>
                 <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-2 items-end min-h-[150px]">
-                  {monthlyStats.monthCounts.map((item) => {
+                  {monthlyStats.monthCounts.map((item: any) => {
                     const height = monthlyStats.busiestMonth?.count ? Math.max(8, (item.count / monthlyStats.busiestMonth.count) * 100) : 8;
                     return <div key={item.month} className="flex flex-col items-center justify-end gap-1 h-32"><span className="text-[9px] text-slate-400">{item.count}</span><div className="w-full max-w-8 rounded-t-lg bg-gradient-to-t from-orange-600 to-amber-300" style={{ height: `${height}%` }} title={`${item.label}: ${item.count}`} /><span className="text-[9px] text-slate-500 truncate max-w-full">{item.label.slice(0, 3)}</span></div>;
                   })}
@@ -128,7 +128,7 @@ export function ReportsSection(props: Record<string, any>) {
                   <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
                     <div className="flex items-center justify-between mb-3"><h4 className="text-sm font-black text-slate-200">أكثر الأيام ازدحاماً</h4><span className="text-[10px] text-orange-400">الأعلى: {peakTimes.days[0]?.label}</span></div>
                     <div className="space-y-2">
-                      {peakTimes.days.map((item) => {
+                      {peakTimes.days.map((item: any) => {
                         const width = peakTimes.days[0]?.count ? Math.max(4, (item.count / peakTimes.days[0].count) * 100) : 0;
                         return <div key={item.label} className="flex items-center gap-2 text-xs"><span className="w-16 text-slate-400">{item.label}</span><div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-l from-orange-500 to-amber-300" style={{ width: `${width}%` }} /></div><span className="w-8 text-left font-black text-slate-200">{item.count}</span></div>;
                       })}
@@ -137,7 +137,7 @@ export function ReportsSection(props: Record<string, any>) {
                   <div className="rounded-xl bg-slate-900 border border-slate-800 p-3">
                     <div className="flex items-center justify-between mb-3"><h4 className="text-sm font-black text-slate-200">ساعات الذروة</h4><span className="text-[10px] text-indigo-300">الأعلى: {peakTimes.hours[0] ? `${peakTimes.hours[0].hour}:00` : '-'}</span></div>
                     <div className="space-y-2">
-                      {peakTimes.hours.slice(0, 8).map((item) => {
+                      {peakTimes.hours.slice(0, 8).map((item: any) => {
                         const width = peakTimes.hours[0]?.count ? Math.max(4, (item.count / peakTimes.hours[0].count) * 100) : 0;
                         const hourLabel = item.hour === 0 ? '12 ص' : item.hour < 12 ? `${item.hour} ص` : item.hour === 12 ? '12 م' : `${item.hour - 12} م`;
                         return <div key={item.hour} className="flex items-center gap-2 text-xs"><span className="w-12 text-slate-400">{hourLabel}</span><div className="flex-1 h-2 rounded-full bg-slate-800 overflow-hidden"><div className="h-full rounded-full bg-gradient-to-l from-indigo-500 to-cyan-300" style={{ width: `${width}%` }} /></div><span className="w-8 text-left font-black text-slate-200">{item.count}</span></div>;
@@ -155,15 +155,15 @@ export function ReportsSection(props: Record<string, any>) {
                 <table className="w-full text-sm border-collapse">
                   <thead className="bg-slate-800">
                     <tr>
-                      {reportColumns.map((col, idx) => (
+                      {reportColumns.map((col: any, idx: any) => (
                         <th key={idx} className="p-3 text-right border border-slate-700">{col}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {reportData.map((row, idx) => (
+                    {reportData.map((row: any, idx: any) => (
                       <tr key={idx} className="border-b border-slate-800">
-                        {reportColumns.map((col, colIdx) => {
+                        {reportColumns.map((col: any, colIdx: any) => {
                           let val = '';
                           if (col === 'التاريخ') val = row.date || '';
                           else if (col === 'النوع') val = row.type === 'income' ? 'دخل' : row.type === 'expense' ? 'مصروف' : row.type === 'profit_distribution' ? 'توزيع أرباح' : row.type || '';
@@ -216,7 +216,7 @@ export function AnalyticsSection(props: Record<string, any>) {
                 <h3 className="text-lg font-black text-white mb-6 flex items-center gap-3"><Users className="text-blue-500" /> أفضل الفنيين</h3>
                 <div className="space-y-4">
                   <div className="max-h-[780px] overflow-y-auto space-y-4 pr-1">
-                  {technicianExpenseStats.map((t) => (
+                  {technicianExpenseStats.map((t: any) => (
 	                      <button type="button" onClick={() => { clearFilters(); setFilterTechnician(t.name); setActiveTab('orders'); }} key={t.id || t.name} className={`w-full text-right flex flex-col gap-3 bg-slate-950/50 p-4 rounded-2xl border ${t.partsAlert || t.transportAlert || t.successAlert ? 'border-rose-500/50' : 'border-slate-800/50'} hover:border-blue-500/50 transition-all active:scale-[0.98] group`}>
                         <div className="flex justify-between items-center">
                           <div className="flex flex-col">
@@ -263,7 +263,7 @@ export function AnalyticsSection(props: Record<string, any>) {
                                 t.successAlert ? `نسبة النجاح ${t.successRate}% (أقل من 70%)` : ''
                               ].filter(Boolean).join('، ')}</span>
                             </div>
-                            {isAdmin && <button onClick={(e) => { e.stopPropagation(); sendExpenseWarning(t); }} className="shrink-0 bg-rose-600 hover:bg-rose-700 text-white px-2 py-1.5 rounded-lg text-[9px] font-black flex items-center gap-1"><Send size={12} /> إرسال إنذار</button>}
+                            {isAdmin && <button onClick={(e: any) => { e.stopPropagation(); sendExpenseWarning(t); }} className="shrink-0 bg-rose-600 hover:bg-rose-700 text-white px-2 py-1.5 rounded-lg text-[9px] font-black flex items-center gap-1"><Send size={12} /> إرسال إنذار</button>}
                           </div>
                         )}
                       </button>
@@ -286,7 +286,7 @@ export function AnalyticsSection(props: Record<string, any>) {
                       if (!key) return;
                       counts.set(key, (counts.get(key) || 0) + 1);
                     });
-                    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+                    const sorted = [...counts.entries()].sort((a: any, b: any) => b[1] - a[1]);
                     const rows: Array<[string, number, boolean]> = sorted.slice(0, 8).map(([name, count]) => [name, count, false] as [string, number, boolean]);
                     const rest = sorted.slice(8).reduce((sum, [, count]) => sum + count, 0);
                     const withoutDevice = total - sorted.reduce((sum, [, count]) => sum + count, 0);
@@ -324,7 +324,7 @@ export function AnalyticsSection(props: Record<string, any>) {
                       if (!key) { withoutBrand += 1; return; }
                       counts.set(key, (counts.get(key) || 0) + 1);
                     });
-                    const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+                    const sorted = [...counts.entries()].sort((a: any, b: any) => b[1] - a[1]);
                     const rows: Array<[string, number, boolean]> = sorted.slice(0, 12).map(([name, count]) => [name, count, false] as [string, number, boolean]);
                     const rest = sorted.slice(12).reduce((sum, [, count]) => sum + count, 0);
                     if (rest > 0) rows.push(['ماركات تانية', rest, true]);
@@ -362,18 +362,18 @@ export function FeedbackSection(props: Record<string, any>) {
               </button>
             </div>
             {(() => {
-              const feedbackItems = notifications.filter((notification) => notification.action === 'تقييم عميل');
+              const feedbackItems = notifications.filter((notification: any) => notification.action === 'تقييم عميل');
               const orderKeyOf = (details: string) => ((details || '').match(/(MG-[A-Za-z0-9-]+)/) || [])[1] || '';
               // تقييم واحد لكل أوردر: نفس الأوردر كان بيتقيّم أكتر من مرة فالمتوسط كان بيتحسب مكرر.
               const latestByOrder = new Map<string, any>();
-              feedbackItems.forEach((item) => {
+              feedbackItems.forEach((item: any) => {
                 const key = orderKeyOf(item.details || '') || `notification-${item.id}`;
                 const previous = latestByOrder.get(key);
                 if (!previous || new Date(item.created_at).getTime() > new Date(previous.created_at).getTime()) latestByOrder.set(key, item);
               });
               const uniqueRatings = Array.from(latestByOrder.values());
-              const scores = uniqueRatings.map((notification) => Number((notification.details || '').match(/(\d+)\/5/)?.[1] || 0)).filter(Boolean);
-              const average = scores.length ? (scores.reduce((sum, score) => sum + score, 0) / scores.length).toFixed(1) : '-';
+              const scores = uniqueRatings.map((notification: any) => Number((notification.details || '').match(/(\d+)\/5/)?.[1] || 0)).filter(Boolean);
+              const average = scores.length ? (scores.reduce((sum: any, score: any) => sum + score, 0) / scores.length).toFixed(1) : '-';
               return (
                 <>
                   <div className="grid grid-cols-2 gap-3">
@@ -381,7 +381,7 @@ export function FeedbackSection(props: Record<string, any>) {
                     <div className="bg-slate-900 rounded-2xl border border-slate-800 p-5 text-center"><div className="text-3xl font-black text-orange-400">{uniqueRatings.length}</div><div className="text-xs text-slate-400 mt-1">تقييمات (أوردر لكل تقييم)</div></div>
                   </div>
                   <div className="space-y-3">
-                    {[...uniqueRatings].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map((notification) => {
+                    {[...uniqueRatings].sort((a: any, b: any) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()).map((notification: any) => {
                       const details = notification.details || '';
                       const ratingMatch = details.match(/(\d+)\/5/);
                       const orderValue = (details.match(/(?:لأوردر|الأوردر)\s*[:#]?\s*([^:|]+)/) || details.match(/(MG-[A-Za-z0-9-]+)/) || [])[1]?.trim() || '';

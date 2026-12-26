@@ -25,18 +25,18 @@ import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWar
 
 
 export function OrderFormModal(props: Record<string, any>) {
-  const { Ic, OPERATION_STAGES, additionalPhones, customBrand, customDevice, customerLookupLoading,
-    editingOrder, followUpForm, formData, formStep, handleFormChange, isOtherBrand, isOtherDevice,
-    isSubmitting, managerWarrantyReason, orderModalScrollRef, orders, previousCustomer, saveOrder,
-    setAdditionalPhones, setCustomBrand, setCustomDevice, setFollowUpForm, setFormData, setFormStep,
-    setManagerWarrantyReason, setShowOrderModal, showToast, technicians } = props;
+  const { BRAND_OPTIONS, DEVICE_ICONS, DEVICE_TYPES, Ic, OPERATION_STAGES, additionalPhones, customBrand,
+    customDevice, customerLookupLoading, editingOrder, followUpForm, formData, formStep, handleFormChange,
+    isOtherBrand, isOtherDevice, isSubmitting, managerWarrantyReason, orderModalScrollRef, orders,
+    previousCustomer, saveOrder, setAdditionalPhones, setCustomBrand, setCustomDevice, setFollowUpForm,
+    setFormData, setFormStep, setManagerWarrantyReason, setShowOrderModal, showToast, technicians } = props;
   return (
         <div className="fixed inset-0 bg-black/80 flex items-start justify-center z-50 p-3 sm:p-4 overflow-y-auto">
           <div ref={orderModalScrollRef} id="order-edit-modal-scroll" className="bg-slate-900 rounded-2xl p-4 sm:p-6 w-full max-w-2xl max-h-[calc(100vh-1.5rem)] overflow-y-auto shadow-xl">
             <div className="flex justify-between mb-4 sticky top-0 bg-slate-900/95 backdrop-blur-sm z-10 pb-3 border-b border-slate-800"><h3 className="text-xl font-bold text-white">{editingOrder ? 'تعديل أوردر' : 'أوردر جديد'}</h3><button type="button" onClick={() => setShowOrderModal(false)} className="text-slate-400 hover:text-white" aria-label="إغلاق نافذة الأوردر"><X size={20} /></button></div>
             {/* Step Indicator */}
             <div className="flex items-center justify-between mb-6 px-2">
-              {[1, 2, 3].map((step) => (
+              {[1, 2, 3].map((step: any) => (
                 <React.Fragment key={step}>
                   <div className="flex flex-col items-center gap-1.5 relative z-10">
                     <div className={`w-8 h-8 rounded-full flex items-center justify-center font-black text-xs transition-all ${formStep >= step ? 'bg-orange-600 text-white shadow-lg shadow-orange-900/40' : 'bg-slate-800 text-slate-500 border border-slate-700'}`}>
@@ -52,7 +52,7 @@ export function OrderFormModal(props: Record<string, any>) {
             </div>
 
             <div className="space-y-5">
-              <form id="order-main-form" onSubmit={(e) => { e.preventDefault(); if (formStep === 3) saveOrder(e); }} className="space-y-5">
+              <form id="order-main-form" onSubmit={(e: any) => { e.preventDefault(); if (formStep === 3) saveOrder(e); }} className="space-y-5">
                 {/* Step 1: Customer Details */}
                 {formStep === 1 && (
                   <div className="space-y-4 animate-in fade-in slide-in-from-left-4 duration-300">
@@ -60,7 +60,7 @@ export function OrderFormModal(props: Record<string, any>) {
                       <div>
                         <label className="text-[11px] font-black text-slate-500 uppercase mb-1.5 block">مصدر الأوردر <span className="font-bold text-slate-600">(اختياري)</span></label>
                         <select value={String((formData as any).source || 'غير معروف')} onChange={e => handleFormChange('source' as any, e.target.value)} className="w-full bg-slate-950/50 border border-slate-800 rounded-xl p-3 text-white font-bold focus:border-orange-500 outline-none transition-colors">
-                          {ORDER_SOURCES.map((source) => <option key={source} value={source}>{source}</option>)}
+                          {ORDER_SOURCES.map((source: any) => <option key={source} value={source}>{source}</option>)}
                         </select>
                         <p className="mt-1 text-[10px] font-bold text-slate-500">بيتسجل أوتوماتيك لو العميل جه من إعلان أو خريطة، وتقدر تعدّله.</p>
                       </div>
@@ -77,12 +77,12 @@ export function OrderFormModal(props: Record<string, any>) {
                         <div className="mt-2 space-y-2">
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-[10px] font-black text-slate-500">أرقام بديلة للعميل <span className="font-bold text-slate-600">(اختياري)</span></span>
-                            {additionalPhones.length < 2 && <button type="button" onClick={() => setAdditionalPhones((current) => [...current, ''])} className="inline-flex items-center gap-1 text-[10px] font-black text-orange-400 hover:text-orange-300"><Plus size={13} /> إضافة رقم</button>}
+                            {additionalPhones.length < 2 && <button type="button" onClick={() => setAdditionalPhones((current: any) => [...current, ''])} className="inline-flex items-center gap-1 text-[10px] font-black text-orange-400 hover:text-orange-300"><Plus size={13} /> إضافة رقم</button>}
                           </div>
-                          {additionalPhones.map((phone, index) => <div key={`admin-additional-phone-${index}`} className="flex items-center gap-2">
+                          {additionalPhones.map((phone: any, index: any) => <div key={`admin-additional-phone-${index}`} className="flex items-center gap-2">
                             <Phone size={13} className="shrink-0 text-slate-500" />
-                            <input type="tel" value={phone} onChange={(event) => setAdditionalPhones((current) => current.map((item, itemIndex) => itemIndex === index ? event.target.value : item))} className="min-w-0 flex-1 rounded-xl border border-slate-800 bg-slate-950/50 p-2.5 text-sm font-bold text-white outline-none transition-colors focus:border-orange-500" placeholder={`رقم بديل ${index + 1}`} aria-label={`رقم هاتف بديل ${index + 1}`} />
-                            <button type="button" onClick={() => setAdditionalPhones((current) => current.filter((_, itemIndex) => itemIndex !== index))} className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/10" aria-label="حذف الرقم البديل"><Trash2 size={14} /></button>
+                            <input type="tel" value={phone} onChange={(event: any) => setAdditionalPhones((current: any) => current.map((item: any, itemIndex: any) => itemIndex === index ? event.target.value : item))} className="min-w-0 flex-1 rounded-xl border border-slate-800 bg-slate-950/50 p-2.5 text-sm font-bold text-white outline-none transition-colors focus:border-orange-500" placeholder={`رقم بديل ${index + 1}`} aria-label={`رقم هاتف بديل ${index + 1}`} />
+                            <button type="button" onClick={() => setAdditionalPhones((current: any) => current.filter((_: any, itemIndex: any) => itemIndex !== index))} className="rounded-lg p-1.5 text-rose-400 hover:bg-rose-500/10" aria-label="حذف الرقم البديل"><Trash2 size={14} /></button>
                           </div>)}
                         </div>
                         {previousCustomer && (

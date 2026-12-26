@@ -25,8 +25,8 @@ import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWar
 
 
 export function ManualPushModal(props: Record<string, any>) {
-  const { manualPushMessage, manualPushSending, manualPushTarget, manualPushTitle, setManualPushMessage,
-    setManualPushTarget, setManualPushTitle, setShowManualPushModal, technicians } = props;
+  const { handleManualPushSend, manualPushMessage, manualPushSending, manualPushTarget, manualPushTitle,
+    setManualPushMessage, setManualPushTarget, setManualPushTitle, setShowManualPushModal, technicians } = props;
   return (
         <div className="fixed inset-0 z-[160] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
           <div className="w-full max-w-lg rounded-3xl border border-blue-500/30 bg-slate-900 p-5 shadow-2xl">
@@ -39,16 +39,16 @@ export function ManualPushModal(props: Record<string, any>) {
             </div>
             <div className="space-y-3">
               <label className="block text-right text-xs font-black text-slate-300">المستلم
-                <select value={manualPushTarget} onChange={(e) => setManualPushTarget(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500">
+                <select value={manualPushTarget} onChange={(e: any) => setManualPushTarget(e.target.value)} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500">
                   <option value="all">كل الفنيين المشتركين</option>
                   {technicians.filter((tech: any) => tech.is_active !== false).map((tech: any) => <option key={tech.id} value={String(tech.id)}>{tech.name || `فني ${tech.id}`}</option>)}
                 </select>
               </label>
               <label className="block text-right text-xs font-black text-slate-300">عنوان الرسالة
-                <input value={manualPushTitle} onChange={(e) => setManualPushTitle(e.target.value)} maxLength={120} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500" />
+                <input value={manualPushTitle} onChange={(e: any) => setManualPushTitle(e.target.value)} maxLength={120} className="mt-1 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500" />
               </label>
               <label className="block text-right text-xs font-black text-slate-300">نص الرسالة
-                <textarea value={manualPushMessage} onChange={(e) => setManualPushMessage(e.target.value)} maxLength={1000} rows={4} placeholder="اكتب الرسالة التي تريد إرسالها..." className="mt-1 w-full resize-none rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500" />
+                <textarea value={manualPushMessage} onChange={(e: any) => setManualPushMessage(e.target.value)} maxLength={1000} rows={4} placeholder="اكتب الرسالة التي تريد إرسالها..." className="mt-1 w-full resize-none rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm font-bold text-white outline-none focus:border-blue-500" />
               </label>
               <div className="flex gap-2 pt-2">
                 <button type="button" onClick={() => setShowManualPushModal(false)} className="flex-1 rounded-xl border border-slate-700 bg-slate-800 px-4 py-3 text-sm font-black text-slate-300 hover:bg-slate-700">إلغاء</button>
@@ -74,7 +74,7 @@ export function ReturnModal(props: Record<string, any>) {
             <textarea
               rows={4}
               value={returnReason}
-              onChange={(e) => setReturnReason(e.target.value)}
+              onChange={(e: any) => setReturnReason(e.target.value)}
               placeholder="مثلاً: الجهاز لا يبرد جيداً، العميل يشتكي من صوت عالي..."
               className="w-full bg-slate-800 border border-slate-700 rounded-xl p-3 text-white text-sm outline-none focus:border-rose-500 transition-all mb-4"
               required
@@ -127,7 +127,7 @@ export function PartnerModal(props: Record<string, any>) {
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
           <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-white mb-4">{editingPartner ? 'تعديل شريك' : 'إضافة شريك'}</h3>
-            <form onSubmit={async (e) => {
+            <form onSubmit={async (e: any) => {
               e.preventDefault();
               if (!canManagePartners) return showToast("مدير العمليات لا يملك صلاحية تعديل الشركاء", "error");
               try {
@@ -162,7 +162,7 @@ export function CashModal(props: Record<string, any>) {
                   <label className="text-xs font-bold text-slate-400">نوع المصروف <span className="text-rose-400">*</span></label>
                   <select value={cashForm.category || ''} onChange={e => setCashForm({...cashForm, category: e.target.value})} required className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white">
                     <option value="">— اختر نوع المصروف —</option>
-                    {EXPENSE_CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+                    {EXPENSE_CATEGORIES.map((category: any) => <option key={category} value={category}>{category}</option>)}
                   </select>
                 </div>
               )}
@@ -183,9 +183,9 @@ export function SettleModal(props: Record<string, any>) {
           <div className="bg-slate-900 rounded-2xl p-6 w-full max-w-md">
             <h3 className="text-xl font-bold text-white mb-4">تصفية الأوردر</h3>
             <div className="space-y-4">
-              <div><label className="text-sm text-slate-400">المبلغ الإجمالي</label><input type="number" value={settleForm.total_amount} onChange={(e) => handleSettleChange('total_amount', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
-              <div><label className="text-sm text-slate-400">قطع غيار</label><input type="number" value={settleForm.parts_cost} onChange={(e) => handleSettleChange('parts_cost', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
-              <div><label className="text-sm text-slate-400">مواصلات</label><input type="number" value={settleForm.transport_cost} onChange={(e) => handleSettleChange('transport_cost', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="text-sm text-slate-400">المبلغ الإجمالي</label><input type="number" value={settleForm.total_amount} onChange={(e: any) => handleSettleChange('total_amount', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="text-sm text-slate-400">قطع غيار</label><input type="number" value={settleForm.parts_cost} onChange={(e: any) => handleSettleChange('parts_cost', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
+              <div><label className="text-sm text-slate-400">مواصلات</label><input type="number" value={settleForm.transport_cost} onChange={(e: any) => handleSettleChange('transport_cost', e.target.value)} className="w-full bg-slate-800 border border-slate-700 rounded-lg p-2 text-white" /></div>
               <div className="bg-slate-800 p-3 rounded-lg space-y-2">
                 <div className="flex justify-between"><span className="text-slate-400">الصافي:</span><span className="text-white font-bold">{settleForm.net_amount} ج.م</span></div>
                 <div className="flex justify-between"><span className="text-slate-400">نصيب الفني ({technicians.find(t => t.name === selectedOrder?.technician)?.profit_percentage ?? 50}%):</span><span className="text-green-400 font-bold">{settleForm.technician_share} ج.م</span></div>
