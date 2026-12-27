@@ -902,11 +902,7 @@ export default function TechnicianPortal() {
       addNotification({ type: 'error', title: '⚠️ اسم القطعة مطلوب', message: 'اكتب اسم أو وصف قطعة الغيار المسحوبة أولاً.', duration: 4000 });
       return;
     }
-    if (pickupForm.photos.length === 0) {
-      addNotification({ type: 'error', title: '📸 الصور مطلوبة', message: 'أرفق صورة واحدة على الأقل لحالة الجهاز أو القطعة قبل السحب.', duration: 5000 });
-      return;
-    }
-
+    // الصور اختيارية: إيصال السحب يُحفظ بدون صور، والتوثيق بالصور يظل متاحاً لمن يريد.
     const pickupDate = new Date().toISOString();
     const pickupRecord: PickupReceiptData = {
       type: pickupForm.type as PickupType,
@@ -2096,7 +2092,7 @@ export default function TechnicianPortal() {
                   <input type="number" min="0" value={pickupForm.deposit || ''} onChange={(e) => setPickupForm(prev => ({ ...prev, deposit: Number(e.target.value) || 0 }))} placeholder="0" className="w-full bg-slate-700 rounded-xl px-3 py-3 text-white border border-slate-600 outline-none" />
                 </div>
                 <div>
-                  <label className="block text-xs font-black text-slate-300 mb-2">صور الحالة قبل السحب <span className="text-rose-300">(مطلوبة)</span></label>
+                  <label className="block text-xs font-black text-slate-300 mb-2">صور الحالة قبل السحب <span className="text-slate-400">(اختيارية)</span></label>
                   <div className="grid grid-cols-2 gap-2 mb-3">
                     <label htmlFor={`pickup-camera-${currentOrder.id}`} className="cursor-pointer rounded-xl bg-purple-600/30 border border-purple-400/40 text-purple-100 py-3 text-xs font-black flex items-center justify-center gap-2 active:scale-95 transition-transform"><Camera size={15} /> تصوير الآن</label>
                     <label htmlFor={`pickup-gallery-${currentOrder.id}`} className="cursor-pointer rounded-xl bg-slate-700 border border-slate-600 text-slate-200 py-3 text-xs font-black flex items-center justify-center gap-2 active:scale-95 transition-transform"><Upload size={15} /> من الهاتف</label>
@@ -2114,7 +2110,7 @@ export default function TechnicianPortal() {
                       ))}
                     </div>
                   )}
-                  <p className="text-[10px] text-slate-500 mt-2">يمكن اختيار أكثر من صورة من المعرض، بحد أقصى 5 ميجابايت للصورة.</p>
+                  <p className="text-[10px] text-slate-500 mt-2">اختياري: يمكن إضافة صورة أو أكثر (حتى 8 صور، بحد أقصى 5 ميجابايت للصورة)، أو الحفظ بدون صور.</p>
                 </div>
                 <div>
                   <label className="block text-xs font-black text-slate-300 mb-2">ملاحظات حالة الجهاز أو القطعة</label>
