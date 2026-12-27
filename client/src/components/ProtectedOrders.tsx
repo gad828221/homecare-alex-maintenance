@@ -4306,7 +4306,7 @@ ${trackingUrl}
       setActiveTab(section as any);
     };
 
-    if (!initialLoadComplete) {
+    if (!initialLoadComplete && audioEnabled) {
       return <div className="min-h-screen bg-[#F4F6F8] flex items-center justify-center text-slate-700" dir="rtl"><div className="rounded-2xl border border-slate-800 bg-slate-900 px-6 py-5 text-sm font-black shadow-2xl">جاري تحميل بيانات لوحة المدير…</div></div>;
     }
     return (
