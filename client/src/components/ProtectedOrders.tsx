@@ -613,6 +613,7 @@ export default function ProtectedOrders() {
   // أول صفحة بتترسم بسرعة، والباقي بيوصل بعدها. الأزرار اللي بتعمل حركة على مجموعة أوردرات
   // (تحصيل جماعي / إنهاء التحصيل الظاهر / حذف نهائي للكل) ممنوعة لحد ما المجموعة الكاملة توصل.
   const [fullOrdersLoaded, setFullOrdersLoaded] = useState(false);
+  const [techniciansLoaded, setTechniciansLoaded] = useState(false);
   const [showAllPriority, setShowAllPriority] = useState(false);
   const [showReviewQueue, setShowReviewQueue] = useState(false);
   const [confirmingTransferId, setConfirmingTransferId] = useState<number | null>(null);
@@ -2154,6 +2155,7 @@ export default function ProtectedOrders() {
         if (requestId !== latestFetchRequestRef.current) return;
         if (!Array.isArray(techsData) || !Array.isArray(notificationsData)) throw new Error('لم تكتمل بيانات التشغيل الأساسية');
         setTechnicians(techsData);
+        setTechniciansLoaded(true);
         setNotifications(notificationsData);
         loadedSectionsRef.current.add('technicians');
         loadedSectionsRef.current.add('notifications');
@@ -4497,6 +4499,7 @@ ${trackingUrl}
       )}
 
       {activeTab === 'orders' && !showDeleted && <TechnicianDistributionBar
+        loading={!techniciansLoaded}
         cards={technicianOrderCards}
         selected={filterTechnician}
         onSelect={setFilterTechnician}
@@ -4752,7 +4755,7 @@ ${trackingUrl}
 	                    <div className="space-y-1.5">
 	                      <label className="text-[10px] font-black text-slate-500 uppercase tracking-widest px-1">الفني</label>
 	                      <select value={filterTechnician} onChange={e => setFilterTechnician(e.target.value)} className="w-full p-3 bg-slate-900 border border-slate-800 rounded-xl text-white text-xs font-bold outline-none focus:border-orange-500 transition-all">
-	                        <option value="">جميع الفنيين</option>
+	                        <option value="">{techniciansLoaded ? 'جميع الفنيين' : '…'}</option>
 	                        {technicians.map(t => <option key={t.id} value={t.name}>{t.name}</option>)}
 	                      </select>
 	                    </div>
@@ -5947,9 +5950,10 @@ type Props = {
   onSelect: (name: string) => void;
   expanded: boolean;
   onToggle: () => void;
+  loading?: boolean;
 };
 
-function TechnicianDistributionBar({ cards, selected, onSelect, expanded, onToggle }: Props) {
+function TechnicianDistributionBar({ cards, selected, onSelect, expanded, onToggle, loading }: Props) {
   const visible = cards.technicians.filter(({ stats }) => stats.total > 0);
   return (
     <section className="tech-distribution" aria-label="توزيع أوردرات الفنيين">
@@ -6005,7 +6009,8 @@ function TechnicianDistributionBar({ cards, selected, onSelect, expanded, onTogg
       <div className="tech-distribution-track" role="group" aria-label="تصفية الأوردرات حسب الفني">
         <button type="button" className="tech-distribution-chip" data-unassigned="true" data-selected={selected === '__NONE__'} aria-pressed={selected === '__NONE__'} onClick={() => onSelect(selected === '__NONE__' ? '' : '__NONE__')}><AlertCircle size={14} /><span>بدون فني</span>{cards.unassigned.oldest && <em style={{ fontStyle: 'normal', fontSize: 10, fontWeight: 700, opacity: 0.85 }}>منذ {String(formatElapsed(cards.unassigned.oldest, Date.now())).split(' و')[0]}</em>}<b>{cards.unassigned.total}</b></button>
         {visible.map(({ tech, stats }) => <button type="button" className="tech-distribution-chip" key={tech.id} data-selected={selected === tech.name} aria-pressed={selected === tech.name} title={tech.name} onClick={() => onSelect(selected === tech.name ? '' : tech.name)}><span>{tech.name}</span><b>{stats.total}</b></button>)}
-        {visible.length === 0 && cards.unassigned.total === 0 && <p className="tech-distribution-empty">لا توجد أوردرات حسب الفلاتر الحالية</p>}
+        {loading && <button type="button" className="tech-distribution-chip" disabled aria-label="بيتم تحميل قائمة الفنيين"><span>…</span></button>}
+        {!loading && visible.length === 0 && cards.unassigned.total === 0 && <p className="tech-distribution-empty">لا توجد أوردرات حسب الفلاتر الحالية</p>}
       </div>
       {expanded && <div className="tech-distribution-details" id="technician-distribution-details"><div className="tech-distribution-details-grid">
         <button type="button" className="tech-distribution-row" onClick={() => onSelect('__NONE__')}><span className="tech-distribution-row-top"><span>بدون فني</span><span>{cards.unassigned.total} أوردر</span></span><span className="tech-distribution-statuses">يحتاج تعيين{cards.unassigned.collection > 0 ? ` · تحصيل ${cards.unassigned.collection}` : ''}</span></button>
