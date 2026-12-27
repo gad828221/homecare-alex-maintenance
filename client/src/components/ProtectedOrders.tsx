@@ -450,6 +450,9 @@ const fetchAPIWithRetry = async (endpoint: string, attempts = 3) => {
 // بدل ما كان بيتقري طلب ورا طلب (40 رحلة شبكة متتالية = ثواني طويلة قبل أي رسم).
 const ORDERS_PAGE_SIZE = 1000;
 const ORDERS_MAX_PAGES = 40;
+// أول رسم للشاشة بصفوف أقل (٣٠٠) بدل ١٠٠٠، والباقي بيتحمّل في الخلفية فورًا.
+// البحث والترقيم وصفحات الأرشيف بتقرأ من القائمة الكاملة بعد ما تكتمل.
+const ORDERS_FIRST_PAINT = 300;
 
 const fetchOrdersRange = async (select: string, start: number, size = ORDERS_PAGE_SIZE) => {
   const url = `orders?select=${select}&order=created_at.desc,id.desc`;
@@ -471,12 +474,14 @@ const mergeOrderRows = (base: any[], extra: any[]) => {
   return merged;
 };
 
-const fetchAllOrdersPaged = async (select: string) => {
-  const first = await fetchOrdersRange(select, 0);
+// الصفحة الأولى بترسم الشاشة، والباقي بيتقرأ من عند آخر صف اتقرأ بالفعل —
+// من غير ما نعيد قراءة نفس الصفحة الأولى مرة تانية (كانت بتتنفذ مرتين بنفس الطلب).
+const fetchAllOrdersPaged = async (select: string, firstPage?: any[]) => {
+  const first = firstPage ?? await fetchOrdersRange(select, 0);
   if (first === null) return null;
-  if (first.length < ORDERS_PAGE_SIZE) return first;
+  if (first.length === 0) return first;
   const offsets: number[] = [];
-  for (let page = 1; page < ORDERS_MAX_PAGES; page += 1) offsets.push(page * ORDERS_PAGE_SIZE);
+  for (let page = 0; page < ORDERS_MAX_PAGES; page += 1) offsets.push(first.length + page * ORDERS_PAGE_SIZE);
   const rest: any[] = [];
   const concurrency = 8;
   for (let index = 0; index < offsets.length; index += concurrency) {
@@ -2066,7 +2071,7 @@ export default function ProtectedOrders() {
         ? 'id,order_number,customer_name,device_type,address,brand,problem_description,technician,status,total_amount,parts_cost,transport_cost,net_amount,company_share,technician_share,is_paid,created_at,date,action_date,actual_completion_date,deleted_at,technician_note,warranty_period,invoice_approved,invoice_date,parts_used,completed_at,public_token'
         : '*';
       // 1) أول صفحة بس الأول، عشان الشاشة ترسم فورًا بدل ما تستنى الجدول كله.
-      const firstPageOrders = await fetchOrdersRange(orderFields, 0);
+      const firstPageOrders = await fetchOrdersRange(orderFields, 0, ORDERS_FIRST_PAINT);
       if (requestId !== latestFetchRequestRef.current) return;
       if (firstPageOrders === null) throw new Error('تعذر تحديث بيانات الأوردرات مؤقتًا');
       const paintFirstPage = (rows: any[]) => {
@@ -2079,9 +2084,9 @@ export default function ProtectedOrders() {
       setLoading(false);
 
       // 2) باقي الصفحات في الخلفية بالتوازي، وبعدها نفس المنطق القديم بالكامل بدون تغيير.
-      const allOrders = firstPageOrders.length < ORDERS_PAGE_SIZE
+      const allOrders = firstPageOrders.length < ORDERS_FIRST_PAINT
         ? firstPageOrders
-        : await fetchAllOrdersPaged(orderFields);
+        : await fetchAllOrdersPaged(orderFields, firstPageOrders);
       if (requestId !== latestFetchRequestRef.current) return;
       if (allOrders === null) throw new Error('تعذر تحديث بيانات الأوردرات مؤقتًا');
       if (!Array.isArray(allOrders)) throw new Error('بيانات الأوردرات غير صالحة');
