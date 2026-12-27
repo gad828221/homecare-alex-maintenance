@@ -4295,10 +4295,12 @@ ${trackingUrl}
     };
     const mgNavGroups = MG_NAV_GROUPS.map((group) => ({ ...group, sections: group.sections.filter(mgCanSeeSection) })).filter((group) => group.sections.length > 0);
     const mgActiveGroup = mgNavGroups.find((group) => group.sections.includes(activeTab)) || mgNavGroups[0];
+    // لحد ما القائمة الكاملة تتحمّل، أي بحث أو فلتر بيقفل برسالة صريحة بدل نتيجة جزئية.
+    const ordersSearchBlocked = !fullOrdersLoaded && (Boolean(searchTerm) || Boolean(filterTechnician) || Boolean(filterDeviceType) || Boolean(filterDateFrom) || Boolean(filterDateTo) || filterDelay !== 'all' || filterWarranty !== 'all' || filterStatus !== 'live' || Boolean(quickFilter));
     const mgSectionLabel = (id: string) => {
-      if (id === 'archived') return `الأرشيف · ${archivedOrders.length}`;
-      if (id === 'invoicesReview') return invoiceReviewOrders.length ? `الفواتير · ${invoiceReviewOrders.length}` : 'الفواتير';
-      if (id === 'repeatCustomers') return `المتكررون · ${repeatCustomers.length}`;
+      if (id === 'archived') return fullOrdersLoaded ? `الأرشيف · ${archivedOrders.length}` : 'الأرشيف · …';
+      if (id === 'invoicesReview') return !fullOrdersLoaded ? 'الفواتير · …' : invoiceReviewOrders.length ? `الفواتير · ${invoiceReviewOrders.length}` : 'الفواتير';
+      if (id === 'repeatCustomers') return fullOrdersLoaded ? `المتكررون · ${repeatCustomers.length}` : 'المتكررون · …';
       if (id === 'notifications') return `الإشعارات${notifViewCounts.actionUnread > 0 ? ` · ${notifViewCounts.actionUnread}` : ''}`;
       return MG_SECTION_LABELS[id] || id;
     };
@@ -4459,7 +4461,7 @@ ${trackingUrl}
               {React.cloneElement(group.icon as React.ReactElement<any>, { size: 20, strokeWidth: mgActiveGroup?.id === group.id ? 2.5 : 2 })}
             </span>
             <span className="mg-nav-label">{group.label}</span>
-            {(() => { const badge = group.id === 'orders' ? navOpenOrders : group.id === 'notifications' ? notifViewCounts.actionUnread : 0; return badge > 0 ? <span className="mg-nav-badge">{Math.min(badge, 99)}</span> : null; })()}
+            {(() => { const badge = group.id === 'orders' ? navOpenOrders : group.id === 'notifications' ? notifViewCounts.actionUnread : 0; if (group.id === 'orders' && !fullOrdersLoaded) return <span className="mg-nav-badge">…</span>; return badge > 0 ? <span className="mg-nav-badge">{Math.min(badge, 99)}</span> : null; })()}
             <span className="pointer-events-none absolute -bottom-1 left-1/2 z-40 hidden -translate-x-1/2 translate-y-full whitespace-nowrap rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-[9px] font-black text-white shadow-xl group-hover:block">{group.sections.map(mgSectionLabel).join(' · ')}</span>
           </button>
         ))}
@@ -4961,13 +4963,13 @@ ${trackingUrl}
                   })}
                 
                   {[
-                    { key: 'late', label: 'متأخر ⏰', count: quickChipCounts.late, active: filterDelay === 'delayed', onClick: () => { setQuickFilter(''); setFilterStatus('live'); setFilterDelay(filterDelay === 'delayed' ? 'all' : 'delayed'); } },
-                    { key: 'due', label: 'متابعة اليوم', count: quickChipCounts.due, active: quickFilter === 'due', onClick: () => { setFilterDelay('all'); setFilterStatus('live'); setQuickFilter(quickFilter === 'due' ? '' : 'due'); } },
-                    { key: 'transfer', label: 'مقفول وفي انتظار تحويل الفني', count: quickChipCounts.transfer, active: quickFilter === 'transfer', onClick: () => { setFilterDelay('all'); setFilterStatus('live'); setQuickFilter(quickFilter === 'transfer' ? '' : 'transfer'); } },
-                  ].filter(chip => chip.count > 0 || chip.active).map(chip => (
+                    { key: 'late', label: 'متأخر ⏰', count: fullOrdersLoaded ? quickChipCounts.late : null, active: filterDelay === 'delayed', onClick: () => { setQuickFilter(''); setFilterStatus('live'); setFilterDelay(filterDelay === 'delayed' ? 'all' : 'delayed'); } },
+                    { key: 'due', label: 'متابعة اليوم', count: fullOrdersLoaded ? quickChipCounts.due : null, active: quickFilter === 'due', onClick: () => { setFilterDelay('all'); setFilterStatus('live'); setQuickFilter(quickFilter === 'due' ? '' : 'due'); } },
+                    { key: 'transfer', label: 'مقفول وفي انتظار تحويل الفني', count: fullOrdersLoaded ? quickChipCounts.transfer : null, active: quickFilter === 'transfer', onClick: () => { setFilterDelay('all'); setFilterStatus('live'); setQuickFilter(quickFilter === 'transfer' ? '' : 'transfer'); } },
+                  ].filter(chip => chip.count === null || chip.count > 0 || chip.active).map(chip => (
                     <button key={chip.key} type="button" onClick={chip.onClick} style={{ order: -1 }} className={'flex-shrink-0 flex items-center gap-2 px-5 py-2.5 rounded-2xl whitespace-nowrap transition-all border-2 ' + (chip.active ? 'bg-rose-600 border-rose-500 text-white shadow-lg' : 'bg-slate-900 border-rose-500/40 text-rose-300 hover:border-rose-400')}>
                       <span className="text-xs font-black">{chip.label}</span>
-                      <span className={'text-[10px] px-2 py-0.5 rounded-full font-bold ' + (chip.active ? 'bg-white/20' : 'bg-slate-800')}>{chip.count}</span>
+                      <span className={'text-[10px] px-2 py-0.5 rounded-full font-bold ' + (chip.active ? 'bg-white/20' : 'bg-slate-800')}>{chip.count === null ? '…' : chip.count}</span>
                     </button>
                   ))}
                 </div>
@@ -4979,10 +4981,10 @@ ${trackingUrl}
                       <p className="mt-1 text-[10px] font-bold text-slate-400">اضغط لفتح أعلى أولوية مباشرة</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2 text-[10px] font-black">
-                      <span className="rounded-full bg-orange-500/20 px-3 py-1 text-orange-200">{needsAttentionSummary.total} أوردر</span>
-                      {needsAttentionSummary.unassigned > 0 && <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-amber-200">بدون فني {needsAttentionSummary.unassigned}</span>}
-                      {needsAttentionSummary.delayed > 0 && <span className="rounded-full bg-red-500/15 px-2.5 py-1 text-red-200">متأخر {needsAttentionSummary.delayed}</span>}
-                      {needsAttentionSummary.collection > 0 && <span className="rounded-full bg-rose-500/15 px-2.5 py-1 text-rose-200">تحصيل {needsAttentionSummary.collection}</span>}
+                      <span className="rounded-full bg-orange-500/20 px-3 py-1 text-orange-200">{fullOrdersLoaded ? needsAttentionSummary.total : '…'} أوردر</span>
+                      {fullOrdersLoaded && needsAttentionSummary.unassigned > 0 && <span className="rounded-full bg-amber-500/15 px-2.5 py-1 text-amber-200">بدون فني {needsAttentionSummary.unassigned}</span>}
+                      {fullOrdersLoaded && needsAttentionSummary.delayed > 0 && <span className="rounded-full bg-red-500/15 px-2.5 py-1 text-red-200">متأخر {needsAttentionSummary.delayed}</span>}
+                      {fullOrdersLoaded && needsAttentionSummary.collection > 0 && <span className="rounded-full bg-rose-500/15 px-2.5 py-1 text-rose-200">تحصيل {needsAttentionSummary.collection}</span>}
                     </div>
                   </button>
                    <section className={`${showStageSummary ? 'mb-5' : 'hidden'} rounded-3xl border border-orange-500/20 bg-orange-500/5 p-4`} aria-label="مراحل تشغيل الأوردرات">
@@ -5011,7 +5013,10 @@ ${trackingUrl}
                 )}
                 {!showDeleted && (
               <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {filteredOrders.map(order => {
+                {ordersSearchBlocked && (
+                  <div className="mb-4 rounded-2xl border border-amber-400/40 bg-amber-500/10 px-4 py-3 text-xs font-black text-amber-200" role="status">بيتم تحميل باقي الأوردرات… البحث والفلترة هيتفتحوا أول ما التحميل يخلص.</div>
+                )}
+                {!ordersSearchBlocked && filteredOrders.map(order => {
                   const delayed = isDelayed(order);
                   const noTechnician = !order.technician || order.technician === '-' || order.technician === '';
                   const statusConfig: Record<string, any> = {
