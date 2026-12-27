@@ -120,8 +120,8 @@
 /* ==========================================================
    3. TAB LIST — ICON NAVIGATION
    ========================================================== */
-.manager-light-theme [role="tablist"],
-.operations-light-theme [role="tablist"] {
+.manager-light-theme:not(.staff-night-theme) [role="tablist"],
+.operations-light-theme:not(.staff-night-theme) [role="tablist"] {
   background: #ffffff !important;
   border: 1px solid var(--border) !important;
   border-radius: 16px !important;
@@ -129,8 +129,8 @@
   padding: 8px !important;
 }
 
-.manager-light-theme [role="tab"],
-.operations-light-theme [role="tab"] {
+.manager-light-theme:not(.staff-night-theme) [role="tab"],
+.operations-light-theme:not(.staff-night-theme) [role="tab"] {
   background: #f8fafc !important;
   border: 1.5px solid #e2e8f0 !important;
   border-radius: 12px !important;
@@ -139,8 +139,8 @@
   transition: all 200ms ease !important;
 }
 
-.manager-light-theme [role="tab"]:hover,
-.operations-light-theme [role="tab"]:hover {
+.manager-light-theme:not(.staff-night-theme) [role="tab"]:hover,
+.operations-light-theme:not(.staff-night-theme) [role="tab"]:hover {
   background: #eff6ff !important;
   border-color: #93c5fd !important;
   color: var(--blue) !important;
@@ -164,8 +164,8 @@
 /* ==========================================================
    4. ORDER CARDS — CLEAN WHITE 3D
    ========================================================== */
-.operations-light-theme .order-card-3d,
-.manager-light-theme .order-card-3d {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d,
+.manager-light-theme:not(.staff-night-theme) .order-card-3d {
   background: #ffffff !important;
   border: 1.5px solid #e2e8f0 !important;
   border-radius: 18px !important;
@@ -249,8 +249,8 @@
 }
 
 /* === زر كشف — أزرق فاتح === */
-.operations-light-theme .order-card-3d button[class*="bg-blue-"]:not([class*="bg-blue-600"]),
-.operations-light-theme .order-card-3d button[class*="text-blue-"] {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-blue-"]:not([class*="bg-blue-600"]),
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-blue-"] {
   background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%) !important;
   color: #1d4ed8 !important;
   border-color: #93c5fd !important;
@@ -262,8 +262,8 @@
 }
 
 /* === زر تأجيل — رمادي محايد === */
-.operations-light-theme .order-card-3d button[class*="bg-slate-"],
-.manager-light-theme .order-card-3d button[class*="bg-slate-"] {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-slate-"],
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-slate-"] {
   background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
   color: #475569 !important;
   border-color: #cbd5e1 !important;
@@ -275,10 +275,10 @@
 }
 
 /* === زر إلغاء — أحمر فاتح === */
-.operations-light-theme .order-card-3d button[class*="text-rose-"],
-.operations-light-theme .order-card-3d button[class*="text-red-"],
-.manager-light-theme .order-card-3d button[class*="text-rose-"],
-.manager-light-theme .order-card-3d button[class*="text-red-"] {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-rose-"],
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-red-"],
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-rose-"],
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-red-"] {
   background: linear-gradient(180deg, #ffffff 0%, #fee2e2 100%) !important;
   color: #be123c !important;
   border-color: #fca5a5 !important;
@@ -290,10 +290,10 @@
 }
 
 /* === زر تصفية — أخضر فاتح === */
-.operations-light-theme .order-card-3d button[class*="bg-emerald-"]:not([class*="bg-emerald-600"]),
-.operations-light-theme .order-card-3d button[class*="text-emerald-"],
-.manager-light-theme .order-card-3d button[class*="bg-emerald-"]:not([class*="bg-emerald-600"]),
-.manager-light-theme .order-card-3d button[class*="text-emerald-"] {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-emerald-"]:not([class*="bg-emerald-600"]),
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-emerald-"],
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-emerald-"]:not([class*="bg-emerald-600"]),
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-emerald-"] {
   background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%) !important;
   color: #047857 !important;
   border-color: #6ee7b7 !important;
@@ -305,10 +305,10 @@
 }
 
 /* === زر تصفية رسوم زيارة — برتقالي === */
-.operations-light-theme .order-card-3d button[class*="bg-orange-"],
-.operations-light-theme .order-card-3d button[class*="text-orange-"],
-.manager-light-theme .order-card-3d button[class*="bg-orange-"],
-.manager-light-theme .order-card-3d button[class*="text-orange-"] {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-orange-"],
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-orange-"],
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-orange-"],
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-orange-"] {
   background: linear-gradient(180deg, #ffffff 0%, #fed7aa 100%) !important;
   color: #c2410c !important;
   border-color: #fdba74 !important;
@@ -320,10 +320,10 @@
 }
 
 /* === زر إيصال سحب — بنفسجي === */
-.operations-light-theme .order-card-3d button[class*="bg-purple-"],
-.operations-light-theme .order-card-3d button[class*="text-purple-"],
-.manager-light-theme .order-card-3d button[class*="bg-purple-"],
-.manager-light-theme .order-card-3d button[class*="text-purple-"] {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-purple-"],
+.operations-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-purple-"],
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="bg-purple-"],
+.manager-light-theme:not(.staff-night-theme) .order-card-3d button[class*="text-purple-"] {
   background: linear-gradient(180deg, #ffffff 0%, #ede9fe 100%) !important;
   color: #6d28d9 !important;
   border-color: #c4b5fd !important;
@@ -400,12 +400,12 @@
 /* ==========================================================
    7. INPUTS & FORMS
    ========================================================== */
-.operations-light-theme input,
-.operations-light-theme select,
-.operations-light-theme textarea,
-.manager-light-theme input,
-.manager-light-theme select,
-.manager-light-theme textarea {
+.operations-light-theme:not(.staff-night-theme) input,
+.operations-light-theme:not(.staff-night-theme) select,
+.operations-light-theme:not(.staff-night-theme) textarea,
+.manager-light-theme:not(.staff-night-theme) input,
+.manager-light-theme:not(.staff-night-theme) select,
+.manager-light-theme:not(.staff-night-theme) textarea {
   background: #ffffff !important;
   border: 1.5px solid #e2e8f0 !important;
   border-radius: 10px !important;
@@ -424,8 +424,8 @@
   outline: none !important;
 }
 
-.operations-light-theme input::placeholder,
-.manager-light-theme input::placeholder {
+.operations-light-theme:not(.staff-night-theme) input::placeholder,
+.manager-light-theme:not(.staff-night-theme) input::placeholder {
   color: #94a3b8 !important;
 }
 
@@ -454,21 +454,21 @@
 /* ==========================================================
    9. SURFACE REPLACEMENT
    ========================================================== */
-.operations-light-theme .bg-slate-900,
-.operations-light-theme .bg-slate-950,
-.manager-light-theme .bg-slate-900,
-.manager-light-theme .bg-slate-950,
-.operations-light-theme [class*="bg-slate-900/"],
-.operations-light-theme [class*="bg-slate-950/"],
-.manager-light-theme [class*="bg-slate-900/"],
-.manager-light-theme [class*="bg-slate-950/"] {
+.operations-light-theme:not(.staff-night-theme) .bg-slate-900,
+.operations-light-theme:not(.staff-night-theme) .bg-slate-950,
+.manager-light-theme:not(.staff-night-theme) .bg-slate-900,
+.manager-light-theme:not(.staff-night-theme) .bg-slate-950,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-slate-900/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-slate-950/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-slate-900/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-slate-950/"] {
   background-color: #ffffff !important;
 }
 
-.operations-light-theme .bg-slate-800,
-.manager-light-theme .bg-slate-800,
-.operations-light-theme [class*="bg-slate-800/"],
-.manager-light-theme [class*="bg-slate-800/"] {
+.operations-light-theme:not(.staff-night-theme) .bg-slate-800,
+.manager-light-theme:not(.staff-night-theme) .bg-slate-800,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-slate-800/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-slate-800/"] {
   background-color: #f8fafc !important;
 }
 
@@ -482,24 +482,24 @@
 /* ==========================================================
    10. NOTIFICATION ALERT CARD (TOP)
    ========================================================== */
-.operations-light-theme section[aria-live="assertive"],
-.operations-light-theme #technician-notifications {
+.operations-light-theme:not(.staff-night-theme) section[aria-live="assertive"],
+.operations-light-theme:not(.staff-night-theme) #technician-notifications {
   background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%) !important;
   border: 2px solid #fca5a5 !important;
   box-shadow: 0 12px 32px rgba(225, 29, 72, 0.15) !important;
   border-radius: 20px !important;
 }
 
-.operations-light-theme #technician-notifications h2,
-.operations-light-theme #technician-notifications h3 {
+.operations-light-theme:not(.staff-night-theme) #technician-notifications h2,
+.operations-light-theme:not(.staff-night-theme) #technician-notifications h3 {
   color: #991b1b !important;
 }
 
-.operations-light-theme #technician-notifications p {
+.operations-light-theme:not(.staff-night-theme) #technician-notifications p {
   color: #b91c1c !important;
 }
 
-.operations-light-theme #technician-notifications > div > div {
+.operations-light-theme:not(.staff-night-theme) #technician-notifications > div > div {
   background: #ffffff !important;
   border: 1px solid #fecaca !important;
   border-radius: 14px !important;
@@ -508,8 +508,8 @@
 /* ==========================================================
    11. QUICK ACCESS BUTTONS (وصول سريع)
    ========================================================== */
-.operations-light-theme #manager-quick-actions,
-.manager-light-theme #manager-quick-actions {
+.operations-light-theme:not(.staff-night-theme) #manager-quick-actions,
+.manager-light-theme:not(.staff-night-theme) #manager-quick-actions {
   background: #ffffff !important;
   border: 1.5px solid var(--border) !important;
   border-radius: 20px !important;
@@ -553,7 +553,7 @@
   transition: all 200ms ease !important;
 }
 
-.operations-light-theme nav[aria-label="تنقل الفني"] button:hover {
+.operations-light-theme:not(.staff-night-theme) nav[aria-label="تنقل الفني"] button:hover {
   background: #eff6ff !important;
   color: var(--blue) !important;
 }
@@ -638,8 +638,8 @@
   height: 6px;
 }
 
-.operations-light-theme ::-webkit-scrollbar-thumb,
-.manager-light-theme ::-webkit-scrollbar-thumb {
+.operations-light-theme:not(.staff-night-theme) ::-webkit-scrollbar-thumb,
+.manager-light-theme:not(.staff-night-theme) ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
   border-radius: 6px;
 }
@@ -657,116 +657,116 @@
    ========================================================== */
 
 /* أي نص وردي فاتح → بني غامق واضح */
-.manager-light-theme .text-rose-100,
-.manager-light-theme .text-rose-200,
-.manager-light-theme .text-rose-300,
-.manager-light-theme .text-red-100,
-.manager-light-theme .text-red-200,
-.manager-light-theme .text-red-300,
-.operations-light-theme .text-rose-100,
-.operations-light-theme .text-rose-200,
-.operations-light-theme .text-rose-300,
-.operations-light-theme .text-red-100,
-.operations-light-theme .text-red-200,
-.operations-light-theme .text-red-300 {
+.manager-light-theme:not(.staff-night-theme) .text-rose-100,
+.manager-light-theme:not(.staff-night-theme) .text-rose-200,
+.manager-light-theme:not(.staff-night-theme) .text-rose-300,
+.manager-light-theme:not(.staff-night-theme) .text-red-100,
+.manager-light-theme:not(.staff-night-theme) .text-red-200,
+.manager-light-theme:not(.staff-night-theme) .text-red-300,
+.operations-light-theme:not(.staff-night-theme) .text-rose-100,
+.operations-light-theme:not(.staff-night-theme) .text-rose-200,
+.operations-light-theme:not(.staff-night-theme) .text-rose-300,
+.operations-light-theme:not(.staff-night-theme) .text-red-100,
+.operations-light-theme:not(.staff-night-theme) .text-red-200,
+.operations-light-theme:not(.staff-night-theme) .text-red-300 {
   color: #9f1239 !important;
 }
 
 /* أي نص أصفر فاتح → بني غامق */
-.manager-light-theme .text-amber-100,
-.manager-light-theme .text-amber-200,
-.manager-light-theme .text-amber-300,
-.manager-light-theme .text-yellow-100,
-.manager-light-theme .text-yellow-200,
-.manager-light-theme .text-yellow-300,
-.operations-light-theme .text-amber-100,
-.operations-light-theme .text-amber-200,
-.operations-light-theme .text-amber-300,
-.operations-light-theme .text-yellow-100,
-.operations-light-theme .text-yellow-200,
-.operations-light-theme .text-yellow-300 {
+.manager-light-theme:not(.staff-night-theme) .text-amber-100,
+.manager-light-theme:not(.staff-night-theme) .text-amber-200,
+.manager-light-theme:not(.staff-night-theme) .text-amber-300,
+.manager-light-theme:not(.staff-night-theme) .text-yellow-100,
+.manager-light-theme:not(.staff-night-theme) .text-yellow-200,
+.manager-light-theme:not(.staff-night-theme) .text-yellow-300,
+.operations-light-theme:not(.staff-night-theme) .text-amber-100,
+.operations-light-theme:not(.staff-night-theme) .text-amber-200,
+.operations-light-theme:not(.staff-night-theme) .text-amber-300,
+.operations-light-theme:not(.staff-night-theme) .text-yellow-100,
+.operations-light-theme:not(.staff-night-theme) .text-yellow-200,
+.operations-light-theme:not(.staff-night-theme) .text-yellow-300 {
   color: #92400e !important;
 }
 
 /* أي نص برتقالي فاتح → بني غامق */
-.manager-light-theme .text-orange-100,
-.manager-light-theme .text-orange-200,
-.manager-light-theme .text-orange-300,
-.operations-light-theme .text-orange-100,
-.operations-light-theme .text-orange-200,
-.operations-light-theme .text-orange-300 {
+.manager-light-theme:not(.staff-night-theme) .text-orange-100,
+.manager-light-theme:not(.staff-night-theme) .text-orange-200,
+.manager-light-theme:not(.staff-night-theme) .text-orange-300,
+.operations-light-theme:not(.staff-night-theme) .text-orange-100,
+.operations-light-theme:not(.staff-night-theme) .text-orange-200,
+.operations-light-theme:not(.staff-night-theme) .text-orange-300 {
   color: #9a3412 !important;
 }
 
 /* أي نص أخضر فاتح → أخضر غامق */
-.manager-light-theme .text-emerald-100,
-.manager-light-theme .text-emerald-200,
-.manager-light-theme .text-emerald-300,
-.manager-light-theme .text-green-100,
-.manager-light-theme .text-green-200,
-.manager-light-theme .text-green-300,
-.operations-light-theme .text-emerald-100,
-.operations-light-theme .text-emerald-200,
-.operations-light-theme .text-emerald-300,
-.operations-light-theme .text-green-100,
-.operations-light-theme .text-green-200,
-.operations-light-theme .text-green-300 {
+.manager-light-theme:not(.staff-night-theme) .text-emerald-100,
+.manager-light-theme:not(.staff-night-theme) .text-emerald-200,
+.manager-light-theme:not(.staff-night-theme) .text-emerald-300,
+.manager-light-theme:not(.staff-night-theme) .text-green-100,
+.manager-light-theme:not(.staff-night-theme) .text-green-200,
+.manager-light-theme:not(.staff-night-theme) .text-green-300,
+.operations-light-theme:not(.staff-night-theme) .text-emerald-100,
+.operations-light-theme:not(.staff-night-theme) .text-emerald-200,
+.operations-light-theme:not(.staff-night-theme) .text-emerald-300,
+.operations-light-theme:not(.staff-night-theme) .text-green-100,
+.operations-light-theme:not(.staff-night-theme) .text-green-200,
+.operations-light-theme:not(.staff-night-theme) .text-green-300 {
   color: #047857 !important;
 }
 
 /* أي نص أزرق فاتح → أزرق غامق */
-.manager-light-theme .text-blue-100,
-.manager-light-theme .text-blue-200,
-.manager-light-theme .text-blue-300,
-.manager-light-theme .text-cyan-100,
-.manager-light-theme .text-cyan-200,
-.manager-light-theme .text-cyan-300,
-.operations-light-theme .text-blue-100,
-.operations-light-theme .text-blue-200,
-.operations-light-theme .text-blue-300,
-.operations-light-theme .text-cyan-100,
-.operations-light-theme .text-cyan-200,
-.operations-light-theme .text-cyan-300 {
+.manager-light-theme:not(.staff-night-theme) .text-blue-100,
+.manager-light-theme:not(.staff-night-theme) .text-blue-200,
+.manager-light-theme:not(.staff-night-theme) .text-blue-300,
+.manager-light-theme:not(.staff-night-theme) .text-cyan-100,
+.manager-light-theme:not(.staff-night-theme) .text-cyan-200,
+.manager-light-theme:not(.staff-night-theme) .text-cyan-300,
+.operations-light-theme:not(.staff-night-theme) .text-blue-100,
+.operations-light-theme:not(.staff-night-theme) .text-blue-200,
+.operations-light-theme:not(.staff-night-theme) .text-blue-300,
+.operations-light-theme:not(.staff-night-theme) .text-cyan-100,
+.operations-light-theme:not(.staff-night-theme) .text-cyan-200,
+.operations-light-theme:not(.staff-night-theme) .text-cyan-300 {
   color: #1d4ed8 !important;
 }
 
 /* أي نص بنفسجي فاتح → بنفسجي غامق */
-.manager-light-theme .text-violet-100,
-.manager-light-theme .text-violet-200,
-.manager-light-theme .text-violet-300,
-.manager-light-theme .text-purple-100,
-.manager-light-theme .text-purple-200,
-.manager-light-theme .text-purple-300,
-.operations-light-theme .text-violet-100,
-.operations-light-theme .text-violet-200,
-.operations-light-theme .text-violet-300,
-.operations-light-theme .text-purple-100,
-.operations-light-theme .text-purple-200,
-.operations-light-theme .text-purple-300 {
+.manager-light-theme:not(.staff-night-theme) .text-violet-100,
+.manager-light-theme:not(.staff-night-theme) .text-violet-200,
+.manager-light-theme:not(.staff-night-theme) .text-violet-300,
+.manager-light-theme:not(.staff-night-theme) .text-purple-100,
+.manager-light-theme:not(.staff-night-theme) .text-purple-200,
+.manager-light-theme:not(.staff-night-theme) .text-purple-300,
+.operations-light-theme:not(.staff-night-theme) .text-violet-100,
+.operations-light-theme:not(.staff-night-theme) .text-violet-200,
+.operations-light-theme:not(.staff-night-theme) .text-violet-300,
+.operations-light-theme:not(.staff-night-theme) .text-purple-100,
+.operations-light-theme:not(.staff-night-theme) .text-purple-200,
+.operations-light-theme:not(.staff-night-theme) .text-purple-300 {
   color: #6d28d9 !important;
 }
 
 /* ضمان إن العناصر اللي فيها خلفيات فاتحة يكون فيها نص غامق */
-.manager-light-theme [class*="bg-rose-500/"],
-.manager-light-theme [class*="bg-red-500/"],
-.manager-light-theme [class*="bg-amber-500/"],
-.manager-light-theme [class*="bg-yellow-500/"],
-.manager-light-theme [class*="bg-emerald-500/"],
-.manager-light-theme [class*="bg-blue-500/"],
-.manager-light-theme [class*="bg-violet-500/"],
-.operations-light-theme [class*="bg-rose-500/"],
-.operations-light-theme [class*="bg-red-500/"],
-.operations-light-theme [class*="bg-amber-500/"],
-.operations-light-theme [class*="bg-yellow-500/"],
-.operations-light-theme [class*="bg-emerald-500/"],
-.operations-light-theme [class*="bg-blue-500/"],
-.operations-light-theme [class*="bg-violet-500/"] {
+.manager-light-theme:not(.staff-night-theme) [class*="bg-rose-500/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-red-500/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-yellow-500/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-emerald-500/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-blue-500/"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-violet-500/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-rose-500/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-red-500/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-yellow-500/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-emerald-500/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-blue-500/"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-violet-500/"] {
   color: #0f172a !important;
 }
 
 /* أي شارة "فتح X" أو عدّاد → خلفية حمراء، نص أبيض */
-.manager-light-theme button[class*="bg-rose-500/20"] span,
-.operations-light-theme button[class*="bg-rose-500/20"] span {
+.manager-light-theme:not(.staff-night-theme) button[class*="bg-rose-500/20"] span,
+.operations-light-theme:not(.staff-night-theme) button[class*="bg-rose-500/20"] span {
   color: #9f1239 !important;
 }
 
@@ -1139,8 +1139,8 @@
   display: none;
 }
 
-.manager-light-theme .follow-up-extra-actions > summary::before,
-.operations-light-theme .follow-up-extra-actions > summary::before {
+.manager-light-theme:not(.staff-night-theme) .follow-up-extra-actions > summary::before,
+.operations-light-theme:not(.staff-night-theme) .follow-up-extra-actions > summary::before {
   content: '＋';
   display: inline-flex;
   margin-left: 6px;
@@ -1166,46 +1166,46 @@
    ========================================================== */
 
 /* 1️⃣ كارت التصفية الأصفر — نصوص واضحة جدًا */
-.manager-light-theme [class*="bg-amber-500/10"],
-.manager-light-theme [class*="bg-amber-300"],
-.operations-light-theme [class*="bg-amber-500/10"],
-.operations-light-theme [class*="bg-amber-300"] {
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-300"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-300"] {
   color: #78350f !important;
 }
 
 /* كل النصوص العادية داخل الكارت الأصفر */
-.manager-light-theme [class*="bg-amber-500/10"] span,
-.manager-light-theme [class*="bg-amber-500/10"] p,
-.manager-light-theme [class*="bg-amber-500/10"] strong,
-.operations-light-theme [class*="bg-amber-500/10"] span,
-.operations-light-theme [class*="bg-amber-500/10"] p,
-.operations-light-theme [class*="bg-amber-500/10"] strong {
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] span,
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] p,
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] strong,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] span,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] p,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] strong {
   color: #78350f !important;
   font-weight: 800 !important;
 }
 
 /* 2️⃣ صناديق المعلومات البيضاء جوه الكارت — نص غامق */
-.manager-light-theme [class*="bg-amber-500/10"] [class*="bg-slate-950"],
-.manager-light-theme [class*="bg-amber-500/10"] [class*="bg-white"],
-.operations-light-theme [class*="bg-amber-500/10"] [class*="bg-slate-950"],
-.operations-light-theme [class*="bg-amber-500/10"] [class*="bg-white"] {
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] [class*="bg-slate-950"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] [class*="bg-white"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] [class*="bg-slate-950"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] [class*="bg-white"] {
   background: #fffbeb !important;
   border-color: #fcd34d !important;
 }
 
 /* العناوين الصغيرة (مبلغ الفاتورة، قطع الغيار، إلخ) */
-.manager-light-theme [class*="bg-amber-500/10"] span[class*="text-slate"],
-.manager-light-theme [class*="bg-amber-500/10"] span[class*="text-amber"],
-.operations-light-theme [class*="bg-amber-500/10"] span[class*="text-slate"],
-.operations-light-theme [class*="bg-amber-500/10"] span[class*="text-amber"] {
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] span[class*="text-slate"],
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] span[class*="text-amber"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] span[class*="text-slate"],
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] span[class*="text-amber"] {
   color: #92400e !important;
   font-weight: 900 !important;
   font-size: 10px !important;
 }
 
 /* القيم الكبيرة (400، 650، 40، 50) */
-.manager-light-theme [class*="bg-amber-500/10"] strong,
-.operations-light-theme [class*="bg-amber-500/10"] strong {
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] strong,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] strong {
   color: #451a03 !important;
   font-weight: 900 !important;
   font-size: 14px !important;
@@ -1213,10 +1213,10 @@
 }
 
 /* 3️⃣ تحسين نص "تصفية بانتظار اعتماد المدير" و "لم يعتمد بعد" */
-.manager-light-theme [class*="bg-amber-500/10"] .text-amber-200,
-.manager-light-theme [class*="bg-amber-500/10"] .text-amber-300,
-.operations-light-theme [class*="bg-amber-500/10"] .text-amber-200,
-.operations-light-theme [class*="bg-amber-500/10"] .text-amber-300 {
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] .text-amber-200,
+.manager-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] .text-amber-300,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] .text-amber-200,
+.operations-light-theme:not(.staff-night-theme) [class*="bg-amber-500/10"] .text-amber-300 {
   color: #78350f !important;
   font-weight: 900 !important;
 }
@@ -1233,8 +1233,8 @@
 }
 
 /* 5️⃣ عناوين الأوردر — خط أوضح */
-.operations-light-theme .order-card-3d h3,
-.manager-light-theme .order-card-3d h3 {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d h3,
+.manager-light-theme:not(.staff-night-theme) .order-card-3d h3 {
   font-weight: 900 !important;
   color: #0f172a !important;
   letter-spacing: -0.01em !important;
@@ -1253,10 +1253,10 @@
 }
 
 /* 7️⃣ القيم المالية — حجم أوضح */
-.operations-light-theme .order-card-3d [class*="text-amber-300"],
-.operations-light-theme .order-card-3d [class*="text-emerald-300"],
-.operations-light-theme .order-card-3d [class*="text-cyan-300"],
-.operations-light-theme .order-card-3d [class*="text-orange-300"] {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d [class*="text-amber-300"],
+.operations-light-theme:not(.staff-night-theme) .order-card-3d [class*="text-emerald-300"],
+.operations-light-theme:not(.staff-night-theme) .order-card-3d [class*="text-cyan-300"],
+.operations-light-theme:not(.staff-night-theme) .order-card-3d [class*="text-orange-300"] {
   color: #451a03 !important;
   font-weight: 900 !important;
 }
@@ -1269,29 +1269,29 @@
 }
 
 /* 9️⃣ تحسين واضح للنصوص الرمادية الصغيرة */
-.operations-light-theme .order-card-3d .text-slate-500,
-.operations-light-theme .order-card-3d .text-slate-600,
-.manager-light-theme .order-card-3d .text-slate-500,
-.manager-light-theme .order-card-3d .text-slate-600 {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d .text-slate-500,
+.operations-light-theme:not(.staff-night-theme) .order-card-3d .text-slate-600,
+.manager-light-theme:not(.staff-night-theme) .order-card-3d .text-slate-500,
+.manager-light-theme:not(.staff-night-theme) .order-card-3d .text-slate-600 {
   color: #475569 !important;
   font-weight: 800 !important;
 }
 
 /* 🔟 القيم داخل الصناديق البيضاء — تباين عالي */
-.operations-light-theme .order-card-3d .rounded-lg.bg-white,
-.manager-light-theme .order-card-3d .rounded-lg.bg-white {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d .rounded-lg.bg-white,
+.manager-light-theme:not(.staff-night-theme) .order-card-3d .rounded-lg.bg-white {
   background: #ffffff !important;
   border: 1.5px solid #e2e8f0 !important;
 }
 
-.operations-light-theme .order-card-3d .rounded-lg.bg-white strong,
-.manager-light-theme .order-card-3d .rounded-lg.bg-white strong {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d .rounded-lg.bg-white strong,
+.manager-light-theme:not(.staff-night-theme) .order-card-3d .rounded-lg.bg-white strong {
   color: #0f172a !important;
   font-weight: 900 !important;
 }
 
-.operations-light-theme .order-card-3d .rounded-lg.bg-white span,
-.manager-light-theme .order-card-3d .rounded-lg.bg-white span {
+.operations-light-theme:not(.staff-night-theme) .order-card-3d .rounded-lg.bg-white span,
+.manager-light-theme:not(.staff-night-theme) .order-card-3d .rounded-lg.bg-white span {
   color: #64748b !important;
   font-weight: 800 !important;
 }
@@ -1709,8 +1709,8 @@ html.dark .text-violet-300 { color: #c4b5fd !important; }
   letter-spacing: -0.01em !important;
 }
 
-.manager-light-theme table th,
-.operations-light-theme table th {
+.manager-light-theme:not(.staff-night-theme) table th,
+.operations-light-theme:not(.staff-night-theme) table th {
   font-weight: 900 !important;
   font-size: 12px !important;
   color: #0f172a !important;
@@ -1721,8 +1721,8 @@ html.dark .text-violet-300 { color: #c4b5fd !important; }
   white-space: nowrap !important;
 }
 
-.manager-light-theme table td,
-.operations-light-theme table td {
+.manager-light-theme:not(.staff-night-theme) table td,
+.operations-light-theme:not(.staff-night-theme) table td {
   font-weight: 700 !important;
   font-size: 12px !important;
   color: #1e293b !important;
@@ -1731,8 +1731,8 @@ html.dark .text-violet-300 { color: #c4b5fd !important; }
   line-height: 1.5 !important;
 }
 
-.manager-light-theme table tbody tr:hover,
-.operations-light-theme table tbody tr:hover {
+.manager-light-theme:not(.staff-night-theme) table tbody tr:hover,
+.operations-light-theme:not(.staff-night-theme) table tbody tr:hover {
   background: #f8fafc !important;
 }
 
@@ -1743,10 +1743,10 @@ html.dark .text-violet-300 { color: #c4b5fd !important; }
 }
 
 /* عناوين البطاقات */
-.manager-light-theme .grid > div[class*="rounded-xl"] p[class*="text-\[10px\]"],
-.manager-light-theme .grid > div[class*="rounded-xl"] p[class*="text-slate-500"],
-.operations-light-theme .grid > div[class*="rounded-xl"] p[class*="text-\[10px\]"],
-.operations-light-theme .grid > div[class*="rounded-xl"] p[class*="text-slate-500"] {
+.manager-light-theme:not(.staff-night-theme) .grid > div[class*="rounded-xl"] p[class*="text-\[10px\]"],
+.manager-light-theme:not(.staff-night-theme) .grid > div[class*="rounded-xl"] p[class*="text-slate-500"],
+.operations-light-theme:not(.staff-night-theme) .grid > div[class*="rounded-xl"] p[class*="text-\[10px\]"],
+.operations-light-theme:not(.staff-night-theme) .grid > div[class*="rounded-xl"] p[class*="text-slate-500"] {
   color: #475569 !important;
   font-weight: 900 !important;
   font-size: 11px !important;
@@ -1766,115 +1766,115 @@ html.dark .text-violet-300 { color: #c4b5fd !important; }
 }
 
 /* 3️⃣ عناوين الأقسام داخل التقارير */
-.manager-light-theme h3[class*="text-base"],
-.manager-light-theme h3[class*="font-black"],
-.operations-light-theme h3[class*="text-base"],
-.operations-light-theme h3[class*="font-black"] {
+.manager-light-theme:not(.staff-night-theme) h3[class*="text-base"],
+.manager-light-theme:not(.staff-night-theme) h3[class*="font-black"],
+.operations-light-theme:not(.staff-night-theme) h3[class*="text-base"],
+.operations-light-theme:not(.staff-night-theme) h3[class*="font-black"] {
   font-weight: 900 !important;
   color: #0f172a !important;
   letter-spacing: -0.01em !important;
 }
 
 /* عناوين التقارير الرئيسية */
-.manager-light-theme h2,
-.operations-light-theme h2 {
+.manager-light-theme:not(.staff-night-theme) h2,
+.operations-light-theme:not(.staff-night-theme) h2 {
   font-weight: 900 !important;
   color: #0f172a !important;
   letter-spacing: -0.02em !important;
 }
 
 /* 4️⃣ نصوص التقارير التفصيلية */
-.manager-light-theme [class*="text-\[11px\]"],
-.operations-light-theme [class*="text-\[11px\]"] {
+.manager-light-theme:not(.staff-night-theme) [class*="text-\[11px\]"],
+.operations-light-theme:not(.staff-night-theme) [class*="text-\[11px\]"] {
   font-weight: 800 !important;
   font-size: 11px !important;
   color: #334155 !important;
 }
 
-.manager-light-theme [class*="text-\[10px\]"],
-.operations-light-theme [class*="text-\[10px\]"] {
+.manager-light-theme:not(.staff-night-theme) [class*="text-\[10px\]"],
+.operations-light-theme:not(.staff-night-theme) [class*="text-\[10px\]"] {
   font-weight: 800 !important;
   font-size: 10px !important;
   color: #475569 !important;
 }
 
 /* 5️⃣ الألوان المميزة في التقارير — تباين عالي */
-.manager-light-theme .text-orange-300,
-.manager-light-theme .text-orange-400,
-.operations-light-theme .text-orange-300,
-.operations-light-theme .text-orange-400 {
+.manager-light-theme:not(.staff-night-theme) .text-orange-300,
+.manager-light-theme:not(.staff-night-theme) .text-orange-400,
+.operations-light-theme:not(.staff-night-theme) .text-orange-300,
+.operations-light-theme:not(.staff-night-theme) .text-orange-400 {
   color: #c2410c !important;
   font-weight: 900 !important;
 }
 
-.manager-light-theme .text-emerald-300,
-.manager-light-theme .text-emerald-400,
-.operations-light-theme .text-emerald-300,
-.operations-light-theme .text-emerald-400 {
+.manager-light-theme:not(.staff-night-theme) .text-emerald-300,
+.manager-light-theme:not(.staff-night-theme) .text-emerald-400,
+.operations-light-theme:not(.staff-night-theme) .text-emerald-300,
+.operations-light-theme:not(.staff-night-theme) .text-emerald-400 {
   color: #047857 !important;
   font-weight: 900 !important;
 }
 
-.manager-light-theme .text-blue-300,
-.manager-light-theme .text-blue-400,
-.operations-light-theme .text-blue-300,
-.operations-light-theme .text-blue-400 {
+.manager-light-theme:not(.staff-night-theme) .text-blue-300,
+.manager-light-theme:not(.staff-night-theme) .text-blue-400,
+.operations-light-theme:not(.staff-night-theme) .text-blue-300,
+.operations-light-theme:not(.staff-night-theme) .text-blue-400 {
   color: #1d4ed8 !important;
   font-weight: 900 !important;
 }
 
-.manager-light-theme .text-amber-300,
-.manager-light-theme .text-amber-400,
-.operations-light-theme .text-amber-300,
-.operations-light-theme .text-amber-400 {
+.manager-light-theme:not(.staff-night-theme) .text-amber-300,
+.manager-light-theme:not(.staff-night-theme) .text-amber-400,
+.operations-light-theme:not(.staff-night-theme) .text-amber-300,
+.operations-light-theme:not(.staff-night-theme) .text-amber-400 {
   color: #b45309 !important;
   font-weight: 900 !important;
 }
 
-.manager-light-theme .text-rose-300,
-.manager-light-theme .text-rose-400,
-.operations-light-theme .text-rose-300,
-.operations-light-theme .text-rose-400 {
+.manager-light-theme:not(.staff-night-theme) .text-rose-300,
+.manager-light-theme:not(.staff-night-theme) .text-rose-400,
+.operations-light-theme:not(.staff-night-theme) .text-rose-300,
+.operations-light-theme:not(.staff-night-theme) .text-rose-400 {
   color: #be123c !important;
   font-weight: 900 !important;
 }
 
-.manager-light-theme .text-cyan-300,
-.manager-light-theme .text-cyan-400,
-.operations-light-theme .text-cyan-300,
-.operations-light-theme .text-cyan-400 {
+.manager-light-theme:not(.staff-night-theme) .text-cyan-300,
+.manager-light-theme:not(.staff-night-theme) .text-cyan-400,
+.operations-light-theme:not(.staff-night-theme) .text-cyan-300,
+.operations-light-theme:not(.staff-night-theme) .text-cyan-400 {
   color: #0e7490 !important;
   font-weight: 900 !important;
 }
 
-.manager-light-theme .text-purple-300,
-.manager-light-theme .text-violet-300,
-.operations-light-theme .text-purple-300,
-.operations-light-theme .text-violet-300 {
+.manager-light-theme:not(.staff-night-theme) .text-purple-300,
+.manager-light-theme:not(.staff-night-theme) .text-violet-300,
+.operations-light-theme:not(.staff-night-theme) .text-purple-300,
+.operations-light-theme:not(.staff-night-theme) .text-violet-300 {
   color: #6d28d9 !important;
   font-weight: 900 !important;
 }
 
 /* 6️⃣ خلفية الجداول — بيضاء نظيفة */
-.manager-light-theme table,
-.operations-light-theme table {
+.manager-light-theme:not(.staff-night-theme) table,
+.operations-light-theme:not(.staff-night-theme) table {
   background: #ffffff !important;
   border-radius: 12px !important;
   overflow: hidden !important;
 }
 
-.manager-light-theme table thead,
-.operations-light-theme table thead {
+.manager-light-theme:not(.staff-night-theme) table thead,
+.operations-light-theme:not(.staff-night-theme) table thead {
   background: #f8fafc !important;
 }
 
 /* 7️⃣ حاويات التقارير — تحسين */
-.manager-light-theme [class*="rounded-2xl"][class*="border-orange-500"],
-.manager-light-theme [class*="rounded-2xl"][class*="border-cyan-500"],
-.manager-light-theme [class*="rounded-2xl"][class*="border-indigo-500"],
-.operations-light-theme [class*="rounded-2xl"][class*="border-orange-500"],
-.operations-light-theme [class*="rounded-2xl"][class*="border-cyan-500"],
-.operations-light-theme [class*="rounded-2xl"][class*="border-indigo-500"] {
+.manager-light-theme:not(.staff-night-theme) [class*="rounded-2xl"][class*="border-orange-500"],
+.manager-light-theme:not(.staff-night-theme) [class*="rounded-2xl"][class*="border-cyan-500"],
+.manager-light-theme:not(.staff-night-theme) [class*="rounded-2xl"][class*="border-indigo-500"],
+.operations-light-theme:not(.staff-night-theme) [class*="rounded-2xl"][class*="border-orange-500"],
+.operations-light-theme:not(.staff-night-theme) [class*="rounded-2xl"][class*="border-cyan-500"],
+.operations-light-theme:not(.staff-night-theme) [class*="rounded-2xl"][class*="border-indigo-500"] {
   background: #ffffff !important;
   border-width: 1.5px !important;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06) !important;
@@ -1886,25 +1886,25 @@ html.dark .text-violet-300 { color: #c4b5fd !important; }
   font-weight: 900 !important;
 }
 
-.manager-light-theme .grid > div > div[class*="h-32"] span,
-.operations-light-theme .grid > div > div[class*="h-32"] span {
+.manager-light-theme:not(.staff-night-theme) .grid > div > div[class*="h-32"] span,
+.operations-light-theme:not(.staff-night-theme) .grid > div > div[class*="h-32"] span {
   font-weight: 900 !important;
   color: #1e293b !important;
 }
 
 /* 9️⃣ الأشرطة الملونة في التقارير */
-.manager-light-theme .flex-1.h-2,
-.operations-light-theme .flex-1.h-2 {
+.manager-light-theme:not(.staff-night-theme) .flex-1.h-2,
+.operations-light-theme:not(.staff-night-theme) .flex-1.h-2 {
   height: 10px !important;
   border-radius: 5px !important;
   background: #e2e8f0 !important;
 }
 
 /* 🔟 نصوص "أعلى شهر" و "أكثر يوم" */
-.manager-light-theme span[class*="text-orange-300"],
-.manager-light-theme span[class*="text-orange-400"],
-.operations-light-theme span[class*="text-orange-300"],
-.operations-light-theme span[class*="text-orange-400"] {
+.manager-light-theme:not(.staff-night-theme) span[class*="text-orange-300"],
+.manager-light-theme:not(.staff-night-theme) span[class*="text-orange-400"],
+.operations-light-theme:not(.staff-night-theme) span[class*="text-orange-300"],
+.operations-light-theme:not(.staff-night-theme) span[class*="text-orange-400"] {
   font-weight: 900 !important;
   font-size: 12px !important;
   color: #c2410c !important;
@@ -1916,8 +1916,8 @@ html.dark .text-violet-300 { color: #c4b5fd !important; }
   font-weight: 800 !important;
 }
 
-.manager-light-theme [class*="grid-cols-1"][class*="lg:grid-cols-2"] p,
-.operations-light-theme [class*="grid-cols-1"][class*="lg:grid-cols-2"] p {
+.manager-light-theme:not(.staff-night-theme) [class*="grid-cols-1"][class*="lg:grid-cols-2"] p,
+.operations-light-theme:not(.staff-night-theme) [class*="grid-cols-1"][class*="lg:grid-cols-2"] p {
   font-weight: 800 !important;
   color: #1e293b !important;
 }
@@ -2778,15 +2778,15 @@ html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20
 /* ==========================================================
    كارت الأوردر بالشكل الجديد (الشكوى + سطر البيانات الباهت)
    ========================================================== */
-.manager-light-theme .order-complaint {
+.manager-light-theme:not(.staff-night-theme) .order-complaint {
   border: 1px solid #f6dfc4 !important;
   background: #fff7ed !important;
   color: #8a4b12 !important;
 }
-.manager-light-theme .order-card-meta { color: #94a3b8 !important; }
-.manager-light-theme .order-card-meta .font-black { color: #b45309 !important; }
-.manager-light-theme .order-phone { color: #0f172a !important; }
-.manager-light-theme .order-age { color: #64748b !important; }
+.manager-light-theme:not(.staff-night-theme) .order-card-meta { color: #94a3b8 !important; }
+.manager-light-theme:not(.staff-night-theme) .order-card-meta .font-black { color: #b45309 !important; }
+.manager-light-theme:not(.staff-night-theme) .order-phone { color: #0f172a !important; }
+.manager-light-theme:not(.staff-night-theme) .order-age { color: #64748b !important; }
 
 
 /* ==========================================================
@@ -2838,3 +2838,299 @@ html.staff-night-theme #manager-dashboard.manager-light-theme .bg-indigo-900\/20
 .staff-night-theme .mc-card .mc-track-menu button { background: #1E293B; color: #E2E8F0; }
 .staff-night-theme .mc-card .mc-track-menu button:hover { background: #334155; }
 .staff-night-theme .mc-card .mc-track-menu .mc-track-menu--wa { background: #064E3B; color: #A7F3D0; }
+
+/* ==========================================================
+   v9.0 — NIGHT THEME, CONSOLIDATED  (dark mode pass)
+   The day theme earlier in this file was written against
+   .manager-light-theme / .operations-light-theme without a
+   night guard, so its light backgrounds and dark text leaked
+   into night mode and fought the night rules. Those day rules
+   are now scoped with :not(.staff-night-theme); this block
+   says what night mode itself gets. Colours and contrast only:
+   no layout, wording or behaviour changes.
+   Night tokens: bg #0d0b09 · surface #171310 · surface-2 #211b16
+                 border #3a3028 · ink #faf5ec · ink-2 #e2d6c4 · muted #b8a78f
+   ========================================================== */
+
+/* ---- 1. Page and elevation levels ---- */
+html.staff-night-theme body {
+  background: #0d0b09 !important;
+  color: #faf5ec !important;
+}
+html.staff-night-theme .bg-white,
+html.staff-night-theme .bg-slate-50,
+html.staff-night-theme .bg-slate-100,
+html.staff-night-theme .bg-gray-50,
+html.staff-night-theme .bg-gray-100,
+html.staff-night-theme .bg-\[\#F4F6F8\],
+html.staff-night-theme .bg-\[\#f4f6f8\] {
+  background-color: #171310 !important;
+}
+html.staff-night-theme .bg-slate-700,
+html.staff-night-theme .bg-slate-800,
+html.staff-night-theme [class*="bg-slate-800/"] {
+  background-color: #211b16 !important;
+}
+html.staff-night-theme .bg-slate-900 {
+  background-color: #171310 !important;
+}
+html.staff-night-theme .bg-slate-950,
+html.staff-night-theme [class*="bg-slate-950/"] {
+  background-color: #120f0c !important;
+}
+
+/* ---- 2. Borders: cards must be separated from the page ---- */
+html.staff-night-theme [class*="border-slate-"],
+html.staff-night-theme [class*="border-white/"],
+html.staff-night-theme [class*="border-[#D8DEE6]"],
+html.staff-night-theme [class*="border-[#d8dee6]"] {
+  border-color: #3a3028 !important;
+}
+
+/* ---- 3. Text tokens ---- */
+html.staff-night-theme .text-slate-950,
+html.staff-night-theme .text-slate-900,
+html.staff-night-theme .text-slate-800 {
+  color: #faf5ec !important;
+}
+html.staff-night-theme .text-slate-700,
+html.staff-night-theme .text-slate-600 {
+  color: #e2d6c4 !important;
+}
+html.staff-night-theme .text-slate-500,
+html.staff-night-theme .text-slate-400,
+html.staff-night-theme .text-gray-500,
+html.staff-night-theme .text-gray-600 {
+  color: #b8a78f !important;
+}
+
+/* ---- 4. Inputs and form fields ---- */
+html.staff-night-theme input,
+html.staff-night-theme select,
+html.staff-night-theme textarea {
+  background-color: #1e1812 !important;
+  border-color: #3a3028 !important;
+  color: #faf5ec !important;
+}
+html.staff-night-theme input::placeholder,
+html.staff-night-theme textarea::placeholder {
+  color: #a4917a !important;
+}
+html.staff-night-theme input:focus,
+html.staff-night-theme select:focus,
+html.staff-night-theme textarea:focus {
+  border-color: #f6a56b !important;
+  box-shadow: 0 0 0 3px rgba(246, 165, 107, 0.22) !important;
+}
+
+/* ---- 5. Order card (mc-card) ---- */
+html.staff-night-theme .mc-card {
+  background: linear-gradient(165deg, #1d1712 0%, #15110e 100%) !important;
+  border-color: #3a3028 !important;
+  color: #faf5ec !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 24px rgba(0, 0, 0, 0.45) !important;
+}
+html.staff-night-theme .mc-card:hover {
+  border-color: #6b5540 !important;
+}
+html.staff-night-theme .mc-card .mc-name {
+  color: #fdf8f1 !important;
+}
+html.staff-night-theme .mc-card .mc-device {
+  color: #cbb9a1 !important;
+}
+html.staff-night-theme .mc-card .mc-problem {
+  color: #ffdfb8 !important;
+}
+html.staff-night-theme .mc-card .mc-meta,
+html.staff-night-theme .mc-card .mc-meta span {
+  color: #b8a78f !important;
+}
+html.staff-night-theme .mc-card .mc-divider {
+  background: #33291f !important;
+}
+html.staff-night-theme .mc-card .mc-warranty {
+  color: #cbb9a1 !important;
+}
+html.staff-night-theme .mc-card .mc-warranty--active {
+  background: rgba(22, 101, 52, 0.32) !important;
+  color: #86efac !important;
+}
+html.staff-night-theme .mc-card .mc-warranty--active svg {
+  color: #86efac !important;
+}
+html.staff-night-theme .mc-card .mc-warranty--expired,
+html.staff-night-theme .mc-card .mc-warranty--expired svg {
+  color: #fca5a5 !important;
+}
+html.staff-night-theme .mc-card .mc-chip--soft {
+  background: #2b241c !important;
+  color: #e9dcc8 !important;
+}
+html.staff-night-theme .mc-card .mc-chip[style*="#0F172A"],
+html.staff-night-theme .mc-card .mc-chip[style*="#0f172a"] {
+  background: #33291f !important;
+  color: #f0e6d8 !important;
+}
+html.staff-night-theme .mc-card .mc-badge--cancel {
+  background: #4a3f34 !important;
+  color: #f4ece1 !important;
+}
+html.staff-night-theme .mc-card .mc-btn--plain {
+  background: #2b241c !important;
+  color: #f3ead9 !important;
+}
+html.staff-night-theme .mc-card .mc-btn--track {
+  background: #2b241c !important;
+  border-color: #3a3028 !important;
+  color: #f0e6d8 !important;
+}
+html.staff-night-theme .mc-card .mc-btn--del {
+  background: #2a1512 !important;
+  border-color: #7f1d1d !important;
+  color: #fca5a5 !important;
+}
+html.staff-night-theme .mc-card .mc-btn--wa {
+  background: #047857 !important;
+  color: #ffffff !important;
+}
+
+/* ---- 6. Legacy order-card text classes (still used by some cards) ---- */
+html.staff-night-theme .order-complaint {
+  background: rgba(245, 130, 51, 0.10) !important;
+  border-color: rgba(245, 130, 51, 0.34) !important;
+  color: #ffd7ae !important;
+}
+html.staff-night-theme .order-card-meta {
+  color: #b8a78f !important;
+}
+html.staff-night-theme .order-card-meta .font-black {
+  color: #f6a56b !important;
+}
+html.staff-night-theme .order-phone {
+  color: #faf5ec !important;
+}
+html.staff-night-theme .order-age {
+  color: #b8a78f !important;
+}
+
+/* ---- 7. Accent chips, counters and CTA labels ---- */
+html.staff-night-theme .bg-amber-300 {
+  background-color: #f0b96d !important;
+  color: #1f1509 !important;
+}
+html.staff-night-theme [class*="bg-emerald-600"] {
+  background-color: #047857 !important;
+}
+html.staff-night-theme [class*="bg-white/20"] {
+  background-color: rgba(0, 0, 0, 0.28) !important;
+}
+html.staff-night-theme [class*="text-emerald-600"] {
+  color: #6ee7b7 !important;
+}
+
+/* ---- 8. Tables (reports, treasury, P&L) ---- */
+html.staff-night-theme table {
+  background-color: #171310 !important;
+  color: #e8dccb !important;
+}
+html.staff-night-theme table th {
+  background-color: #241c15 !important;
+  color: #f3e7d6 !important;
+  border-color: #3a3028 !important;
+}
+html.staff-night-theme table td {
+  color: #e8dccb !important;
+  border-color: #2f261d !important;
+}
+html.staff-night-theme table tbody tr:hover {
+  background-color: #211a14 !important;
+}
+
+/* ---- 9. Light tint panels (bg-*-50) become dark tints in night ---- */
+html.staff-night-theme [class~="bg-amber-50"],
+html.staff-night-theme [class~="bg-yellow-50"] {
+  background-color: #2a2016 !important;
+}
+html.staff-night-theme [class~="bg-orange-50"] {
+  background-color: #2b1c11 !important;
+}
+html.staff-night-theme [class~="bg-rose-50"],
+html.staff-night-theme [class~="bg-red-50"],
+html.staff-night-theme [class~="bg-pink-50"] {
+  background-color: #2a1618 !important;
+}
+html.staff-night-theme [class~="bg-emerald-50"],
+html.staff-night-theme [class~="bg-green-50"],
+html.staff-night-theme [class~="bg-teal-50"] {
+  background-color: #13251c !important;
+}
+html.staff-night-theme [class~="bg-blue-50"],
+html.staff-night-theme [class~="bg-sky-50"],
+html.staff-night-theme [class~="bg-cyan-50"],
+html.staff-night-theme [class~="bg-indigo-50"] {
+  background-color: #151f2b !important;
+}
+html.staff-night-theme [class~="bg-purple-50"],
+html.staff-night-theme [class~="bg-violet-50"] {
+  background-color: #1f1a2b !important;
+}
+
+/* ---- 10. Dark accent text on those dark tints lifts to a light accent ---- */
+html.staff-night-theme [class~="text-amber-700"],
+html.staff-night-theme [class~="text-amber-800"],
+html.staff-night-theme [class~="text-amber-900"],
+html.staff-night-theme [class~="text-yellow-700"],
+html.staff-night-theme [class~="text-yellow-800"] {
+  color: #fcd34d !important;
+}
+html.staff-night-theme [class~="text-orange-700"],
+html.staff-night-theme [class~="text-orange-800"],
+html.staff-night-theme [class~="text-orange-900"] {
+  color: #fdba74 !important;
+}
+html.staff-night-theme [class~="text-rose-700"],
+html.staff-night-theme [class~="text-rose-800"],
+html.staff-night-theme [class~="text-rose-900"],
+html.staff-night-theme [class~="text-red-700"],
+html.staff-night-theme [class~="text-red-800"] {
+  color: #fda4af !important;
+}
+html.staff-night-theme [class~="text-emerald-700"],
+html.staff-night-theme [class~="text-emerald-800"],
+html.staff-night-theme [class~="text-emerald-900"],
+html.staff-night-theme [class~="text-green-700"],
+html.staff-night-theme [class~="text-green-800"] {
+  color: #6ee7b7 !important;
+}
+html.staff-night-theme [class~="text-blue-700"],
+html.staff-night-theme [class~="text-blue-800"],
+html.staff-night-theme [class~="text-blue-900"],
+html.staff-night-theme [class~="text-sky-700"],
+html.staff-night-theme [class~="text-sky-800"] {
+  color: #93c5fd !important;
+}
+html.staff-night-theme [class~="text-purple-700"],
+html.staff-night-theme [class~="text-purple-800"],
+html.staff-night-theme [class~="text-violet-700"],
+html.staff-night-theme [class~="text-violet-800"],
+html.staff-night-theme [class~="text-indigo-700"],
+html.staff-night-theme [class~="text-indigo-800"] {
+  color: #c4b5fd !important;
+}
+
+/* ---- 11. Brand orange: a deeper mix in night so white labels stay readable ---- */
+.manager-light-theme.staff-night-theme,
+.operations-light-theme.staff-night-theme,
+html.staff-night-theme {
+  --grad-orange: linear-gradient(135deg, #d4620f 0%, #a8450b 100%);
+}
+html.staff-night-theme [role="tab"][aria-selected="true"],
+html.staff-night-theme #manager-dashboard button[class*="bg-orange-6"]:not([role="tab"]),
+html.staff-night-theme #manager-dashboard button[class*="bg-purple-"]:not([role="tab"]),
+html.staff-night-theme #manager-dashboard button[class*="bg-blue-6"]:not([role="tab"]),
+html.staff-night-theme #manager-dashboard button[class*="bg-violet-"]:not([role="tab"]),
+html.staff-night-theme #manager-dashboard button[class*="bg-indigo-"]:not([role="tab"]) {
+  background: linear-gradient(135deg, #d4620f 0%, #a8450b 100%) !important;
+  color: #ffffff !important;
+}
