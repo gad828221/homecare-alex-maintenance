@@ -454,6 +454,29 @@ const ORDERS_MAX_PAGES = 40;
 // البحث والترقيم وصفحات الأرشيف بتقرأ من القائمة الكاملة بعد ما تكتمل.
 const ORDERS_FIRST_PAINT = 300;
 
+// فحص خفيف للتغييرات بدل سحب جدول الأوردرات كله كل ٤٥ ثانية.
+// بيقرا عدد الأوردرات + الأوردرات المفتوحة/الحديثة بحقول صغيرة فقط (بضعة كيلوبايت)،
+// ولو حصل تغيير فعلي بس ساعتها بنعمل تحميل كامل مرة واحدة.
+const ORDERS_WATCH_INTERVAL_MS = 60_000;
+const ORDERS_WATCH_HIDDEN_MS = 300_000;
+const fetchOrdersFingerprint = async (): Promise<string | null> => {
+  try {
+    const headers = await authedHeaders();
+    const liveRes = await fetch(`${supabaseUrl}/rest/v1/orders?select=id,status,is_paid,total_amount,technician,deleted_at&status=not.in.(completed,cancelled)&order=id.desc`, { cache: 'no-store', headers });
+    if (!liveRes.ok) return null;
+    const liveRows = await liveRes.json();
+    const countRes = await fetch(`${supabaseUrl}/rest/v1/orders?select=id&limit=1`, { cache: 'no-store', headers: { ...headers, Prefer: 'count=exact' } });
+    if (!countRes.ok) return null;
+    const total = (countRes.headers.get('content-range') || '').split('/')[1] || '?';
+    const live = Array.isArray(liveRows)
+      ? liveRows.map((row: any) => `${row.id}:${row.status}:${row.is_paid}:${row.total_amount}:${row.technician || ''}:${row.deleted_at ? 1 : 0}`).join('|')
+      : '';
+    return `${total}#${live}`;
+  } catch {
+    return null;
+  }
+};
+
 const fetchOrdersRange = async (select: string, start: number, size = ORDERS_PAGE_SIZE) => {
   const url = `orders?select=${select}&order=created_at.desc,id.desc`;
   const headers = { 'Range-Unit': 'items', Range: `${start}-${start + size - 1}` };
@@ -839,6 +862,8 @@ export default function ProtectedOrders() {
   const lastGoodOrdersRef = useRef<any[] | null>(null);
   const lastGoodNotificationsRef = useRef<any[] | null>(null);
   const latestFetchRequestRef = useRef(0);
+  // بصمة آخر فحص خفيف: null يعني «خد بصمة جديدة بعد التحميل الكامل». 
+  const ordersWatchFingerprintRef = useRef<string | null>(null);
   const alertBaselineReadyRef = useRef(false);
   const delayedAlertIdsRef = useRef<Set<number>>(new Set());
   const escalationAlertIdsRef = useRef<Set<number>>(new Set());
@@ -1643,7 +1668,7 @@ export default function ProtectedOrders() {
 
   const fetchNotifications = useCallback(async () => {
     try {
-      const data = await fetchAPI('notifications?select=*&action=neq.employee_chat&order=created_at.desc');
+      const data = await fetchAPI('notifications?select=id,action,details,user_name,created_at&action=neq.employee_chat&order=created_at.desc&limit=400');
       if (!Array.isArray(data)) return;
       // لا نمسح سجل الإشعارات بسبب فشل شبكة أو رد فارغ عابر أثناء التحديث.
       if (data.length === 0 && lastGoodNotificationsRef.current?.length) return;
@@ -1681,8 +1706,17 @@ export default function ProtectedOrders() {
   }, [cashFilterDate]);
   const fetchCashBalance = useCallback(async () => {
     try {
-      const entries = await fetchAllCashLedgerEntries();
-      setCashBalance(Number(calculateCashLedgerBalance(entries).toFixed(2)));
+      // الرصيد محتاج المبلغ والنوع بس. تحميل كل أعمدة الخزنة كان بيستهلك مئات الكيلوبايت في كل فتحة.
+      const lightEntries: any[] = [];
+      let complete = false;
+      for (let offset = 0; offset < 20000; offset += 1000) {
+        const page = await fetchAPI(`cash_ledger?select=amount,type&order=date.desc,created_at.desc&limit=1000&offset=${offset}`);
+        if (!Array.isArray(page)) break;
+        lightEntries.push(...page);
+        if (page.length < 1000) { complete = true; break; }
+      }
+      // ما نغيّرش الرصيد المعروض لو القراءة ناقصة.
+      if (complete) setCashBalance(Number(calculateCashLedgerBalance(lightEntries).toFixed(2)));
     } catch (err) {
       console.error('فشل تحميل رصيد الخزنة المختصر:', err);
     }
@@ -1746,7 +1780,7 @@ export default function ProtectedOrders() {
 
     try {
       // إعادة القراءة قبل الاعتماد تمنع التكرار إذا كانت اللوحة مفتوحة في أكثر من تبويب أو حدث ضغط مزدوج.
-      const latestNotifications = await fetchAPIWithRetry('notifications?select=action,details&order=created_at.desc');
+      const latestNotifications = await fetchAPIWithRetry(`notifications?select=action,details&action=eq.${encodeURIComponent('إغلاق يومي للخزنة')}&order=created_at.desc&limit=200`);
       if (Array.isArray(latestNotifications)) {
         if (latestNotifications.some((notification: any) => getCashClosingDate(notification) === closeDate)) {
           showToast(`يوم ${closeDate} مغلق بالفعل ولا يمكن إغلاقه مرة أخرى`, 'info');
@@ -2131,12 +2165,14 @@ export default function ProtectedOrders() {
       setArchivedOrders(archivedOrders);
       setDeletedOrders(deletedOrders);
       setFullOrdersLoaded(true);
+      // بعد أي تحميل كامل ناخد بصمة جديدة في الفحص الجاي بدل ما نعيد التحميل فورًا.
+      ordersWatchFingerprintRef.current = null;
 
       // التحديث الدوري يجلب الأوردرات فقط. البيانات الثقيلة تُحمّل عند فتح تبويبها.
       if (!isAutoRefresh) {
         const [techsData, notificationsData, settlementRows] = await Promise.all([
           fetchAPIWithRetry('technicians?select=id,username,name,phone,is_active,profit_percentage,specialization,created_at'),
-          fetchAPIWithRetry('notifications?select=*&action=neq.employee_chat&order=created_at.desc'),
+          fetchAPIWithRetry('notifications?select=id,action,details,user_name,created_at&action=neq.employee_chat&order=created_at.desc&limit=400'),
           // لحظة دخول فلوس كل أوردر للخزنة (قراءة فقط) لعرض تاريخ التحصيل الفعلي بدل تاريخ تسجيل الأوردر.
           fetchAPIWithRetry('cash_ledger?select=related_order_id,date,created_at&type=eq.income&related_order_id=not.is.null&order=created_at.desc&limit=8000')
         ]);
@@ -2368,11 +2404,27 @@ export default function ProtectedOrders() {
     const { user: signedInUser } = readAuthSession();
     syncOneSignalIdentity(signedInUser, userRole);
 
-    // نظام التحديث التلقائي (المراقب الذكي)
-    const interval = setInterval(() => {
-      // التحديث الدوري يقتصر على الأوردرات؛ الإشعارات تصل عبر Realtime.
-      void fetchData(true);
-    }, 45000);
+    // المراقب الذكي: فحص خفيف (بضعة كيلوبايت) بدل سحب كل الأوردرات كل ٤٥ ثانية.
+    // التحميل الكامل بيحصل بس لما الفحص يلاقي تغيير حقيقي.
+    let watchTimer: number | undefined;
+    let watchCancelled = false;
+    const runWatch = async () => {
+      if (watchCancelled) return;
+      const fingerprint = await fetchOrdersFingerprint();
+      if (watchCancelled) return;
+      if (fingerprint !== null) {
+        if (ordersWatchFingerprintRef.current === null) {
+          ordersWatchFingerprintRef.current = fingerprint;
+        } else if (fingerprint !== ordersWatchFingerprintRef.current) {
+          ordersWatchFingerprintRef.current = null;
+          await fetchData(true);
+        }
+      }
+      if (watchCancelled) return;
+      const delay = typeof document !== 'undefined' && document.hidden ? ORDERS_WATCH_HIDDEN_MS : ORDERS_WATCH_INTERVAL_MS;
+      watchTimer = window.setTimeout(runWatch, delay);
+    };
+    watchTimer = window.setTimeout(runWatch, ORDERS_WATCH_INTERVAL_MS);
 
     // اشتراك حي للأوردرات الجديدة لإصدار صوت تنبيه ملح للمدير
     console.log("🔔 Realtime subscription active for role:", userRole);
@@ -2452,7 +2504,8 @@ export default function ProtectedOrders() {
       .subscribe();
 
     return () => {
-      clearInterval(interval);
+      watchCancelled = true;
+      if (watchTimer) window.clearTimeout(watchTimer);
       supabase.removeChannel(channel);
       supabase.removeChannel(alertChannel);
       supabase.removeChannel(presenceChannel);
