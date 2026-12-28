@@ -864,6 +864,9 @@ export default function ProtectedOrders() {
   const latestFetchRequestRef = useRef(0);
   // بصمة آخر فحص خفيف: null يعني «خد بصمة جديدة بعد التحميل الكامل». 
   const ordersWatchFingerprintRef = useRef<string | null>(null);
+  // التحميل الأول بيتعمل مرة واحدة لكل دور: الـeffect تحت بيتبني من جديد لما fetchData
+  // بيتغير بعد تحميل الفنيين، وكان ده بيعمل تحميل كامل تاني (وتالت) لنفس الصفحة.
+  const bootDataRef = useRef<string | null>(null);
   const alertBaselineReadyRef = useRef(false);
   const delayedAlertIdsRef = useRef<Set<number>>(new Set());
   const escalationAlertIdsRef = useRef<Set<number>>(new Set());
@@ -2397,8 +2400,13 @@ export default function ProtectedOrders() {
   }, []);
 
   useEffect(() => {
-    void fetchCashBalance();
-    fetchData();
+    // تحميل بيانات الصفحة مرة واحدة لكل دور — مش مع كل مرة الـeffect يعيد التنفيذ.
+    const bootKey = userRole || '';
+    if (bootDataRef.current !== bootKey) {
+      bootDataRef.current = bootKey;
+      void fetchCashBalance();
+      fetchData();
+    }
 
     // ربط المدير ومدير العمليات بهوية ثابتة ووسوم OneSignal الموثوقة
     const { user: signedInUser } = readAuthSession();
@@ -3198,8 +3206,15 @@ ${trackingUrl}
   const deleteTechnician = async (id: number, name: string) => {
     if (!canManageTechnicians) return showToast("مدير العمليات لا يملك صلاحية حذف الفنيين", "error");
     if (confirm(`حذف الفني ${name}؟`)) {
-      await fetchAPI(`technicians?id=eq.${id}`, { method: 'DELETE' });
+      const result = await fetchAPI(`technicians?id=eq.${id}`, { method: 'DELETE' });
+      // الحذف لازم يقول الحقيقة: لو السيرفر رفض الطلب، مفيش «تم الحذف» ومفيش إشعار كاذب.
+      if (result === null) {
+        showToast(`تعذر حذف الفني ${name} — السيرفر رفض الطلب والفني لسه موجود`, "error");
+        fetchData();
+        return;
+      }
       await addNotification('حذف فني', `تم حذف الفني ${name}`);
+      showToast(`تم حذف الفني ${name}`, "success");
       fetchData();
     }
   };

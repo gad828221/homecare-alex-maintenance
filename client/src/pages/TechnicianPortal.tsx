@@ -523,7 +523,8 @@ export default function TechnicianPortal() {
         partsPercent: totalInvoice > 0 ? (totalParts / totalInvoice) * 100 : 0,
         transportPercent: totalInvoice > 0 ? (totalTransport / totalInvoice) * 100 : 0
       });
-      void fetchAdminWarnings();
+      // التحديث الخفيف (كل ٩٠ ثانية) مش محتاج يسحب ١٠٠ إشعار كل مرة — التحذيرات بتتجاب مع التحميل الكامل بس.
+      if (!light) void fetchAdminWarnings();
 
       // إنذار المتأخرات للفني: لا نعيد تنبيه الحالات القديمة عند فتح البوابة
       const delayedOrders = data.filter((o: any) => isDelayed(o));
