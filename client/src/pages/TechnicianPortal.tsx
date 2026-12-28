@@ -148,6 +148,8 @@ export default function TechnicianPortal() {
   const [showProfilePanel, setShowProfilePanel] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   const alertInterval = useRef<any>(null);
+  const closedOrdersRef = useRef<any[]>([]);
+  const lastFullFetchRef = useRef<number>(0);
   const alertBaselineReadyRef = useRef(false);
   const delayedAlertIdsRef = useRef<Set<number>>(new Set());
   const [stats, setStats] = useState({
@@ -466,13 +468,20 @@ export default function TechnicianPortal() {
     }
   }, [techName]);
 
-  const fetchData = useCallback(async () => {
+  const fetchData = useCallback(async (light = false) => {
     if (!techName || !isActive) return;
     try {
       // ✅ إضافة شرط deleted_at=is.null لاستبعاد الأوردرات المحذوفة
       // الأوردرات المقفولة بتتجاب بأقل حقول ممكنة (بدون اسم/تليفون/عنوان) وبتُستخدم للإحصائيات فقط.
-      const activeRows = await fetchAPI(`orders?select=*&technician=eq.${encodeURIComponent(techName)}&deleted_at=is.null&status=not.in.(completed)&order=created_at.desc`);
-      const closedRows = await fetchAPI(`orders?select=id,order_number,status,created_at,completed_at,date,total_amount,technician_share,parts_cost,transport_cost,is_paid&technician=eq.${encodeURIComponent(techName)}&deleted_at=is.null&status=eq.completed&order=created_at.desc`);
+      // الأعمدة اللي الشاشة بتقراها فعلًا فقط — select=* كان بيسحب أعمدة مش مستخدمة مع كل تحديث.
+      const TECH_ORDER_FIELDS = 'id,order_number,customer_name,phone,address,device_type,brand,problem_description,technician,status,total_amount,parts_cost,transport_cost,net_amount,company_share,technician_share,is_paid,deposit_amount,contact_released,admin_notes,technician_note,technician_notes,warranty_period,public_token,created_at,date,action_date,actual_completion_date,completed_at,deleted_at';
+      const activeRows = await fetchAPI(`orders?select=${TECH_ORDER_FIELDS}&technician=eq.${encodeURIComponent(techName)}&deleted_at=is.null&status=not.in.(completed)&order=created_at.desc`);
+      // المقفولة مش بتتغير كتير: بنسحبها في التحميل الكامل بس، والتحديث السريع بيستخدم آخر نسخة.
+      const closedRows = light
+        ? closedOrdersRef.current
+        : await fetchAPI(`orders?select=id,order_number,status,created_at,completed_at,date,total_amount,technician_share,parts_cost,transport_cost,is_paid&technician=eq.${encodeURIComponent(techName)}&deleted_at=is.null&status=eq.completed&order=created_at.desc`);
+      if (!light && Array.isArray(closedRows)) closedOrdersRef.current = closedRows;
+      if (!light) lastFullFetchRef.current = Date.now();
       const data = [...(Array.isArray(activeRows) ? activeRows : []), ...(Array.isArray(closedRows) ? closedRows : [])];
       const visibleOrders = (Array.isArray(data) ? data : []).filter((o: any) => {
         const status = String(o.status || '').trim().toLowerCase();
@@ -551,8 +560,18 @@ export default function TechnicianPortal() {
       fetchData();
       fetchTechnicianPercentage();
     }
-    const interval = setInterval(() => { if (isActive) { fetchData(); fetchTechnicianPercentage(); } }, 30000);
-    return () => clearInterval(interval);
+    // التحديث الدوري: قراءة خفيفة للمفتوح بس كل ٩٠ ثانية، وتحميل كامل كل ١٠ دقايق،
+    // ومفيش أي سحب والتاب مخفي. (كان كل ٣٠ ثانية وبيسحب كل الأوردرات بكل الأعمدة.)
+    const interval = setInterval(() => {
+      if (!isActive || document.hidden) return;
+      const staleFull = Date.now() - lastFullFetchRef.current > 10 * 60 * 1000;
+      void fetchData(!staleFull);
+      void fetchTechnicianPercentage();
+    }, 90000);
+    // لما الفني يرجع للتاب: تحميل كامل مرة واحدة بدل ما يفضل يحدّث وهو مخفي.
+    const onVisible = () => { if (!document.hidden && isActive) void fetchData(false); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(interval); document.removeEventListener('visibilitychange', onVisible); };
   }, [fetchData, fetchTechnicianPercentage, isActive]);
 
   useEffect(() => {

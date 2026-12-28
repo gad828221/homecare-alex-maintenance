@@ -4,7 +4,8 @@ import { useLocation } from "wouter";
 import BookingForm from "@/components/BookingForm";
 import { clearAuthSession } from "@/utils/authSession";
 
-import { authedFetch as fetchAPI } from '../lib/authedFetch';
+import { authedHeaders } from '../lib/authedFetch';
+import { supabaseUrl } from '../lib/supabaseClient';
 
 export default function DataEntryPage() {
   const [, setLocation] = useLocation();
@@ -13,8 +14,12 @@ export default function DataEntryPage() {
 
   const fetchOrderCount = useCallback(async () => {
     try {
-      const data = await fetchAPI('orders?select=id');
-      setSuccessCount(data.length);
+      // عدد بس (طلب HEAD) بدل سحب ١٢٤٣ صف من الأعمدة كل دقيقة.
+      const headers = await authedHeaders();
+      const res = await fetch(`${supabaseUrl}/rest/v1/orders?select=id&limit=1`, { cache: 'no-store', headers: { ...headers, Prefer: 'count=exact' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const total = Number((res.headers.get('content-range') || '').split('/')[1]);
+      if (Number.isFinite(total)) setSuccessCount(total);
     } catch (err) {
       console.error(err);
     } finally {
