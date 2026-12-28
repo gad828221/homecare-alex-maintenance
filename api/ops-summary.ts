@@ -31,16 +31,6 @@ const supabase = async (path: string, init: RequestInit = {}) => {
   if (!response.ok) throw new Error(`Supabase ${response.status}: ${JSON.stringify(data)}`);
   return data;
 };
-const supabaseAll = async (path: string, pageSize = 1000) => {
-  const rows: any[] = [];
-  for (let offset = 0; offset < 100000; offset += pageSize) {
-    const page = await supabase(`${path}&limit=${pageSize}&offset=${offset}`);
-    if (!Array.isArray(page)) break;
-    rows.push(...page);
-    if (page.length < pageSize) break;
-  }
-  return rows;
-};
 
 const cairoDate = () => {
   const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -96,16 +86,24 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
 
   try {
     const today = cairoDate();
-    const orders = await supabaseAll('orders?select=id,order_number,customer_name,technician,status,total_amount,is_paid,created_at,admin_notes,technician_note,deleted_at&deleted_at=is.null');
-    const rows = Array.isArray(orders) ? orders : [];
-    const collectionPending = rows.filter((order: any) => {
-      const status = String(order.status || '').toLowerCase();
+    // قراءة مستهدفة بدل سحب كل الأوردرات بملاحظاتها ٤ مرات في اليوم:
+    // (١) أوردرات خلصت ولسه متحصّلتش، (٢) زيارات النهاردة اللي لسه ما اتعملتش (بالتسجيل أو بموعد المتابعة).
+    const openStatuses = 'in.(pending,in-progress,in_progress,deferred)';
+    const [collectionRows, todayVisitRows, followUpRows] = await Promise.all([
+      supabase('orders?select=id,total_amount,technician_note,is_paid,status&deleted_at=is.null&status=in.(completed,inspected)&or=(is_paid.is.null,is_paid.neq.true)'),
+      supabase(`orders?select=id,status,created_at,admin_notes&deleted_at=is.null&status=${openStatuses}&created_at=gte.${today}T00:00:00`),
+      supabase(`orders?select=id,status,created_at,admin_notes&deleted_at=is.null&status=${openStatuses}&admin_notes=like.*${today}*`),
+    ]);
+    const collectionPending = (Array.isArray(collectionRows) ? collectionRows : []).filter((order: any) => {
       const closedManually = String(order.technician_note || '').includes(COLLECTION_MARKER);
-      return ['completed', 'inspected'].includes(status) && order.is_paid !== true && String(order.is_paid || '').toLowerCase() !== 'true' && !closedManually;
+      return order.is_paid !== true && String(order.is_paid || '').toLowerCase() !== 'true' && !closedManually;
     });
-    const visitsPending = rows.filter((order: any) => {
-      const status = String(order.status || '').toLowerCase();
-      if (!OPEN_VISIT_STATUSES.has(status)) return false;
+    const visitRowsById = new Map<string, any>();
+    [...(Array.isArray(todayVisitRows) ? todayVisitRows : []), ...(Array.isArray(followUpRows) ? followUpRows : [])].forEach((row: any) => {
+      if (row?.id !== undefined && row?.id !== null) visitRowsById.set(String(row.id), row);
+    });
+    const visitsPending = [...visitRowsById.values()].filter((order: any) => {
+      if (!OPEN_VISIT_STATUSES.has(String(order.status || '').toLowerCase())) return false;
       return cairoDayOf(order.created_at) === today || followUpDateOf(order.admin_notes) === today;
     });
     const collectionAmount = collectionPending.reduce((sum: number, order: any) => sum + (Number(order.total_amount) || 0), 0);
