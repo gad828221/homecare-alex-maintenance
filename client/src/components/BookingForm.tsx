@@ -48,6 +48,17 @@ async function logBookingFailure(reason: string): Promise<void> {
 }
 
 
+/**
+ * فترة توقف الخدمة المؤقتة: لو الداتابيز مش متاحة (تجاوز حصة الاستهلاك)،
+ * العميل يشوف رسالة واضحة ورقم المكالمة بدل خطأ عام.
+ */
+const SERVICE_PAUSED_FROM = Date.parse('2026-12-29T22:00:00Z'); // ٣٠ ديسمبر ٠٠:٠٠ بتوقيت القاهرة
+const SERVICE_PAUSED_TO = Date.parse('2027-01-03T22:00:00Z');   // ٤ يناير ٠٠:٠٠ بتوقيت القاهرة
+const isServicePausedWindow = (): boolean => {
+  const now = Date.now();
+  return now >= SERVICE_PAUSED_FROM && now < SERVICE_PAUSED_TO;
+};
+
 export interface BookingFormProps {
   defaultService?: string;
   title?: string;
@@ -92,6 +103,7 @@ export default function BookingForm({ defaultService, title, description, faultO
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [submitError, setSubmitError] = useState<"rejected" | "ambiguous" | "">("");
+  const [servicePaused, setServicePaused] = useState(false);
   const [fieldError, setFieldError] = useState("");
   const [orderNumber, setOrderNumber] = useState("");
   const [honeypot, setHoneypot] = useState("");
@@ -207,12 +219,17 @@ export default function BookingForm({ defaultService, title, description, faultO
         console.error('[Public booking] Insert error:', insertError);
         void logBookingFailure((insertError as any)?.code || 'rejected');
         // PostgREST rejection has a code: الطلب اترفض صراحة ولم يُسجَّل. بدون code (شبكة/غير مؤكد): قد يكون وصل، لا نجزم بعدم التسجيل.
-        setSubmitError(insertError && (insertError as any).code ? "rejected" : "ambiguous");
+        if (isServicePausedWindow()) {
+          setServicePaused(true);
+        } else {
+          setSubmitError(insertError && (insertError as any).code ? "rejected" : "ambiguous");
+        }
       }
     } catch (err: any) {
       console.error('[Public booking] Submit failed:', err);
       void logBookingFailure('network');
-      setSubmitError("ambiguous");
+      if (isServicePausedWindow()) setServicePaused(true);
+      else setSubmitError("ambiguous");
     } finally {
       setIsSubmitting(false);
     }
@@ -259,6 +276,13 @@ export default function BookingForm({ defaultService, title, description, faultO
       {fieldError && step < 4 && (
         <div role="alert" className="mb-6 flex items-center gap-2 rounded-2xl border-2 border-rose-200 bg-rose-50 px-4 py-3 text-sm font-black text-rose-700">
           <AlertCircle className="w-5 h-5 shrink-0" /> {fieldError}
+        </div>
+      )}
+
+      {servicePaused && step < 4 && (
+        <div role="alert" className="mb-6 flex items-start gap-2 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3 text-sm font-black text-amber-900">
+          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+          <span>الخدمة متوقفة مؤقتًا، كلمنا على <a href="tel:01278885772" dir="ltr" className="underline">01278885772</a> ونحدد معاك الموعد على طول.</span>
         </div>
       )}
 

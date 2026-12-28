@@ -227,7 +227,7 @@ export default function EmployeeChat() {
     if (!canUseChat) return;
     try {
       const responses = await Promise.allSettled([
-        supabase.from('notifications').select('*').eq('action', CHAT_ACTION).order('created_at', { ascending: true }).limit(500),
+        supabase.from('notifications').select('id,action,details,user_name,created_at').eq('action', CHAT_ACTION).order('created_at', { ascending: true }).limit(200),
         supabase.from('users').select('id,name,username,role,is_active').eq('is_active', true).order('name', { ascending: true }),
         supabase.from('technicians').select('id,name,username,is_active').eq('is_active', true).order('name', { ascending: true })
       ]);
@@ -260,7 +260,8 @@ export default function EmployeeChat() {
   useEffect(() => {
     if (!canUseChat) return;
     void fetchChatData();
-    const interval = window.setInterval(() => void fetchChatData(), 15000);
+    // المحادثة مش محتاجة تحديث كل ١٥ ثانية: ٦٠ ثانية أوفر بكتير وبنفس الإحساس.
+    const interval = window.setInterval(() => { if (!document.hidden) void fetchChatData(); }, 60000);
     const channel = supabase
       .channel('employee-chat-realtime')
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications', filter: `action=eq.${CHAT_ACTION}` }, (payload) => {
