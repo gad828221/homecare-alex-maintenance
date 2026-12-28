@@ -142,6 +142,7 @@ export default function AreaPage({ data, heroCta = true }: { data: AreaPageData;
           <div className="container mx-auto max-w-4xl px-4">
             <h2 className="mb-6 text-center text-3xl font-black text-slate-900">الأجهزة اللي بنصلحها في {data.name}</h2>
             <nav aria-label={`خدمات الصيانة في ${data.name}`} className="mb-6 grid gap-4 sm:grid-cols-2">{Object.values(applianceServices).map((service) => <a key={service.slug} href={`/${service.slug}`} className="rounded-2xl border border-slate-200 bg-white p-5 text-lg font-black text-slate-900 underline decoration-orange-400 underline-offset-4 hover:border-orange-500 hover:text-orange-700">{service.shortTitle}</a>)}</nav>
+            <p className="mx-auto mb-4 max-w-3xl text-center text-lg font-bold leading-relaxed text-slate-600">لو المشكلة في الغسالة تحديدًا، صفحة <a href="/washing-machine-service" className="font-black text-orange-700 underline underline-offset-4">صيانة الغسالات في الإسكندرية</a> فيها الأعطال الشائعة وطريقة الفحص خطوة بخطوة، ولو المشكلة في التبريد، ابدأ من <a href="/refrigerator-service" className="font-black text-orange-700 underline underline-offset-4">صيانة الثلاجات</a>.</p>
             <p className="text-center text-lg font-bold text-slate-600">شوف كل <a href="/service-areas" className="font-black text-orange-700 underline underline-offset-4">مناطق خدمة الصيانة في الإسكندرية</a>.</p>
           </div>
         </section>
