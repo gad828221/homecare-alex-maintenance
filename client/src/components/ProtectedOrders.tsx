@@ -411,6 +411,35 @@ const fetchAPI = async (endpoint: string, options?: RequestInit) => {
     return null;
   }
 };
+
+// حذف صف واحد مع تأكيد إنه اختفى فعلًا.
+// PostgREST بيرجّع نجاح حتى لو مفيش صف اتأثر (RLS بتفلتر الصف بدل ما ترفض)،
+// فبنقرأ الصف بعد الحذف ومانقولش «تم» غير لما نتأكد إنه مش موجود.
+const deleteRowAndVerify = async (table: 'technicians' | 'users', id: number): Promise<{ deleted: boolean; reason?: string }> => {
+  try {
+    const res = await fetch(`${supabaseUrl}/rest/v1/${table}?id=eq.${id}`, {
+      method: 'DELETE',
+      cache: 'no-store',
+      headers: { ...(await authedHeaders()), 'Cache-Control': 'no-cache', 'Pragma': 'no-cache' }
+    });
+    if (!res.ok) {
+      console.error(`delete ${table} ${id} HTTP ${res.status}:`, await res.text());
+      return { deleted: false, reason: `السيرفر رفض الطلب (${res.status})` };
+    }
+    const check = await fetch(`${supabaseUrl}/rest/v1/${table}?id=eq.${id}&select=id`, {
+      cache: 'no-store',
+      headers: { ...(await authedHeaders()), 'Cache-Control': 'no-cache' }
+    });
+    if (!check.ok) return { deleted: false, reason: `تعذر التأكد من الحذف (${check.status})` };
+    const rows = await check.json().catch(() => null);
+    if (!Array.isArray(rows)) return { deleted: false, reason: 'تعذر التأكد من الحذف' };
+    if (rows.length > 0) return { deleted: false, reason: 'الصف لسه موجود على السيرفر — غالبًا صلاحيات الحذف' };
+    return { deleted: true };
+  } catch (e) {
+    console.error(`delete ${table} ${id} error:`, e);
+    return { deleted: false, reason: 'مشكلة اتصال بالسيرفر' };
+  }
+};
 const calculateCashLedgerBalance = (entries: any[]) => entries.reduce((total: number, entry: any) => {
   const amount = Number(entry.amount) || 0;
   if (entry.type === 'income') return total + amount;
@@ -1314,13 +1343,15 @@ export default function ProtectedOrders() {
 
   const deleteUserAccount = async (id: number, name: string) => {
     if (userRole !== 'admin') return showToast("ليس لديك صلاحية", "error");
-    if (confirm(`هل أنت متأكد من حذف حساب ${name}؟`)) {
-      try {
-        await fetchAPI(`users?id=eq.${id}`, { method: 'DELETE' });
-        showToast("✅ تم حذف الحساب", "success");
-        fetchData();
-      } catch (err) { console.error(err); }
+    if (!confirm(`هل أنت متأكد من حذف حساب ${name}؟`)) return;
+    const { deleted, reason } = await deleteRowAndVerify('users', id);
+    if (!deleted) {
+      showToast(`تعذر حذف حساب ${name} — ${reason || 'السيرفر رفض الطلب'}`, "error");
+      fetchData();
+      return;
     }
+    showToast("✅ تم حذف الحساب", "success");
+    fetchData();
   };
 
   const syncTechnicianLoginStatus = async (account: any, isActive: boolean) => {
@@ -3205,18 +3236,16 @@ ${trackingUrl}
 
   const deleteTechnician = async (id: number, name: string) => {
     if (!canManageTechnicians) return showToast("مدير العمليات لا يملك صلاحية حذف الفنيين", "error");
-    if (confirm(`حذف الفني ${name}؟`)) {
-      const result = await fetchAPI(`technicians?id=eq.${id}`, { method: 'DELETE' });
-      // الحذف لازم يقول الحقيقة: لو السيرفر رفض الطلب، مفيش «تم الحذف» ومفيش إشعار كاذب.
-      if (result === null) {
-        showToast(`تعذر حذف الفني ${name} — السيرفر رفض الطلب والفني لسه موجود`, "error");
-        fetchData();
-        return;
-      }
-      await addNotification('حذف فني', `تم حذف الفني ${name}`);
-      showToast(`تم حذف الفني ${name}`, "success");
+    if (!confirm(`حذف الفني ${name}؟`)) return;
+    const { deleted, reason } = await deleteRowAndVerify('technicians', id);
+    if (!deleted) {
+      showToast(`تعذر حذف الفني ${name} — ${reason || 'السيرفر رفض الطلب والفني لسه موجود'}`, "error");
       fetchData();
+      return;
     }
+    await addNotification('حذف فني', `تم حذف الفني ${name}`);
+    showToast(`تم حذف الفني ${name}`, "success");
+    fetchData();
   };
 
   const toggleTechnicianActive = async (tech: any) => {
