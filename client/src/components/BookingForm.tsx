@@ -113,6 +113,14 @@ export default function BookingForm({ defaultService, title, description, faultO
     captureFirstTouchSource();
   }, []);
   const bookingStartedRef = useRef(false);
+  const fallbackBoxRef = useRef<HTMLDivElement | null>(null);
+
+  // أول ما الحفظ يفشل، بنودّي الزائر على البوكس عشان مايفوتوش وهو آخر الصفحة.
+  useEffect(() => {
+    if ((submitError || servicePaused) && fallbackBoxRef.current) {
+      fallbackBoxRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [submitError, servicePaused]);
 
   // The anonymous returning-customer phone lookup was removed: post-flip anon
   // has no orders SELECT, and the lookup was a customer-data oracle (any visitor
@@ -245,6 +253,27 @@ export default function BookingForm({ defaultService, title, description, faultO
     formData.address.trim() ? `العنوان: ${formData.address.trim()}` : '',
   ].filter(Boolean).join('\n'))}`;
 
+  // نفس الزرارين في مكانين: في بوكس الخطأ فوق، وتحت زرار التأكيد مباشرةً
+  // (اللي واقف آخر الصفحة مايشوفش اللي فوق).
+  const fallbackActions = (
+    <div className="mt-3 flex flex-wrap gap-2">
+      <a
+        href={bookingFallbackHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex items-center gap-2 rounded-2xl bg-green-600 px-4 py-2.5 text-sm font-black text-white transition-colors hover:bg-green-700"
+      >
+        <MessageCircle className="w-5 h-5" /> احجز على واتساب
+      </a>
+      <a
+        href="tel:01278885772"
+        className="inline-flex items-center gap-2 rounded-2xl bg-orange-600 px-4 py-2.5 text-sm font-black text-white transition-colors hover:bg-orange-700"
+      >
+        <Phone className="w-5 h-5" /> اتصل بينا <span dir="ltr">01278885772</span>
+      </a>
+    </div>
+  );
+
   return (
     <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600" onFocusCapture={() => { void getSupabase(); }} onPointerDownCapture={() => { void getSupabase(); }}>
       {/* Honeypot field to trap bots */}
@@ -290,7 +319,7 @@ export default function BookingForm({ defaultService, title, description, faultO
       )}
 
       {(servicePaused || submitError) && step < 4 && (
-        <div role="alert" className="mb-6 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-4 text-amber-900">
+        <div ref={fallbackBoxRef} role="alert" className="mb-6 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-4 text-amber-900">
           <div className="flex items-start gap-2 text-sm font-black">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <span>
@@ -299,22 +328,7 @@ export default function BookingForm({ defaultService, title, description, faultO
                 : "الحجز ما اتسجّلش دلوقتي. ابعتلنا على واتساب أو كلمنا وهنحجزلك على طول."}
             </span>
           </div>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <a
-              href={bookingFallbackHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-2xl bg-green-600 px-4 py-2.5 text-sm font-black text-white transition-colors hover:bg-green-700"
-            >
-              <MessageCircle className="w-5 h-5" /> احجز على واتساب
-            </a>
-            <a
-              href="tel:01278885772"
-              className="inline-flex items-center gap-2 rounded-2xl bg-orange-600 px-4 py-2.5 text-sm font-black text-white transition-colors hover:bg-orange-700"
-            >
-              <Phone className="w-5 h-5" /> اتصل بينا <span dir="ltr">01278885772</span>
-            </a>
-          </div>
+          {fallbackActions}
         </div>
       )}
 
@@ -625,6 +639,17 @@ export default function BookingForm({ defaultService, title, description, faultO
                 )}
               </button>
             </div>
+
+            {(servicePaused || submitError) && (
+              <div className="mt-3 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3">
+                <p className="text-sm font-black text-amber-900">
+                  {submitError === "ambiguous"
+                    ? "مش متأكدين إن طلبك وصل — كلمنا أو ابعتلنا واتساب وهنأكدلك."
+                    : "الحجز ما اتسجّلش — كمّل معانا على واتساب أو بالتليفون."}
+                </p>
+                {fallbackActions}
+              </div>
+            )}
           </motion.div>
         )}
 
