@@ -235,6 +235,16 @@ export default function BookingForm({ defaultService, title, description, faultO
     }
   };
 
+  // لو الحجز فشل لأي سبب، الزائر بيكمّل على واتساب أو بالتليفون بدل ما يضيع.
+  const fallbackDevice = isOtherDevice ? customDevice : formData.device_type;
+  const bookingFallbackHref = `https://wa.me/201558625259?text=${encodeURIComponent([
+    'أهلاً، حاولت أحجز من الموقع والحجز ما اتسجلش.',
+    formData.customer_name.trim() ? `الاسم: ${formData.customer_name.trim()}` : '',
+    formData.phone.trim() ? `الموبايل: ${formData.phone.trim()}` : '',
+    fallbackDevice ? `الجهاز: ${fallbackDevice}` : '',
+    formData.address.trim() ? `العنوان: ${formData.address.trim()}` : '',
+  ].filter(Boolean).join('\n'))}`;
+
   return (
     <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600" onFocusCapture={() => { void getSupabase(); }} onPointerDownCapture={() => { void getSupabase(); }}>
       {/* Honeypot field to trap bots */}
@@ -279,21 +289,39 @@ export default function BookingForm({ defaultService, title, description, faultO
         </div>
       )}
 
-      {servicePaused && step < 4 && (
-        <div role="alert" className="mb-6 flex items-start gap-2 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3 text-sm font-black text-amber-900">
-          <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
-          <span>الخدمة متوقفة مؤقتًا، كلمنا على <a href="tel:01278885772" dir="ltr" className="underline">01278885772</a> ونحدد معاك الموعد على طول.</span>
+      {(servicePaused || submitError) && step < 4 && (
+        <div role="alert" className="mb-6 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-4 text-amber-900">
+          <div className="flex items-start gap-2 text-sm font-black">
+            <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
+            <span>
+              {submitError === "ambiguous"
+                ? "مش متأكدين إن طلبك وصل. ابعتلنا على واتساب أو كلمنا وهنأكدلك ونحجزلك."
+                : "الحجز ما اتسجّلش دلوقتي. ابعتلنا على واتساب أو كلمنا وهنحجزلك على طول."}
+            </span>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <a
+              href={bookingFallbackHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-green-600 px-4 py-2.5 text-sm font-black text-white transition-colors hover:bg-green-700"
+            >
+              <MessageCircle className="w-5 h-5" /> احجز على واتساب
+            </a>
+            <a
+              href="tel:01278885772"
+              className="inline-flex items-center gap-2 rounded-2xl bg-orange-600 px-4 py-2.5 text-sm font-black text-white transition-colors hover:bg-orange-700"
+            >
+              <Phone className="w-5 h-5" /> اتصل بينا <span dir="ltr">01278885772</span>
+            </a>
+          </div>
         </div>
       )}
 
-      {(submitError || (submitMessage && step < 4)) && step < 4 && (
+      {submitMessage && !submitError && step < 4 && (
         <div role="alert" className="mb-6 flex items-center gap-2 rounded-2xl border-2 border-rose-200 bg-rose-50 px-4 py-3 text-sm font-black text-rose-700">
           <AlertCircle className="w-5 h-5 shrink-0" />
-          <span>
-            {submitError === "rejected" && <>الطلب ما اتسجّلش. جرّب تاني، أو اتصل بينا على <a href="tel:01278885772" dir="ltr" className="underline">01278885772</a>.</>}
-            {submitError === "ambiguous" && <>مش متأكدين إن طلبك وصل. قبل ما تجرب تاني، اتصل بينا على <a href="tel:01278885772" dir="ltr" className="underline">01278885772</a> للتأكيد.</>}
-            {!submitError && submitMessage}
-          </span>
+          <span>{submitMessage}</span>
         </div>
       )}
 
