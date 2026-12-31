@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<title>أوردر الفني</title>
+<style>
+  :root{--or:#f47832;--ink:#12303f;--ink2:#37556a;--bg:#f4f6f8;--line:#dfe5ea}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6}
+  header{background:var(--ink);color:#fff;padding:14px 16px}
+  header h1{margin:0;font-size:16px;font-weight:800}
+  header .sub{font-size:12px;color:#b9cbd7;margin-top:2px}
+  .temp{background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;font-size:12.5px;font-weight:800;padding:9px 14px;text-align:center}
+  main{padding:14px;max-width:560px;margin:0 auto 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:15px;font-weight:900}
+  .kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:14px}
+  .kv:last-child{border:0}
+  .kv b{font-weight:900}
+  label{display:block;font-size:12px;font-weight:800;color:var(--ink2);margin:10px 0 4px}
+  input,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:12px;font:inherit}
+  textarea{min-height:60px}
+  .btn{width:100%;padding:14px;border:0;border-radius:12px;background:var(--or);color:#fff;font-weight:900;font-size:15px;margin-top:12px}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .err{text-align:center;padding:40px 20px;color:#b91c1c;font-weight:900}
+  .ok{background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:12px;padding:10px;font-weight:800;font-size:13px;margin-top:10px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>Maintenance Guide — أوردر الفني</h1>
+  <div class="sub">صفحة خاصة بالفني — بتفتح باللينك بس</div>
+</header>
+<div class="temp">ده نظام مؤقت لحد يوم ٤ يناير، وبعدها البرنامج الأصلي هيرجع إن شاء الله.</div>
+<main id="app"><div class="card">بيحمّل…</div></main>
+
+<script>
+(function(){
+  "use strict";
+  var SB_URL="https://adtettqlxcbtrfunxcgh.supabase.co";
+  var SB_KEY="sb_publishable_EJJIpddF7LawxyrDcLCvgQ_PSfRj2Cn";
+  var app=document.getElementById("app");
+
+  function h(extra){
+    var x={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};
+    if(extra) for(var k in extra) x[k]=extra[k];
+    return x;
+  }
+  function money(n){n=Number(n)||0;return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+  function tokenFromUrl(){
+    var m=location.pathname.match(/\/t\/([A-Za-z0-9]+)(?:\.html)?$/);
+    if(m) return m[1];
+    var q=new URLSearchParams(location.search).get("token");
+    return q||"";
+  }
+  var token=tokenFromUrl();
+  if(!token){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
+
+  fetch(SB_URL+"/rest/v1/orders_offline?select=*&token=eq."+encodeURIComponent(token),{headers:h()})
+    .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
+    .then(function(rows){
+      var o=rows&&rows[0];
+      if(!o){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
+      render(o);
+    })
+    .catch(function(){ app.innerHTML='<div class="err">مش قادر أحمّل الأوردر — جرّب تاني لما النت يرجع</div>'; });
+
+  function render(o){
+    app.innerHTML=
+      '<div class="card"><h2>بيانات الأوردر</h2>'+
+      '<div class="kv"><span>رقم الأوردر</span><b>'+esc(o.no)+'</b></div>'+
+      '<div class="kv"><span>العميل</span><b>'+esc(o.name||"—")+'</b></div>'+
+      '<div class="kv"><span>التليفون</span><b dir="ltr"><a href="tel:'+esc(o.phone||"")+'" style="color:#e06a26;text-decoration:none">'+esc(o.phone||"—")+'</a></b></div>'+
+      '<div class="kv"><span>الجهاز</span><b>'+esc((o.device||"—")+(o.brand?" · "+o.brand:""))+'</b></div>'+
+      '<div class="kv"><span>العطل</span><b>'+esc(o.problem||"—")+'</b></div>'+
+      '<div class="kv"><span>المنطقة</span><b>'+esc(o.area||"—")+'</b></div>'+
+      (Number(o.amount)>0?'<div class="kv"><span>المبلغ</span><b>'+money(o.amount)+' ج</b></div>':'')+
+      '</div>'+
+      '<div class="card"><h2>تصفية الأوردر</h2>'+
+      '<label>إجمالي الفاتورة (جنيه)</label><input id="amt" inputmode="decimal" value="'+(Number(o.amount)>0?o.amount:"")+'" placeholder="0">'+
+      '<label>قطع الغيار (جنيه)</label><input id="parts" inputmode="decimal" value="0" placeholder="0">'+
+      '<label>المواصلات (جنيه)</label><input id="transport" inputmode="decimal" value="0" placeholder="0">'+
+      '<div style="margin-top:10px;border-top:1px dashed #dfe5ea;padding-top:8px">'+
+        '<div class="kv"><span>الصافي (الإجمالي − قطع الغيار − المواصلات)</span><b id="net">0.00</b></div>'+
+        '<div class="kv"><span>نصيب الفني (<span id="pctTxt">50</span>%)</span><b id="techShare">0.00</b></div>'+
+        '<div class="kv"><span>نصيب الشركة</span><b id="companyShare">0.00</b></div>'+
+      '</div>'+
+      '<label>ملاحظة</label><textarea id="note" placeholder="تفاصيل الشغل / قطع الغيار"></textarea>'+
+      '<button class="btn" id="done">تم — ابعت التصفية</button>'+
+      '<div id="msg"></div></div>'+
+      '<div class="card"><a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="tel:'+esc(o.phone||"")+'">اتصل بالعميل</a></div>';
+
+    var PCT=Number(o.pct)||50;
+    document.getElementById("pctTxt").textContent=PCT;
+    function calc(){
+      var total=Number(document.getElementById("amt").value)||0;
+      var parts=Number(document.getElementById("parts").value)||0;
+      var tr=Number(document.getElementById("transport").value)||0;
+      var net=total-parts-tr;
+      var tech=Math.round(net*PCT)/100;
+      document.getElementById("net").textContent=money(net);
+      document.getElementById("techShare").textContent=money(tech);
+      document.getElementById("companyShare").textContent=money(net-tech);
+      return {total:total,parts:parts,transport:tr,net:net,techShare:tech,companyShare:net-tech};
+    }
+    ["amt","parts","transport"].forEach(function(id){
+      document.getElementById(id).addEventListener("input",calc);
+    });
+    calc();
+    document.getElementById("done").addEventListener("click",function(){
+      var c=calc();
+      if(!c.total){alert("اكتب إجمالي الفاتورة");return;}
+      var note=document.getElementById("note").value.trim();
+      var ev={id:"e"+Date.now()+Math.random().toString(36).slice(2,6),order_id:o.id,no:o.no,kind:"tech_settle",
+        value:{amount:c.total,parts:c.parts,transport:c.transport,net:c.net,techShare:c.techShare,companyShare:c.companyShare,note:note,tech:o.tech||""}};
+      fetch(SB_URL+"/rest/v1/events_offline",{method:"POST",headers:h({"Prefer":"return=minimal"}),body:JSON.stringify(ev)})
+        .then(function(r){ if(!r.ok) throw r.status;
+          document.getElementById("msg").innerHTML='<div class="ok">تم إرسال التصفية للمكتب — شكرًا</div>';
+          document.getElementById("done").disabled=true;
+        })
+        .catch(function(){ alert("مش قادر أبعت — جرّب تاني لما النت يرجع"); });
+    });
+  }
+})();
+</script>
+</body>
+</html>
