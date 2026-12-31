@@ -35,15 +35,16 @@ export default function BrandFaultPage({ page }: { page: BrandFaultPageData }) {
       acceptedAnswer: { "@type": "Answer", text: faq.a },
     })),
   };
+  const breadcrumbItems = [
+    { name: "الرئيسية", item: `${SITE}/` },
+    { name: page.applianceLabel, item: `${SITE}/${page.applianceSlug}` },
+    ...(page.brandSlug ? [{ name: `${page.appliance} ${page.brand}`, item: `${SITE}/${page.brandSlug}` }] : []),
+    { name: `${page.faultLabel} — ${page.appliance} ${page.brand}`, item: url },
+  ];
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "الرئيسية", item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: page.applianceLabel, item: `${SITE}/${page.applianceSlug}` },
-      { "@type": "ListItem", position: 3, name: `${page.appliance} ${page.brand}`, item: `${SITE}/${page.brandSlug}` },
-      { "@type": "ListItem", position: 4, name: `${page.faultLabel} — ${page.appliance} ${page.brand}`, item: url },
-    ],
+    itemListElement: breadcrumbItems.map((crumb, index) => ({ "@type": "ListItem", position: index + 1, ...crumb })),
   };
 
   return (
