@@ -313,7 +313,7 @@ export default function Home() {
 
           <div className="absolute inset-0 lg:relative min-h-0 lg:min-h-[590px] isolate">
             <picture>
-              <source media="(max-width: 1023px)" srcSet="/images/redesign/hero-mobile-828.webp 828w, /images/redesign/hero-mobile-1242.webp 1242w" sizes="100vw" />
+              <source media="(max-width: 1023px)" srcSet="/images/redesign/hero-mobile-828.webp 828w, /images/redesign/hero-mobile-1242.webp 1242w" sizes="(max-width: 480px) 260px, 100vw" />
               <img
                 src="/images/redesign/repair.webp"
                 srcSet="/images/redesign/repair-640.webp 640w, /images/redesign/repair-1280.webp 1280w"
@@ -384,6 +384,7 @@ export default function Home() {
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     loading="lazy"
                     decoding="async"
+                    fetchPriority="low"
                   />
                 </div>
                 <div className="p-4 md:p-6 self-center">
