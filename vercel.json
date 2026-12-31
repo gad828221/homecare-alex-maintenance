@@ -366,6 +366,14 @@
       "destination": "/t/tech.html"
     },
     {
+      "source": "/i/:token.html",
+      "destination": "/i/invoice.html"
+    },
+    {
+      "source": "/i/:token",
+      "destination": "/i/invoice.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/spa.html"
     }
