@@ -64,7 +64,7 @@ export default function BrandFaultPage({ page }: { page: BrandFaultPageData }) {
               {page.h1b ? <><br /><span className="text-orange-500">{page.h1b}</span></> : null}
             </h1>
             <p className="mb-8 max-w-3xl text-lg font-bold leading-relaxed text-slate-300 md:text-2xl">{page.intro}</p>
-            <div className="mt-2 flex flex-wrap gap-4">
+            <div id="contact" className="mt-2 flex flex-wrap gap-4">
               <a href="#booking" className="inline-flex items-center justify-center rounded-2xl bg-orange-600 px-8 py-5 text-lg font-black text-white shadow-xl hover:bg-orange-700">احجز فني الآن</a>
               <a href="tel:01278885772" className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-white/20 bg-white/10 px-8 py-5 text-lg font-black text-white hover:bg-white/20"><Phone className="h-5 w-5" /> اتصل الآن</a>
             </div>
