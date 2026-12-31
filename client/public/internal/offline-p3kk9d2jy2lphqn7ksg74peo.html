@@ -66,7 +66,7 @@
 <body>
 <header>
   <h1>Maintenance Guide — إدخال مؤقت</h1>
-  <div class="sub">متزامن مع السيرفر · والكاش على الجهاز لما النت يقطع<br><span id="syncState" style="font-weight:800">جارٍ…</span></div>
+  <div class="sub">متزامن مع السيرفر · والكاش على الجهاز لما النت يقطع<br><span id="syncState" style="font-weight:800">جارٍ…</span><span id="roleTag" style="font-weight:800"></span></div>
 </header>
 
 <div style="background:#fffbeb;border-bottom:1px solid #fde68a;color:#92400e;font-size:12px;font-weight:800;padding:8px 14px;text-align:center">ده نظام مؤقت لحد يوم ٤ يناير، وبعدها البرنامج الأصلي هيرجع إن شاء الله.</div>
@@ -236,6 +236,8 @@
   var SB_URL="https://adtettqlxcbtrfunxcgh.supabase.co";
   var SB_KEY="sb_publishable_EJJIpddF7LawxyrDcLCvgQ_PSfRj2Cn";
   var db=load();
+  var STAFF_TOKEN=(function(){try{return new URLSearchParams(location.search).get("owner")||"";}catch(e){return "";}})();
+  var ROLE="guest", STAFF_NAME="";
   (db.techs||[]).forEach(function(t){ if(t&&t.n&&!techByName(t.n)) TECHS.push(t); });
   if(!db.seeded) seedImported();
   function load(){
@@ -587,7 +589,7 @@
       '<div class="acts">'+
         '<select data-transfer="'+o.id+'" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit"><option value="">تحويل لفني آخر…</option>'+TECHS.map(function(t){return '<option value="'+esc(t.n)+'">'+esc(t.n)+'</option>';}).join("")+'</select>'+
         '<button class="btn sm" data-dotransfer="'+o.id+'" style="background:#0f766e">تحويل</button>'+
-        '<button class="btn sm" data-del="'+o.id+'" style="background:#b91c1c">مسح الأوردر</button>'+
+        (ROLE==="owner"?'<button class="btn sm" data-del="'+o.id+'" style="background:#b91c1c">مسح الأوردر</button>':'')+
       '</div>'+
       '<div id="sb-'+o.id+'" class="hide" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">'+
         '<div class="row"><div><label>المبلغ الإجمالي</label><input id="sa-'+o.id+'" inputmode="decimal" value="'+o.amount+'"></div>'+
@@ -660,6 +662,11 @@
 
   function deleteOrder(id){
     var o=findOrder(id); if(!o) return;
+    if(ROLE!=="owner"){
+      pushEvent(o.id,o.no,"delete_denied",{by:STAFF_NAME||"غير معروف",role:ROLE,at:new Date().toISOString()});
+      alert("المسح للمالك فقط — المحاولة اتسجلت");
+      return;
+    }
     var cashLinks=db.cash.filter(function(c){return c.orderId===id;});
     var msg="متأكد إنك عايز تمسح الأوردر "+o.no+" — "+o.name+"؟";
     if(cashLinks.length||o.settled||o.paid){
@@ -852,6 +859,20 @@
     });
   })();
   renderAll();
+  function checkStaff(){
+    if(!STAFF_TOKEN) return;
+    fetch(SB_URL+"/rest/v1/staff_tokens?select=role,name&token=eq."+encodeURIComponent(STAFF_TOKEN),{headers:sbHeaders()})
+      .then(function(r){ return r.ok?r.json():[]; })
+      .then(function(rows){
+        var row=rows&&rows[0];
+        if(row){ ROLE=row.role||"guest"; STAFF_NAME=row.name||""; }
+        var tag=el("roleTag");
+        if(tag) tag.textContent = ROLE==="owner" ? " · الدور: المالك" : (ROLE==="manager" ? " · الدور: مدير المتابعة" : "");
+        renderAll();
+      })
+      .catch(function(){});
+  }
+  checkStaff();
   try{ window.MGPush&&MGPush.identify("staff:admin:mostafa",{role:"admin",user_name:"مصطفى جاد"}); }catch(e){}
   pushPending();
   pull();
