@@ -5,7 +5,6 @@ import {
   AlertCircle, Star, ShieldCheck, Clock, Users, Award,
   Sparkles, ChevronLeft, ChevronRight, Calendar, ArrowRight, Plus, Trash2
 } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
 import { sendExternalPush } from "../utils/pushNotifications";
 import { trackBookingConversion, trackBookingStart, trackBookingSubmit } from "../utils/adTracking";
 import { DEVICE_TYPES, BRAND_OPTIONS } from "../constants/catalog";
@@ -353,10 +352,9 @@ export default function BookingForm({ defaultService, title, description, faultO
             ))}
           </div>
           <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-            <motion.div
-              className="h-full bg-orange-600"
-              initial={{ width: "0%" }}
-              animate={{ width: `${((step - 1) / 1) * 100}%` }}
+            <div
+              className="h-full bg-orange-600 transition-[width] duration-500 ease-out"
+              style={{ width: `${((step - 1) / 1) * 100}%` }}
             />
           </div>
           <p className="mt-4 text-center text-sm font-bold text-slate-500">خطوتين بس، وبنقولك القطعة وتكلفتها قبل أي إصلاح.</p>
@@ -391,14 +389,10 @@ export default function BookingForm({ defaultService, title, description, faultO
         </div>
       )}
 
-      <AnimatePresence mode="wait">
         {step === 1 && (
-          <motion.div
+          <div
             key="step1"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
+            className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300"
           >
             <div className="text-center mb-6">
               <h3 className="text-2xl font-black text-slate-900 mb-2">ما هو الجهاز الذي يحتاج صيانة؟</h3>
@@ -432,14 +426,12 @@ export default function BookingForm({ defaultService, title, description, faultO
                   <option value="other">أخرى...</option>
                 </select>
                 {isOtherDevice && (
-                  <motion.input
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    type="text"
+                  <input
+                    className="animate-in fade-in slide-in-from-top-2 duration-200"
                     required
                     value={customDevice}
                     onChange={e => setCustomDevice(e.target.value)}
-                    className="w-full mt-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-6 py-4 text-lg text-slate-900 font-medium outline-none focus:border-orange-500"
+                    className="w-full mt-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-6 py-4 text-lg text-slate-900 font-medium outline-none focus:border-orange-500 animate-in fade-in slide-in-from-top-2 duration-200"
                     id={customDeviceId}
                     name="custom_device"
                     aria-label="اكتب نوع الجهاز الآخر"
@@ -473,14 +465,12 @@ export default function BookingForm({ defaultService, title, description, faultO
                   <option value="other">أخرى...</option>
                 </select>
                 {isOtherBrand && (
-                  <motion.input
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    type="text"
+                  <input
+                    className="animate-in fade-in slide-in-from-top-2 duration-200"
                     required
                     value={customBrand}
                     onChange={e => setCustomBrand(e.target.value)}
-                    className="w-full mt-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-6 py-4 text-lg text-slate-900 font-medium outline-none focus:border-orange-500"
+                    className="w-full mt-3 bg-slate-50 border-2 border-slate-200 rounded-2xl px-6 py-4 text-lg text-slate-900 font-medium outline-none focus:border-orange-500 animate-in fade-in slide-in-from-top-2 duration-200"
                     id={customBrandId}
                     name="custom_brand"
                     aria-label="اكتب الماركة الأخرى"
@@ -510,16 +500,13 @@ export default function BookingForm({ defaultService, title, description, faultO
             >
               التالي <ArrowRight className="w-6 h-6" />
             </button>
-          </motion.div>
+          </div>
         )}
 
         {step === 2 && (
-          <motion.div
+          <div
             key="step2"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            className="space-y-6"
+            className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300"
           >
             <div className="text-center mb-6">
               <h3 className="text-2xl font-black text-slate-900 mb-2">بيانات التواصل</h3>
@@ -702,15 +689,13 @@ export default function BookingForm({ defaultService, title, description, faultO
                 {fallbackActions}
               </div>
             )}
-          </motion.div>
+          </div>
         )}
 
         {step === 4 && (
-          <motion.div
+          <div
             key="success"
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="text-center py-10 space-y-6"
+            className="text-center py-10 space-y-6 animate-in fade-in zoom-in-95 duration-300"
           >
             <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
               <CheckCircle className="w-16 h-16 text-green-600" />
@@ -751,9 +736,8 @@ export default function BookingForm({ defaultService, title, description, faultO
             >
               حجز طلب آخر؟
             </button>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
       {step < 4 && (
         <div className="mt-10 flex flex-wrap justify-center gap-4 text-xs text-slate-400 font-bold border-t border-slate-50 pt-6">
