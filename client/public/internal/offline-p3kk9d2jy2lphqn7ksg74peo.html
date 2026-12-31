@@ -511,6 +511,7 @@
       return '<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+statusLabel(k)+'</option>';}).join("");
     return '<div class="item"><div class="t">'+esc(o.name)+' <span class="pill">'+esc(o.device||o.brand||"—")+'</span>'+
       '<span class="pill">'+esc(statusLabel(o.status))+'</span>'+(o.settled?'<span class="pill in">مُصفّى</span>':'')+(o.paid?'<span class="pill in">محصّل</span>':'')+'</div>'+
+      '<div class="m" style="font-size:13.5px;color:#12303f"><b>'+esc((o.device||"—")+(o.brand?' · '+o.brand:''))+'</b></div>'+
       '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+(o.tech?' · '+esc(o.tech):'')+'</div>'+
       '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
       '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
