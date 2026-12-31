@@ -156,7 +156,23 @@ export default function Login() {
           </div>
         )}
 
-        <div className="technician-role-switcher flex gap-3 mb-6">
+        <div className="mb-6 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-5 text-right">
+          <p className="text-lg font-black text-white">السيستم تحت الصيانة دلوقتي</p>
+          <p className="mt-2 text-sm font-bold text-slate-200 leading-7">
+            هيرجع يشتغل يوم ٤ يناير إن شاء الله.<br />
+            لو محتاج حاجة: <a href="tel:01278885772" dir="ltr" className="text-orange-300 font-black">01278885772</a>
+          </p>
+          <a
+            href="https://wa.me/201558625259"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-4 flex items-center justify-center gap-2 rounded-xl bg-green-600 px-4 py-3 text-sm font-black text-white"
+          >
+            واتساب 01558625259
+          </a>
+        </div>
+
+        <div className="technician-role-switcher hidden gap-3 mb-6">
           <button
             type="button"
             onClick={() => setRole('admin')}
@@ -183,7 +199,7 @@ export default function Login() {
           </button>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-5">
+        <form onSubmit={handleLogin} className="space-y-5 hidden">
           <div>
             <label className="block text-sm text-slate-400 mb-2 flex items-center gap-2">
               <User className="w-4 h-4" /> اسم المستخدم
