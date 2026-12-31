@@ -54,6 +54,7 @@
     .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
     .then(function(rows){
       var tech=rows&&rows[0]&&rows[0].tech;
+      try{ if(tech) window.MGPush&&MGPush.identify("tech:"+String(tech).replace(/[^a-zA-Z0-9._:@-]/g,"_"),{role:"tech",tech_name:tech}); }catch(e){}
       if(!tech){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
       return Promise.all([
         fetch(SB_URL+"/rest/v1/orders_offline?select=id,no,name,phone,device,brand,problem,area,date,status,token&tech=eq."+encodeURIComponent(tech)+"&order=date.desc",{headers:h()}).then(function(r){ if(!r.ok) throw r.status; return r.json(); }),
@@ -81,5 +82,159 @@
     .catch(function(){ app.innerHTML='<div class="err">مش قادر أحمّل الأوردرات — جرّب تاني لما النت يرجع</div>'; });
 })();
 </script>
+<!-- MG push gate (temporary system) -->
+<div id="mgPushGate">
+  <div class="mgpg-in">
+    <div class="mgpg-bell">🔔</div>
+    <h2>فعّل الإشعارات الأول</h2>
+    <p>الإشعارات هي طريقة المكتب للوصول لك: أوردر جديد، تأكيد تصفية، وتحصيل. لازم تفعّلها قبل ما تكمّل شغلك على الصفحة.</p>
+    <button id="mgPushBtn" type="button">فعّل الإشعارات</button>
+    <div id="mgPushDenied">
+      <div class="mgpg-warn">⚠️ الإشعارات مقفولة من إعدادات الجهاز — افتحها بالخطوات دي وبعدين اضغط «فعّلت — حدّث».</div>
+      <div class="mgpg-ios">
+        <div class="mgpg-h">🍏 آيفون (سفاري) — مهم</div>
+        <div>الويب بوش على الآيفون مش بيشتغل غير لما الصفحة تكون متضافة على الشاشة الرئيسية:</div>
+        <ol>
+          <li>اضغط زر المشاركة في سفاري (المربع اللي فيه سهم لفوق).</li>
+          <li>اختار «إضافة إلى الشاشة الرئيسية» / Add to Home Screen.</li>
+          <li>اقفل سفاري وافتح الموقع من الأيقونة الجديدة على الشاشة.</li>
+          <li>من إعدادات الموبايل ← الإشعارات ← اختار اسم الموقع ← فعّل «السماح بالإشعارات».</li>
+          <li>ارجع للصفحة واضغط «فعّلت — حدّث».</li>
+        </ol>
+      </div>
+      <div class="mgpg-h">📱 أندرويد (كروم)</div>
+      <ol>
+        <li>اضغط على علامة القفل 🔒 أو أيقونة الإعدادات جنب عنوان الموقع.</li>
+        <li>اختار «الأذونات» / Permissions.</li>
+        <li>فعّل «الإشعارات» وخليها «السماح» / Allow.</li>
+        <li>ارجع للصفحة واضغط «فعّلت — حدّث».</li>
+      </ol>
+      <button id="mgPushRetry" type="button">فعّلت — حدّث</button>
+      <div id="mgPushFallback">
+        <div class="mgpg-h">لسه مش شغالة عندك؟</div>
+        <a href="#" id="mgPushSkip">متابعة بدون إشعارات (مش هيوصلك تنبيه — هتحتاج تفتح الصفحة بنفسك)</a>
+      </div>
+    </div>
+    <div id="mgPushState"></div>
+  </div>
+</div>
+<style>
+  #mgPushGate{position:fixed;inset:0;z-index:2147483000;background:#12303f;color:#fff;display:block;overflow:auto;padding:26px 18px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+  #mgPushGate .mgpg-in{max-width:560px;margin:6vh auto 40px}
+  #mgPushGate .mgpg-bell{font-size:46px;line-height:1}
+  #mgPushGate h2{margin:10px 0 8px;font-size:21px;font-weight:900}
+  #mgPushGate p{margin:0 0 16px;font-size:14px;line-height:1.7;color:#cfe0ea}
+  #mgPushBtn{width:100%;padding:16px;border:0;border-radius:14px;background:#f47832;color:#fff;font-weight:900;font-size:17px;font-family:inherit}
+  #mgPushDenied{display:none;text-align:right;font-size:13.5px;line-height:1.8}
+  #mgPushDenied .mgpg-warn{background:#7f1d1d;border:1px solid #b91c1c;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-weight:800}
+  #mgPushDenied .mgpg-ios{background:#0b2230;border:1px solid #1e4457;border-radius:14px;padding:12px 14px;margin:0 0 12px}
+  #mgPushDenied .mgpg-h{font-weight:900;margin:10px 0 4px;color:#ffd9a8;font-size:14px}
+  #mgPushDenied ol{margin:0 0 6px;padding-inline-start:20px}
+  #mgPushRetry{width:100%;padding:15px;margin-top:14px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:900;font-size:16px;font-family:inherit}
+  #mgPushFallback{display:none;margin-top:16px;text-align:center;border-top:1px solid #1e4457;padding-top:12px}
+  #mgPushFallback .mgpg-h{color:#8fb0c2}
+  #mgPushSkip{display:inline-block;margin-top:6px;color:#8fb0c2;font-size:12.5px;text-decoration:underline}
+  #mgPushState{margin:12px 0;font-size:13px;color:#ffd9a8;font-weight:800;min-height:18px}
+</style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.MGPush=(function(){
+  "use strict";
+  var APP_ID="9abc8506-3935-44a8-b044-3117e77d26dc";
+  var SAFARI_ID="web.onesignal.auto.064c3983-500e-473d-8884-6338c0317c24";
+  var gate=document.getElementById("mgPushGate");
+  var btn=document.getElementById("mgPushBtn");
+  var denied=document.getElementById("mgPushDenied");
+  var fallback=document.getElementById("mgPushFallback");
+  var retry=document.getElementById("mgPushRetry");
+  var state=document.getElementById("mgPushState");
+  var skip=document.getElementById("mgPushSkip");
+  var identity=null, tags={}, inited=false;
+
+  function hide(){ if(gate) gate.style.display="none"; }
+  function show(){ if(gate) gate.style.display="block"; }
+  function permDenied(){
+    try{
+      if(typeof Notification==="undefined"||!("serviceWorker" in navigator)) return true;
+      return Notification.permission==="denied";
+    }catch(e){ return true; }
+  }
+  function showDenied(){
+    if(denied) denied.style.display="block";
+    if(fallback) fallback.style.display="block";
+    if(btn) btn.style.display="none";
+    if(state) state.textContent="";
+  }
+
+  function check(){
+    var OS=window.OneSignal;
+    if(!OS||!OS.User||!OS.User.PushSubscription){ if(permDenied()) showDenied(); return; }
+    Promise.resolve(OS.User.PushSubscription.optedIn).then(function(on){
+      if(on){ hide(); return; }
+      show();
+      if(permDenied()) showDenied();
+      else if(btn) btn.style.display="block";
+    }).catch(function(){});
+  }
+
+  function identify(){
+    var OS=window.OneSignal;
+    if(!OS||!inited) return;
+    try{ if(identity&&typeof OS.login==="function") OS.login(identity); }catch(e){}
+    try{ if(Object.keys(tags).length&&OS.User&&OS.User.addTags) OS.User.addTags(tags); }catch(e){}
+  }
+
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  window.OneSignalDeferred.push(async function(OS){
+    try{
+      await OS.init({
+        appId:APP_ID,
+        safari_web_id:SAFARI_ID,
+        autoResubscribe:true,
+        notifyButton:{enable:false},
+        allowLocalhostAsSecureOrigin:true,
+        serviceWorkerPath:"OneSignalSDKWorker.js",
+        serviceWorkerParam:{scope:"/"},
+        promptOptions:{slidedown:{enabled:false},native:{enabled:false}},
+        welcomeNotification:{disable:true}
+      });
+    }catch(e){}
+    inited=true;
+    identify();
+    check();
+    setInterval(check,4000);
+  });
+
+  if(btn) btn.addEventListener("click",function(){
+    var OS=window.OneSignal;
+    if(!OS){ if(state) state.textContent="الإشعارات لسه بتحمّل — استنى ثانيتين وجرّب تاني."; return; }
+    if(state) state.textContent="بنطلب السماح من المتصفح…";
+    Promise.resolve(OS.Notifications&&OS.Notifications.requestPermission?OS.Notifications.requestPermission():false)
+      .then(function(granted){
+        if(granted&&OS.User&&OS.User.PushSubscription&&OS.User.PushSubscription.optIn) return OS.User.PushSubscription.optIn();
+        return null;
+      })
+      .then(function(){ setTimeout(function(){ if(permDenied()) showDenied(); else if(state) state.textContent=""; identify(); check(); },900); })
+      .catch(function(){ if(state) state.textContent="حصلت مشكلة — جرّب تاني."; });
+  });
+
+  if(retry) retry.addEventListener("click",function(){ location.reload(); });
+  if(skip) skip.addEventListener("click",function(e){ e.preventDefault(); hide(); });
+
+  setTimeout(function(){ if(!inited&&state&&!state.textContent) state.textContent="الإشعارات مش محمّلة — اتأكد من النت واعمل تحديث."; },12000);
+
+  return {
+    identify:function(id,t){ identity=id||null; tags=t||{}; identify(); },
+    notify:function(payload){
+      try{
+        return fetch("/api/push-offline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+          .then(function(r){ return r.ok; }).catch(function(){ return false; });
+      }catch(e){ return Promise.resolve(false); }
+    },
+    check:check
+  };
+})();
+</script>
+
 </body>
 </html>
