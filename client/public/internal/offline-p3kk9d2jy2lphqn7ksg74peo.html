@@ -11,10 +11,12 @@
   :root{--or:#f47832;--or2:#e06a26;--ink:#12303f;--ink2:#37556a;--bg:#f4f6f8;--line:#dfe5ea;--ok:#15803d;--bad:#b91c1c;--warn:#92400e}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6}
-  header{background:var(--ink);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20}
+  header{background:var(--ink);color:#fff;padding:9px 14px;position:sticky;top:0;z-index:20}
+  header h1{font-size:15px}
+  header .sub{font-size:11px;line-height:1.4}
   header h1{margin:0;font-size:16px;font-weight:800}
   header .sub{font-size:12px;color:#b9cbd7;margin-top:2px}
-  nav{display:flex;gap:6px;padding:10px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:58px;z-index:19;overflow:auto}
+  nav{display:flex;gap:6px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch}
   nav button{flex:1;min-width:82px;padding:10px 8px;border:1px solid var(--line);background:#fff;border-radius:12px;font-weight:800;font-size:13px;color:var(--ink2)}
   nav button.on{background:var(--or);border-color:var(--or);color:#fff}
   main{padding:12px 12px 90px;max-width:760px;margin:0 auto}
@@ -126,13 +128,14 @@
       <div class="tot"><span>نصيب الشركة</span><b id="o-companyShare">0.00</b></div>
       <button class="btn" id="saveOrder">حفظ الأوردر</button>
     </div>
-    <div class="card" id="techFilterCard" style="position:sticky;top:62px;z-index:6;box-shadow:0 6px 14px rgba(18,48,63,.10)">
-      <h2 style="margin-bottom:6px">فلتر الفني</h2>
-      <div class="row">
-        <div><label>الفني</label><select id="f-tech"></select></div>
-        <div><label>&nbsp;</label><button class="btn ghost" id="f-clear" style="margin-top:0">إلغاء الفلتر</button></div>
+    <div id="techFilterBar" style="position:sticky;top:0;z-index:8;background:var(--bg);padding:6px 0;margin:0 0 4px">
+      <div style="display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px;box-shadow:0 4px 12px rgba(18,48,63,.08)">
+        <select id="f-tech" style="flex:1;min-width:0;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit;font-weight:800"></select>
+        <button class="btn ghost" id="f-clear" style="margin:0;padding:8px 10px;white-space:nowrap">إلغاء الفلتر</button>
       </div>
-      <div id="f-summary" style="font-size:12.5px;color:var(--ink2);margin:8px 0 6px;font-weight:800"></div>
+      <div id="f-summary" style="font-size:12px;color:var(--ink2);margin:4px 2px 0;font-weight:800"></div>
+    </div>
+    <div class="card" id="techFilterCard">
       <div id="f-list"></div>
     </div>
 
