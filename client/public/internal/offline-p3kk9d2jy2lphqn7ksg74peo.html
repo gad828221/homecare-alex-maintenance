@@ -126,6 +126,16 @@
       <div class="tot"><span>نصيب الشركة</span><b id="o-companyShare">0.00</b></div>
       <button class="btn" id="saveOrder">حفظ الأوردر</button>
     </div>
+    <div class="card" id="techFilterCard" style="position:sticky;top:0;z-index:6;box-shadow:0 6px 14px rgba(18,48,63,.10)">
+      <h2 style="margin-bottom:6px">فلتر الفني</h2>
+      <div class="row">
+        <div><label>الفني</label><select id="f-tech"></select></div>
+        <div><label>&nbsp;</label><button class="btn ghost" id="f-clear" style="margin-top:0">إلغاء الفلتر</button></div>
+      </div>
+      <div id="f-summary" style="font-size:12.5px;color:var(--ink2);margin:8px 0 6px;font-weight:800"></div>
+      <div id="f-list"></div>
+    </div>
+
     <div class="card">
       <h2>أوردرات النهاردة</h2>
       <div id="ordersToday"></div>
@@ -447,6 +457,8 @@
   });
 
   // cash
+  el("f-tech").addEventListener("change",function(){ db.filterTech=this.value; save(); renderFilter(); });
+  el("f-clear").addEventListener("click",function(){ db.filterTech="__all"; save(); renderFilter(); });
   el("addTechBtn").addEventListener("click",function(){
     var name=el("t-name").value.trim(), phone=el("t-phone").value.trim();
     if(!name||!phone){alert("اسم الفني والتليفون مطلوبين");return;}
@@ -560,7 +572,7 @@
     return b;
   }
 
-  function cardHtml(o){
+  function cardHtml(o,compact){
     var ph=techPhone(o.tech);
     var statusOpts=["pending","in-progress","deferred","cancelled","completed"].map(function(k){
       return '<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+statusLabel(k)+'</option>';}).join("");
@@ -581,24 +593,51 @@
       '</div>'+
       '<div class="acts">'+
         '<button class="btn sm ghost" data-print="'+o.id+'">فاتورة/ضمان</button>'+
-        '<button class="btn sm ghost" data-toggle="'+o.id+'">تصفية</button>'+
+        (compact?'':'<button class="btn sm ghost" data-toggle="'+o.id+'">تصفية</button>')+
         (ph?'<a class="btn sm" style="background:#25D366;text-decoration:none" href="'+waLink(o)+'" target="_blank" rel="noopener">واتساب للفني</a>':'')+
-        '<label class="btn sm ghost" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-paid="'+o.id+'"'+(o.paid?' checked':'')+' style="width:auto"> محصّل</label>'+
+        (compact?'':'<label class="btn sm ghost" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-paid="'+o.id+'"'+(o.paid?' checked':'')+' style="width:auto"> محصّل</label>')+
       '</div>'+
-      '<div class="acts"><select data-status="'+o.id+'" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit">'+statusOpts+'</select></div>'+
+      (compact?'':'<div class="acts"><select data-status="'+o.id+'" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit">'+statusOpts+'</select></div>')+
       '<div class="acts">'+
         '<select data-transfer="'+o.id+'" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit"><option value="">تحويل لفني آخر…</option>'+TECHS.map(function(t){return '<option value="'+esc(t.n)+'">'+esc(t.n)+'</option>';}).join("")+'</select>'+
         '<button class="btn sm" data-dotransfer="'+o.id+'" style="background:#0f766e">تحويل</button>'+
         (ROLE==="owner"?'<button class="btn sm" data-del="'+o.id+'" style="background:#b91c1c">مسح الأوردر</button>':'')+
       '</div>'+
-      '<div id="sb-'+o.id+'" class="hide" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">'+
+      (compact?'':'<div id="sb-'+o.id+'" class="hide" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">'+
         '<div class="row"><div><label>المبلغ الإجمالي</label><input id="sa-'+o.id+'" inputmode="decimal" value="'+o.amount+'"></div>'+
         '<div><label>نصيب الفني %</label><input id="sp-'+o.id+'" inputmode="decimal" value="'+o.pct+'"></div></div>'+
         '<div class="row"><div><label>قطع الغيار</label><input id="sparts-'+o.id+'" inputmode="decimal" value="'+(o.parts||0)+'"></div>'+
         '<div><label>المواصلات</label><input id="strans-'+o.id+'" inputmode="decimal" value="'+(o.transport||0)+'"></div></div>'+
         '<div><label>الضمان</label><select id="sw-'+o.id+'"><option value="6"'+(String(o.warranty||6)==="6"?" selected":"")+'>6 أشهر</option><option value="12"'+(String(o.warranty)==="12"?" selected":"")+'>سنة</option><option value="0"'+(String(o.warranty)==="0"?" selected":"")+'>بدون ضمان</option></select></div>'+
         '<button class="btn" data-settle="'+o.id+'">حفظ التصفية وتسجيل أرباح الشركة</button>'+
-      '</div></div>';
+      '</div>')+'</div>';
+  }
+
+  function openOrders(){
+    return db.orders.filter(function(o){
+      return !o.deleted && o.status!=="completed" && o.status!=="cancelled";
+    });
+  }
+
+  function renderFilter(){
+    var sel=el("f-tech"); if(!sel) return;
+    var open=openOrders();
+    var counts={};
+    open.forEach(function(o){ var k=o.tech||"__none"; counts[k]=(counts[k]||0)+1; });
+    var cur=db.filterTech||"__all";
+    var names=TECHS.map(function(t){return t.n;});
+    Object.keys(counts).forEach(function(k){ if(k!=="__none"&&names.indexOf(k)===-1) names.push(k); });
+    sel.innerHTML='<option value="__all">كل الفنيين ('+open.length+')</option>'+
+      '<option value="__none">بدون فني ('+(counts["__none"]||0)+')</option>'+
+      names.map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+' ('+(counts[n]||0)+')</option>'; }).join("");
+    if(cur!=="__all"&&cur!=="__none"&&names.indexOf(cur)===-1) cur="__all";
+    sel.value=cur;
+    var list=open.filter(function(o){ return cur==="__all" ? true : (cur==="__none" ? !o.tech : o.tech===cur); });
+    var box=el("f-list");
+    if(!box) return;
+    box.innerHTML=list.length ? list.slice().reverse().map(function(o){return cardHtml(o,true);}).join("") : '<div class="empty">مفيش أوردرات مفتوحة للاختيار ده</div>';
+    if(list.length) bindCards(box);
+    el("f-summary").textContent=(cur==="__all"?"كل الفنيين":(cur==="__none"?"بدون فني":cur))+" — "+list.length+" أوردر مفتوح معروض";
   }
 
   function renderOrders(){
@@ -833,7 +872,7 @@
   }
 
   function renderAll(){
-    orderShares();renderOrders();renderImported();renderCash();renderSettle();renderTechs();
+    orderShares();renderOrders();renderImported();renderCash();renderSettle();renderTechs();renderFilter();
     var t=el("lastSave"); if(db.ts) t.textContent=new Date(db.ts).toLocaleString("en-GB");
   }
 
