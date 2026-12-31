@@ -8,6 +8,7 @@ import {
   Facebook
 } from "lucide-react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const BookingForm = lazy(() => import("@/components/BookingForm"));
 
@@ -633,11 +634,18 @@ export default function Home() {
                   <span className="text-sm lg:text-base font-black">{faq.q}</span>
                   <ChevronDown className={`w-5 h-5 text-[#e06a26] shrink-0 transition-transform duration-300 ${activeFaq === index ? "rotate-180" : ""}`} aria-hidden="true" />
                 </button>
-                {activeFaq === index && (
-                  <div className="px-5 lg:px-6 pb-5 text-[13px] text-[#6b7e8c] font-bold leading-7 animate-in fade-in duration-200">
-                    {faq.a}
-                  </div>
-                )}
+                <AnimatePresence>
+                  {activeFaq === index && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      className="px-5 lg:px-6 pb-5 text-[13px] text-[#6b7e8c] font-bold leading-7"
+                    >
+                      {faq.a}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             ))}
           </div>
