@@ -232,6 +232,20 @@
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
   function el(id){return document.getElementById(id);}
   function techByName(n){for(var i=0;i<TECHS.length;i++){if(TECHS[i].n===n)return TECHS[i];}return null;}
+  function normPhone(p){
+    var d=String(p||"").replace(/\D/g,"");
+    if(!d) return "";
+    if(d.indexOf("00")===0) d=d.slice(2);
+    if(d.indexOf("20")===0) return d;
+    if(d.charAt(0)==="0") return "20"+d.slice(1);
+    if(d.length===10) return "20"+d;
+    return d;
+  }
+  function custWa(o){
+    var n=normPhone(o.phone); if(!n) return "";
+    var msg="أهلاً "+o.name+"، بخصوص أوردر "+(o.device||"جهازك")+" — Maintenance Guide.";
+    return "https://wa.me/"+n+"?text="+encodeURIComponent(msg);
+  }
   function techPhone(n){var t=techByName(n);return t?t.p:"";}
   function sbHeaders(extra){
     var h={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};
@@ -502,6 +516,13 @@
       '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
       (o.cancelReason?'<div class="m" style="color:#b91c1c">سبب الإلغاء: '+esc(o.cancelReason)+'</div>':'')+
       (o.techSettled?'<div class="m" style="color:#166534">الفني بعت تصفية: '+money(o.amount)+' ج'+(o.techNote?' — '+esc(o.techNote):'')+'</div>':'')+
+      '<div class="acts" style="margin-top:10px">'+
+        (normPhone(o.phone)
+          ? '<a class="btn sm" style="background:#0f766e;text-decoration:none" href="tel:'+esc(o.phone)+'">اتصل بالعميل</a>'+
+            '<a class="btn sm" style="background:#16a34a;text-decoration:none" href="'+custWa(o)+'" target="_blank" rel="noopener">واتساب العميل</a>'
+          : '<span class="btn sm ghost" style="opacity:.5;cursor:not-allowed">اتصل بالعميل</span>'+
+            '<span class="btn sm ghost" style="opacity:.5;cursor:not-allowed">واتساب العميل</span>')+
+      '</div>'+
       '<div class="acts">'+
         '<button class="btn sm ghost" data-print="'+o.id+'">فاتورة/ضمان</button>'+
         '<button class="btn sm ghost" data-toggle="'+o.id+'">تصفية</button>'+
