@@ -152,6 +152,8 @@ export default function Footer() {
             <div className="flex flex-wrap justify-center gap-x-6 gap-y-2">
               <a href="/refrigerator-service" className="hover:text-orange-400 underline underline-offset-4">صيانة الثلاجات</a>
               <a href="/washing-machine-service" className="hover:text-orange-400 underline underline-offset-4">صيانة الغسالات</a>
+              <a href="/air-conditioner-service" className="hover:text-orange-400 underline underline-offset-4">صيانة تكييفات الإسكندرية</a>
+              <a href="/stove-service" className="hover:text-orange-400 underline underline-offset-4">صيانة بوتاجازات وأفران الإسكندرية</a>
             </div>
           </nav>
           <nav aria-label="أدلة مفيدة" className="text-center text-sm text-gray-300 mb-8">
