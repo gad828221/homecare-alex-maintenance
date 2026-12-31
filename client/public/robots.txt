@@ -12,6 +12,7 @@ Disallow: /feedback
 Disallow: /track/
 Disallow: /internal
 Disallow: /t/
+Disallow: /tech/
 
 # Sitemap location
 Sitemap: https://www.maintenanceguide.life/sitemap.xml
