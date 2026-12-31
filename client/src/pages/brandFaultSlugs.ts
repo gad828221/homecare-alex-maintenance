@@ -6,4 +6,8 @@ export const brandFaultSlugs = [
   'refrigerator-toshiba-stopped',
   'refrigerator-samsung-not-cooling',
   'refrigerator-ideal-stopped',
+  'refrigerator-unionaire-stopped',
+  'refrigerator-lg-stopped',
+  'refrigerator-samsung-stopped',
+  'refrigerator-toshiba-icing',
 ] as const;
