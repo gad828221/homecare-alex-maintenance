@@ -910,12 +910,18 @@
         if(row){ ROLE=row.role||"guest"; STAFF_NAME=row.name||""; }
         var tag=el("roleTag");
         if(tag) tag.textContent = ROLE==="owner" ? " · الدور: المالك" : (ROLE==="manager" ? " · الدور: مدير المتابعة" : "");
+        try{
+          if(window.MGPush){
+            if(ROLE==="manager"){ MGPush.suppress(); }
+            else { MGPush.start(); MGPush.identify("staff:admin:mostafa",{role:"admin",user_name:"مصطفى جاد"}); }
+          }
+        }catch(e){}
         renderAll();
       })
       .catch(function(){});
   }
   checkStaff();
-  try{ window.MGPush&&MGPush.identify("staff:admin:mostafa",{role:"admin",user_name:"مصطفى جاد"}); }catch(e){}
+  if(!STAFF_TOKEN){ try{ window.MGPush&&MGPush.start(); window.MGPush&&MGPush.identify("staff:admin:mostafa",{role:"admin",user_name:"مصطفى جاد"}); }catch(e){} }
   pushPending();
   pull();
   window.addEventListener("online",function(){setSync("النت رجع — بيزامن…",true);pushPending();pull();});
@@ -958,7 +964,7 @@
   </div>
 </div>
 <style>
-  #mgPushGate{position:fixed;inset:0;z-index:2147483000;background:#12303f;color:#fff;display:block;overflow:auto;padding:26px 18px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+  #mgPushGate{position:fixed;inset:0;z-index:2147483000;background:#12303f;color:#fff;display:none;overflow:auto;padding:26px 18px;text-align:center;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
   #mgPushGate .mgpg-in{max-width:560px;margin:6vh auto 40px}
   #mgPushGate .mgpg-bell{font-size:46px;line-height:1}
   #mgPushGate h2{margin:10px 0 8px;font-size:21px;font-weight:900}
@@ -1023,8 +1029,13 @@ window.MGPush=(function(){
     try{ if(Object.keys(tags).length&&OS.User&&OS.User.addTags) OS.User.addTags(tags); }catch(e){}
   }
 
-  window.OneSignalDeferred=window.OneSignalDeferred||[];
-  window.OneSignalDeferred.push(async function(OS){
+  var started=false, suppressed=false;
+  function startPush(){
+    if(started||suppressed) return;
+    started=true;
+    show();
+    window.OneSignalDeferred=window.OneSignalDeferred||[];
+    window.OneSignalDeferred.push(async function(OS){
     try{
       await OS.init({
         appId:APP_ID,
@@ -1038,11 +1049,12 @@ window.MGPush=(function(){
         welcomeNotification:{disable:true}
       });
     }catch(e){}
-    inited=true;
-    identify();
-    check();
-    setInterval(check,4000);
-  });
+      inited=true;
+      identify();
+      check();
+      setInterval(check,4000);
+    });
+  }
 
   if(btn) btn.addEventListener("click",function(){
     var OS=window.OneSignal;
@@ -1063,6 +1075,8 @@ window.MGPush=(function(){
   setTimeout(function(){ if(!inited&&state&&!state.textContent) state.textContent="الإشعارات مش محمّلة — اتأكد من النت واعمل تحديث."; },12000);
 
   return {
+    start:startPush,
+    suppress:function(){ suppressed=true; hide(); },
     identify:function(id,t){ identity=id||null; tags=t||{}; identify(); },
     notify:function(payload){
       try{
