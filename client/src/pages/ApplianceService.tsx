@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BookingForm from "@/components/BookingForm";
 import { brandAppliancePages } from "./brandApplianceIndex";
+import { brandFaultPagesForAppliance } from "./brandFaultData";
 import { Button } from "@/components/ui/button";
 import { CheckCircle, ChevronDown, Clock, Phone, ShieldCheck, Wrench } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
@@ -466,6 +467,18 @@ export default function ApplianceService({ service }: { service: ApplianceServic
           <div className="container mx-auto px-4">
             <h2 id="related-services-heading" className="mb-8 text-center text-3xl font-black text-slate-900">خدمات ذات صلة</h2>
             <p className="mb-8 text-center text-lg font-bold leading-relaxed text-slate-600">للتعرف على مناطق الزيارة، راجع <a href="/service-areas" className="font-black text-orange-700 underline underline-offset-4 hover:text-orange-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600">مناطق خدمة الصيانة في الإسكندرية</a>.</p>
+            {brandFaultPagesForAppliance(service.slug).length > 0 && (
+              <div className="mx-auto mb-8 max-w-3xl rounded-3xl border border-slate-200 bg-slate-50 p-6 text-right">
+                <h3 className="mb-3 text-xl font-black text-slate-900">أعطال بالماركة</h3>
+                <ul className="space-y-2">
+                  {brandFaultPagesForAppliance(service.slug).map((faultPage) => (
+                    <li key={faultPage.slug} className="font-bold leading-relaxed text-slate-700">
+                      <a href={`/${faultPage.slug}`} className="font-black text-orange-700 underline underline-offset-4 hover:text-orange-800">{faultPage.appliance} {faultPage.brand} — {faultPage.faultLabel}</a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {service.slug === "refrigerator-service" && (
               <p className="mb-8 text-center text-lg font-bold leading-relaxed text-slate-600">قبل الاتصال بالفني، اقرأ <a href="/articles/fridge-not-cooling" className="font-black text-orange-700 underline underline-offset-4 hover:text-orange-800">دليل: التلاجة مش بتبرد كويس؟ الأسباب وإمتى تحتاج فني</a>.</p>
             )}

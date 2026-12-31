@@ -26,6 +26,7 @@ const PUBLIC_PATHS = new Set([
   '/refrigerator-service', '/washing-machine-service', '/air-conditioner-service',
   '/stove-service', '/water-heater-service', '/dishwasher-service', '/service-areas', '/montaza-service', '/sidi-bishr-service', '/north-coast-service', '/articles/washer-not-draining', '/articles/fridge-not-cooling', '/articles/fridge-water-leak', '/answers', '/fb', '/yt', '/tt', '/ig',
   ...brandApplianceSlugs.map((slug) => `/${slug}`),
+  ...brandFaultSlugs.map((slug) => `/${slug}`),
   ...areaPages.map((page) => `/${page.slug}`),
 ]);
 
@@ -65,10 +66,12 @@ const ArticleFridgeNotCooling = lazy(() => import("./pages/ArticleFridgeNotCooli
 const ArticleFridgeWaterLeak = lazy(() => import("./pages/ArticleFridgeWaterLeak"));
 const StaffRuntime = lazy(() => import("./components/StaffRuntime"));
 import { brandApplianceSlugs } from "./pages/brandApplianceSlugs";
+import { brandFaultSlugs } from "./pages/brandFaultSlugs";
 import { areaPages } from "./pages/areaPagesData";
 import { installWhatsAppSourceTagging } from "./utils/sourceLinks";
 const AreaPageRoute = lazy(() => import("./pages/AreaPageRoute"));
 const BrandApplianceRoute = lazy(() => import("./pages/BrandAppliancePage").then((m) => ({ default: m.BrandApplianceRoute })));
+const BrandFaultRoute = lazy(() => import("./pages/BrandFaultPage").then((m) => ({ default: m.BrandFaultRoute })));
 
 function LoadingFallback() {
   return (
@@ -119,6 +122,9 @@ function Router() {
         <Route path="/answers" component={Answers} />
         {brandApplianceSlugs.map((slug) => (
           <Route key={slug} path={`/${slug}`} component={BrandApplianceRoute} />
+        ))}
+        {brandFaultSlugs.map((slug) => (
+          <Route key={slug} path={`/${slug}`} component={BrandFaultRoute} />
         ))}
         {areaPages.map((page) => (
           <Route key={page.slug} path={`/${page.slug}`} component={AreaPageRoute} />
