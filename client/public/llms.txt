@@ -116,3 +116,7 @@ Service information by brand: [Samsung](https://www.maintenanceguide.life/samsun
 - [Toshiba refrigerator: stopped cooling or cut out](https://www.maintenanceguide.life/refrigerator-toshiba-stopped): relay, overload, board, refrigerant charge and the inverter sensors, before any judgement on the compressor.
 - [Samsung refrigerator: no cooling or weak cooling](https://www.maintenanceguide.life/refrigerator-samsung-not-cooling): sensor readings compared with an external thermometer, board, charge and compressor, in that order.
 - [Ideal refrigerator: stopped cooling](https://www.maintenanceguide.life/refrigerator-ideal-stopped): power, relay, overload, board and refrigerant charge before any judgement on the compressor.
+- [Unionaire refrigerator: stopped cooling or keeps cutting out](https://www.maintenanceguide.life/refrigerator-unionaire-stopped): relay, overload, board and refrigerant charge, in that order.
+- [LG refrigerator: stopped cooling or cut out](https://www.maintenanceguide.life/refrigerator-lg-stopped): relay, overload, board and charge, plus the screen error code, before any judgement on the compressor.
+- [Samsung refrigerator: stopped cooling](https://www.maintenanceguide.life/refrigerator-samsung-stopped): power, relay, overload, board and sensors against a real thermometer, then charge and compressor.
+- [Toshiba refrigerator: ice build-up or food freezing in the fridge compartment](https://www.maintenanceguide.life/refrigerator-toshiba-icing): door gasket, defrost system, thermostat and sensor, fan and air gate.
