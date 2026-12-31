@@ -55,10 +55,16 @@
     .then(function(rows){
       var tech=rows&&rows[0]&&rows[0].tech;
       if(!tech){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
-      return fetch(SB_URL+"/rest/v1/orders_offline?select=no,name,phone,device,brand,problem,area,date,status,token&tech=eq."+encodeURIComponent(tech)+"&order=date.desc",{headers:h()})
-        .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
-        .then(function(list){
-          var open=(list||[]).filter(function(o){return o.status!=="completed"&&o.status!=="cancelled";});
+      return Promise.all([
+        fetch(SB_URL+"/rest/v1/orders_offline?select=id,no,name,phone,device,brand,problem,area,date,status,token&tech=eq."+encodeURIComponent(tech)+"&order=date.desc",{headers:h()}).then(function(r){ if(!r.ok) throw r.status; return r.json(); }),
+        fetch(SB_URL+"/rest/v1/events_offline?select=order_id,kind,value,created_at&kind=eq.status&order=created_at.asc",{headers:h()}).then(function(r){ return r.ok?r.json():[]; })
+      ])
+        .then(function(res){
+          var list=res[0]||[], events=res[1]||[];
+          var live={};
+          events.forEach(function(e){ if(e.value&&e.value.status) live[e.order_id]=e.value.status; });
+          list.forEach(function(o){ if(live[o.id]) o.status=live[o.id]; });
+          var open=list.filter(function(o){return o.status!=="completed"&&o.status!=="cancelled";});
           var head='<div class="item" style="background:#12303f;color:#fff;border:0"><b>'+esc(tech)+'</b> — '+open.length+' أوردر مفتوح</div>';
           if(!open.length){ app.innerHTML=head+'<div class="empty">مفيش أوردرات مفتوحة عندك</div>'; return; }
           app.innerHTML=head+open.map(function(o){
