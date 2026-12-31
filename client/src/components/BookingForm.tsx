@@ -323,9 +323,10 @@ export default function BookingForm({ defaultService, title, description, faultO
           <div className="flex items-start gap-2 text-sm font-black">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <span>
+              <span className="block text-base">بنعمل صيانة في السيستم</span>
               {submitError === "ambiguous"
-                ? "مش متأكدين إن طلبك وصل. ابعتلنا على واتساب أو كلمنا وهنأكدلك ونحجزلك."
-                : "الحجز ما اتسجّلش دلوقتي. ابعتلنا على واتساب أو كلمنا وهنحجزلك على طول."}
+                ? "مش متأكدين إن طلبك وصل. كمّله معانا على 01278885772 أو واتساب وهنأكدلك ونحجزلك على طول."
+                : "الحجز ما اتسجّلش دلوقتي. كمّله معانا على 01278885772 أو واتساب وهنحجزلك على طول."}
             </span>
           </div>
           {fallbackActions}
@@ -644,8 +645,8 @@ export default function BookingForm({ defaultService, title, description, faultO
               <div className="mt-3 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3">
                 <p className="text-sm font-black text-amber-900">
                   {submitError === "ambiguous"
-                    ? "مش متأكدين إن طلبك وصل — كلمنا أو ابعتلنا واتساب وهنأكدلك."
-                    : "الحجز ما اتسجّلش — كمّل معانا على واتساب أو بالتليفون."}
+                    ? "مش متأكدين إن طلبك وصل — كمّله معانا على 01278885772 أو واتساب."
+                    : "الحجز ما اتسجّلش — كمّله معانا على 01278885772 أو واتساب."}
                 </p>
                 {fallbackActions}
               </div>
@@ -712,4 +713,4 @@ export default function BookingForm({ defaultService, title, description, faultO
       )}
     </div>
   );
-            }
+}
