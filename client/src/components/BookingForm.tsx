@@ -297,6 +297,7 @@ export default function BookingForm({ defaultService, title, description, faultO
   if (isServicePausedWindow()) {
     return (
       <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600 text-center">
+        <input type="hidden" name="service_maintenance" value="1" />
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100">
           <AlertCircle className="h-8 w-8 text-amber-700" />
         </div>
