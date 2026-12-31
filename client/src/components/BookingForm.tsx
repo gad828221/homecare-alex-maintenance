@@ -229,8 +229,10 @@ export default function BookingForm({ defaultService, title, description, faultO
         // PostgREST rejection has a code: الطلب اترفض صراحة ولم يُسجَّل. بدون code (شبكة/غير مؤكد): قد يكون وصل، لا نجزم بعدم التسجيل.
         if (isServicePausedWindow()) {
           setServicePaused(true);
+          openFallbackWhatsApp();
         } else {
           setSubmitError(insertError && (insertError as any).code ? "rejected" : "ambiguous");
+          openFallbackWhatsApp();
         }
       }
     } catch (err: any) {
@@ -238,6 +240,7 @@ export default function BookingForm({ defaultService, title, description, faultO
       void logBookingFailure('network');
       if (isServicePausedWindow()) setServicePaused(true);
       else setSubmitError("ambiguous");
+      openFallbackWhatsApp();
     } finally {
       setIsSubmitting(false);
     }
@@ -252,6 +255,22 @@ export default function BookingForm({ defaultService, title, description, faultO
     fallbackDevice ? `الجهاز: ${fallbackDevice}` : '',
     formData.address.trim() ? `العنوان: ${formData.address.trim()}` : '',
   ].filter(Boolean).join('\n'))}`;
+
+  // لو الحفظ فشل: بنفتح واتساب برسالة جاهزة فيها بيانات الزائر بدل ما الطلب يضيع.
+  const openFallbackWhatsApp = () => {
+    const lines = [
+      'أهلاً، محتاج أحجز صيانة (الموقع كان بيعمل صيانة في السيستم).',
+      formData.customer_name.trim() ? `الاسم: ${formData.customer_name.trim()}` : '',
+      formData.phone.trim() ? `التليفون: ${formData.phone.trim()}` : '',
+      fallbackDevice ? `الجهاز: ${fallbackDevice}` : '',
+      formData.brand.trim() ? `الماركة: ${formData.brand.trim()}` : '',
+      formData.problem_description.trim() ? `العطل: ${formData.problem_description.trim()}` : '',
+      formData.address.trim() ? `المنطقة/العنوان: ${formData.address.trim()}` : '',
+    ].filter(Boolean);
+    const href = `https://wa.me/201558625259?text=${encodeURIComponent(lines.join('\n'))}`;
+    const win = window.open(href, '_blank', 'noopener,noreferrer');
+    if (!win) window.location.href = href;
+  };
 
   // نفس الزرارين في مكانين: في بوكس الخطأ فوق، وتحت زرار التأكيد مباشرةً
   // (اللي واقف آخر الصفحة مايشوفش اللي فوق).
