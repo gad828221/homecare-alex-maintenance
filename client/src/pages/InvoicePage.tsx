@@ -10,6 +10,7 @@ import { supabase } from '../lib/supabaseClient';
 import ContractInvoicePublic from './ContractInvoicePublic';
 import ContractVisitPublic from './ContractVisitPublic';
 import InvoiceQr from '../components/InvoiceQr';
+import ServiceDownNotice from '../components/ServiceDownNotice';
 import { NO_WARRANTY_REASON_PRESETS, NO_WARRANTY_VALUE, WARRANTY_PRESETS, getWarrantyReason, parseWarrantyMonths, setWarrantyReasonMarker } from '../utils/warranty';
 
 // قطع الغيار: الخانة تختفي من فاتورة العميل لو القيمة فاضية أو صفر أو "لا توجد"
@@ -101,7 +102,7 @@ function InvoicePageNew() {
         }
       } catch (err) {
         console.error(err);
-        setError("حدث خطأ في الاتصال بقاعدة البيانات");
+        setError("service_down");
       } finally {
         setLoading(false);
       }
@@ -368,6 +369,7 @@ function InvoicePageNew() {
   const publicInvoiceUrl = publicToken ? window.location.href : '';
 
   if (loading) return <div className="p-8 text-center">جاري تحميل الفاتورة...</div>;
+  if (error === "service_down") return <ServiceDownNotice />;
   if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
   if (!invoice) return <div className="p-8 text-center">لا توجد بيانات</div>;
 
