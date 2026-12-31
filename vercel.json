@@ -350,6 +350,14 @@
   ],
   "rewrites": [
     {
+      "source": "/tech/:token.html",
+      "destination": "/tech/tech.html"
+    },
+    {
+      "source": "/tech/:token",
+      "destination": "/tech/tech.html"
+    },
+    {
       "source": "/t/:token.html",
       "destination": "/t/tech.html"
     },
