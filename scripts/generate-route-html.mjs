@@ -18,11 +18,6 @@ const sitemap = fs.readFileSync(path.join(dist, 'sitemap.xml'), 'utf8');
 const routes = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
 if (routes.length < 21 || new Set(routes).size !== routes.length) throw new Error('Unexpected public route list');
 fs.writeFileSync(path.join(dist, 'spa.html'), template);
-// Inline the entry stylesheet into each prerendered page so the first paint needs no
-// extra round trip. spa.html keeps the <link> because client-side navigation reuses it.
-const cssTagMatch = template.match(/<link[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/i);
-const inlineCss = cssTagMatch ? fs.readFileSync(path.join(dist, cssTagMatch[1]), 'utf8').replaceAll('</style', '<\\/style') : '';
-const inlineCssTag = cssTagMatch ? cssTagMatch[0] : '';
 const mime = { '.js': 'application/javascript', '.css': 'text/css', '.html': 'text/html', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
@@ -75,7 +70,6 @@ try {
     const maintenanceNotice = 'بنعمل صيانة في السيستم';
     if (!noFormRoutes.has(route) && !snapshot.root.includes('وبنقولك القطعة وتكلفتها قبل أي إصلاح') && !snapshot.root.includes(maintenanceNotice)) throw new Error(`Booking intro missing: ${route}`);
     let html = template;
-    if (inlineCssTag) html = html.replace(inlineCssTag, () => `<style data-mg-inline-css>${inlineCss}</style>`);
     html = html.replace(/<title[^>]*>[\s\S]*?<\/title>/i, `<title data-rh="true">${esc(snapshot.title)}</title>`);
     for (const meta of snapshot.metas) {
       const tag = `<meta ${meta.key}="${esc(meta.name)}" content="${esc(meta.content || '')}" />`;
