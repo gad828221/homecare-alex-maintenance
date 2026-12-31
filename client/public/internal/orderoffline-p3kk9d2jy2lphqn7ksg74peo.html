@@ -98,7 +98,7 @@
       <label>العطل</label><textarea id="o-problem"></textarea>
       <div class="row">
         <div><label>المنطقة</label><input id="o-area" autocomplete="off"></div>
-        <div><label>الفني</label><input id="o-tech" autocomplete="off" list="techList"><datalist id="techList"></datalist></div>
+        <div><label>الفني</label><select id="o-tech"><option value="">— اختار الفني —</option></select></div>
       </div>
       <div class="row">
         <div><label>المبلغ (جنيه)</label><input id="o-amount" inputmode="decimal" placeholder="0"></div>
@@ -186,6 +186,7 @@
   "use strict";
   var KEY="mg_offline_v1";
   var OPEN_DEFAULT=1694.99;
+  var TECHS=[{"n": "A.F", "p": "201005200672", "pct": 50}, {"n": "Eg", "p": "201288995876", "pct": 50}, {"n": "Es", "p": "201040566927", "pct": 50}, {"n": "Fahmy", "p": "201283068337", "pct": 50}, {"n": "Hamada", "p": "201278083609", "pct": 50}, {"n": "Haron2", "p": "201061428029", "pct": 50}, {"n": "Matrix", "p": "201210312362", "pct": 50}, {"n": "bebo", "p": "201018647131", "pct": 50}, {"n": "إسلام العمده", "p": "201055165043", "pct": 50}, {"n": "عمرو قدرى", "p": "201281541827", "pct": 50}, {"n": "م عمرو", "p": "201102282000", "pct": 50}, {"n": "مراون", "p": "201212756843", "pct": 50}, {"n": "مصطفى ابو سرحه", "p": "201096531463", "pct": 50}, {"n": "مصطفى جاد", "p": "", "pct": 50}, {"n": "منصور", "p": "201272875019", "pct": 50}, {"n": "هيثم", "p": "201008961947", "pct": 50}, {"n": "وائل", "p": "201141534373", "pct": 50}, {"n": "يوسف", "p": "201068344043", "pct": 50}];
   var db=load();
   function load(){
     try{
@@ -204,6 +205,16 @@
   function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
   function el(id){return document.getElementById(id);}
+  function techByName(n){for(var i=0;i<TECHS.length;i++){if(TECHS[i].n===n)return TECHS[i];}return null;}
+  function techPhone(n){var t=techByName(n);return t?t.p:"";}
+  function waLink(o){
+    var msg="أهلاً "+o.tech+"، أوردر جديد "+o.no+"\nالعميل: "+o.name+" · "+o.phone+
+      "\nالجهاز: "+o.device+(o.brand?" "+o.brand:"")+
+      "\nالعطل: "+(o.problem||"—")+
+      "\nالمنطقة: "+(o.area||"—")+
+      "\nالمبلغ: "+money(o.amount)+" ج";
+    return "https://wa.me/"+techPhone(o.tech)+"?text="+encodeURIComponent(msg);
+  }
 
   // tabs
   Array.prototype.forEach.call(document.querySelectorAll("nav button"),function(b){
@@ -348,7 +359,9 @@
         '<div class="m">'+esc(o.problem||"")+'</div>'+
         '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+'</div>'+
         '<div class="acts"><button class="btn sm ghost" data-print="'+o.id+'">فاتورة/ضمان</button>'+
-        '<button class="btn sm ghost" data-cash="'+o.id+'">قيد تحصيل</button></div></div>';
+        '<button class="btn sm ghost" data-cash="'+o.id+'">قيد تحصيل</button>'+
+        (techPhone(o.tech)?'<a class="btn sm" style="background:#25D366;text-decoration:none" href="'+waLink(o)+'" target="_blank" rel="noopener">واتساب للفني</a>':'')+
+        '</div></div>';
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll("[data-print]"),function(b){b.addEventListener("click",function(){printOrder(b.dataset.print);});});
     Array.prototype.forEach.call(box.querySelectorAll("[data-cash]"),function(b){b.addEventListener("click",function(){
@@ -413,6 +426,19 @@
   // init
   el("o-date").value=today();
   el("o-pct").value=db.techPct||50;
+  (function(){
+    var sel=el("o-tech");
+    TECHS.forEach(function(t){
+      var op=document.createElement("option");
+      op.value=t.n; op.textContent=t.n;
+      sel.appendChild(op);
+    });
+    sel.addEventListener("change",function(){
+      var t=techByName(sel.value);
+      if(t){el("o-pct").value=t.pct;}
+      orderShares();
+    });
+  })();
   renderAll();
 })();
 </script>
