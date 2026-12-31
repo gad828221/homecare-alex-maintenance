@@ -112,7 +112,7 @@ export default function Login() {
       }
     } catch (err) {
       console.error(err);
-      setError('❌ حدث خطأ في الاتصال بقاعدة البيانات');
+      setError('الخدمة تحت الصيانة دلوقتي — كلمنا على 01278885772 أو ابعت واتساب وهنوصلك على طول.');
     } finally {
       setLoading(false);
     }
