@@ -103,14 +103,8 @@ export default async function handler(req: RequestLike, res: ResponseLike) {
     return;
   }
 
-  const actor = typeof body.actor === 'string' ? body.actor : 'owner';
-  if (actor !== 'owner') {
-    const adminIndex = roles.indexOf('admin');
-    if (adminIndex !== -1) roles.splice(adminIndex, 1);
-  }
-
   if (roles.length === 0 && tags.length === 0) {
-    res.status(200).json({ success: true, skipped: 'no targets after actor filter', actor });
+    res.status(400).json({ error: 'a target role or tag is required' });
     return;
   }
 
