@@ -271,6 +271,26 @@
     return fetch(SB_URL+"/rest/v1/ledger_offline",{method:"POST",headers:sbHeaders({"Prefer":"return=minimal"}),
       body:JSON.stringify(cashToRow(c))}).then(function(r){return r.ok||r.status===409;});
   }
+  function pushEvent(orderId,no,kind,value){
+    var ev={id:"e"+Date.now()+Math.random().toString(36).slice(2,6),order_id:orderId,no:no||"",kind:kind,value:value};
+    return fetch(SB_URL+"/rest/v1/events_offline",{method:"POST",headers:sbHeaders({"Prefer":"return=minimal"}),
+      body:JSON.stringify(ev)}).then(function(r){return r.ok||r.status===409;});
+  }
+  function applyEvents(rows){
+    (rows||[]).forEach(function(e){
+      var v=e.value||{}, o=null;
+      for(var i=0;i<db.orders.length;i++){ if(db.orders[i].id===e.order_id){o=db.orders[i];break;} }
+      if(!o) return;
+      if(e.kind==="status"){ o.status=v.status||o.status; if(v.reason) o.cancelReason=v.reason; }
+      else if(e.kind==="settle"){
+        o.amount=Number(v.amount)||0; o.pct=Number(v.pct)||0;
+        o.techShare=Number(v.techShare)||0; o.companyShare=Number(v.companyShare)||0;
+        o.warranty=(v.warranty===0?0:Number(v.warranty)||6); o.settled=true; o.status="completed";
+      }
+      else if(e.kind==="paid"){ o.paid=!!v.paid; if(v.paid) o.paidAt=e.created_at; }
+    });
+  }
+
   function pushPending(){
     var jobs=[];
     db.orders.filter(function(o){return o.pending;}).forEach(function(o){
@@ -283,7 +303,8 @@
     setSync("بيزامن…",true);
     return Promise.all([
       fetch(SB_URL+"/rest/v1/orders_offline?select=*",{headers:sbHeaders()}).then(function(r){if(!r.ok)throw r.status;return r.json();}),
-      fetch(SB_URL+"/rest/v1/ledger_offline?select=*",{headers:sbHeaders()}).then(function(r){if(!r.ok)throw r.status;return r.json();})
+      fetch(SB_URL+"/rest/v1/ledger_offline?select=*",{headers:sbHeaders()}).then(function(r){if(!r.ok)throw r.status;return r.json();}),
+      fetch(SB_URL+"/rest/v1/events_offline?select=*&order=created_at.asc",{headers:sbHeaders()}).then(function(r){if(!r.ok)throw r.status;return r.json();})
     ]).then(function(res){
       var pendO=db.orders.filter(function(o){return o.pending;});
       var pendC=db.cash.filter(function(c){return c.pending;});
@@ -293,6 +314,7 @@
       if(opening) db.open=Number(opening.amount)||db.open;
       var cash=rows.filter(function(r){return r.type!=="opening";}).map(rowToCash).concat(pendC);
       db.orders=orders; db.cash=cash; db.seeded=true;
+      applyEvents(res[2]||[]);
       save(); renderAll();
       setSync("متزامن · "+new Date().toLocaleTimeString("en-GB"),true);
     }).catch(function(){setSync("بدون نت — شغال من الكاش",false);});
@@ -522,6 +544,8 @@
     var entry=db.cash[db.cash.length-1];
     if(entry&&entry.orderId===o.id){pushCash(entry).then(function(ok){if(!ok){entry.pending=true;save();}});}
     renderAll();
+    pushEvent(o.id,o.no,"settle",{amount:amt,pct:pct,techShare:tech,companyShare:comp,warranty:Number(w)}).then(function(ok){
+      if(!ok) setSync("التصفية محفوظة على الجهاز — هتتبعت لما النت يرجع",false);});
     alert("تمت التصفية: نصيب الشركة "+money(comp)+" اتسجل دخل في الخزنة");
   }
 
@@ -529,6 +553,8 @@
     var o=findOrder(id); if(!o) return;
     o.paid=!!on; if(on) o.paidAt=new Date().toISOString();
     save(); renderAll();
+    pushEvent(o.id,o.no,"paid",{paid:!!on}).then(function(ok){
+      if(!ok) setSync("علامة التحصيل محفوظة على الجهاز — هتتبعت لما النت يرجع",false);});
   }
 
   function setStatus(id,st){
@@ -540,6 +566,8 @@
     }
     o.status=st;
     save(); renderAll();
+    pushEvent(o.id,o.no,"status",{status:st,reason:o.cancelReason||null}).then(function(ok){
+      if(!ok) setSync("تغيير الحالة محفوظ على الجهاز — هيتبعت لما النت يرجع",false);});
   }
 
   function renderImported(){
