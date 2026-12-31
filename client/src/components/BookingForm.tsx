@@ -293,6 +293,37 @@ export default function BookingForm({ defaultService, title, description, faultO
     </div>
   );
 
+  // صيانة الخدمة: النموذج نفسه بيتشال من الموقع ومكانه زرارين اتصال وواتساب.
+  if (isServicePausedWindow()) {
+    return (
+      <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600 text-center">
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100">
+          <AlertCircle className="h-8 w-8 text-amber-700" />
+        </div>
+        <h3 className="text-2xl font-black text-slate-900">بنعمل صيانة في السيستم</h3>
+        <p className="mx-auto mt-3 max-w-md text-base font-bold leading-relaxed text-slate-600">
+          الحجز أونلاين متوقف مؤقتًا لحد يوم ٤ يناير إن شاء الله. كلمنا أو ابعتلنا واتساب وهنحجزلك على طول.
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <a
+            href="tel:01278885772"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 py-4 text-lg font-black text-white transition-colors hover:bg-orange-700"
+          >
+            <Phone className="h-5 w-5" /> اتصل بينا <span dir="ltr">01278885772</span>
+          </a>
+          <a
+            href={`https://wa.me/201558625259?text=${encodeURIComponent('أهلاً، محتاج أحجز صيانة.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-green-600 px-5 py-4 text-lg font-black text-white transition-colors hover:bg-green-700"
+          >
+            <MessageCircle className="h-5 w-5" /> واتساب <span dir="ltr">01558625259</span>
+          </a>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600" onFocusCapture={() => { void getSupabase(); }} onPointerDownCapture={() => { void getSupabase(); }}>
       {/* Honeypot field to trap bots */}
