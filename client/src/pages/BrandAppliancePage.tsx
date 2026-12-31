@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import BookingForm from "@/components/BookingForm";
 import { CheckCircle, ChevronDown, Clock, MapPin, Phone, ShieldCheck, Wrench } from "lucide-react";
 import { brandAppliancePages } from "./brandApplianceIndex";
+import { brandFaultPagesForBrand } from "./brandFaultData";
 import type { BrandApplianceData } from "./brandApplianceData";
 import { APPLIANCE_SAFETY } from "./applianceSafetyData";
 
@@ -140,6 +141,21 @@ export default function BrandAppliancePage({ page }: { page: BrandApplianceData 
             </div>
           </div>
         </section>
+
+        {brandFaultPagesForBrand(page.slug).length > 0 && (
+          <section className="bg-white py-14">
+            <div className="container mx-auto max-w-4xl px-4 text-right">
+              <h2 className="mb-4 text-2xl font-black text-slate-900">أعطال {page.brand} بالتفصيل</h2>
+              <ul className="space-y-3 text-lg font-bold leading-relaxed text-slate-700">
+                {brandFaultPagesForBrand(page.slug).map((faultPage) => (
+                  <li key={faultPage.slug}>
+                    <a href={`/${faultPage.slug}`} className="font-black text-orange-700 underline underline-offset-4">{faultPage.appliance} {faultPage.brand} — {faultPage.faultLabel}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
 
         <section className="bg-slate-50 py-14">
           <div className="container mx-auto max-w-4xl px-4 text-right">
