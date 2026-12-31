@@ -4,6 +4,7 @@ import jsPDF from "jspdf";
 import { openWhatsAppDirectly } from '../utils/whatsapp';
 import { authedHeaders } from '../lib/authedFetch';
 import { supabase } from '../lib/supabaseClient';
+import ServiceDownNotice from '../components/ServiceDownNotice';
 import { createPickupMarker, getPickupTypeLabel, parsePickupReceipt, stripPickupMarker, type PickupReceiptData, type PickupType } from '../utils/pickupReceipt';
 import { Download, Printer, Send, Copy, Check, MapPin, Phone, MessageCircle, Clock, ShieldCheck, User, Wrench, AlertCircle, Edit2, Save, X, ClipboardList, Camera, Package } from "lucide-react";
 
@@ -95,7 +96,7 @@ export default function PickupReceiptPage() {
         }
       } catch (err) {
         console.error(err);
-        setError("حدث خطأ في الاتصال بقاعدة البيانات");
+        setError("service_down");
       } finally {
         setLoading(false);
       }
@@ -311,6 +312,7 @@ export default function PickupReceiptPage() {
   };
 
   if (loading) return <div className="p-8 text-center">جاري تحميل الإيصال...</div>;
+  if (error === "service_down") return <ServiceDownNotice />;
   if (error) return <div className="p-8 text-center text-red-500">{error}</div>;
   if (!order) return <div className="p-8 text-center">لا توجد بيانات</div>;
 
