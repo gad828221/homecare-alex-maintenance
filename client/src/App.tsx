@@ -196,6 +196,17 @@ function FloatingButtons() {
       className={`fixed bottom-2 left-0 right-0 z-50 flex justify-center px-3 pointer-events-none transition-all duration-300 md:bottom-6 ${bookingInView ? 'translate-y-6 opacity-0' : 'translate-y-0 opacity-100'}`}
     >
       <div className={`flex w-full max-w-lg items-center gap-1.5 rounded-2xl border border-slate-200 bg-white/95 p-1.5 shadow-2xl backdrop-blur md:max-w-md ${bookingInView ? 'pointer-events-none' : 'pointer-events-auto'}`}>
+      {SERVICE_MAINTENANCE ? (
+        <a
+          href={WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-green-600 px-2 text-xs font-black text-white transition-colors hover:bg-green-700 sm:text-sm"
+          aria-label="احجز على واتساب"
+        >
+          <MessageCircle className="h-4 w-4" /> احجز على واتساب
+        </a>
+      ) : (
       <a
         href={bookingHref}
         onClick={(e) => {
@@ -210,6 +221,7 @@ function FloatingButtons() {
       >
         <Calendar className="h-4 w-4" /> احجز فني
       </a>
+      )}
       <a 
         href="tel:01278885772"
         className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-xl bg-blue-600 px-2 text-xs font-black text-white transition-colors hover:bg-blue-700 sm:text-sm"
@@ -230,6 +242,9 @@ function FloatingButtons() {
     </div>
   );
 }
+
+// نافذة صيانة الخدمة: النموذج مخفي والزرار بيحوّل على واتساب لحد رجوع الداتابيز.
+const SERVICE_MAINTENANCE = Date.now() >= Date.parse('2026-12-29T22:00:00Z') && Date.now() < Date.parse('2027-01-03T22:00:00Z');
 
 function AppContent() {
   const currentPath = window.location.pathname;
