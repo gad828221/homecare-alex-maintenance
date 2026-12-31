@@ -10,6 +10,8 @@ Disallow: /invoice
 Disallow: /pickup-receipt
 Disallow: /feedback
 Disallow: /track/
+Disallow: /internal
+Disallow: /t/
 
 # Sitemap location
 Sitemap: https://www.maintenanceguide.life/sitemap.xml
