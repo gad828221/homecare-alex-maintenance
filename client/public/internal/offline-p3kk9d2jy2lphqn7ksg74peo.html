@@ -128,6 +128,11 @@
   <section id="tab-cash">
     <div class="balance"><div><span>الرصيد الحالي</span><br><b id="bal">0.00</b></div><div style="text-align:left"><span>الافتتاحي</span><br><b id="openBal" style="font-size:16px">0.00</b></div></div>
     <div class="card">
+      <h2>توزيع الأرباح</h2>
+      <p style="font-size:12px;color:var(--ink2);margin:0 0 8px">نفس معادلة البرنامج: الأساس = أرباح الشركة المتراكمة من آخر توزيع، والنسبة ٢٥٪ لكل شريك.</p>
+      <button class="btn dark" id="distBtn">توزيع أرباح اليوم</button>
+    </div>
+    <div class="card">
       <h2>قيد جديد</h2>
       <div class="row">
         <div><label>النوع</label>
@@ -192,6 +197,8 @@
   var OPEN_DEFAULT=1694.99;
   var TECHS=[{"n": "A.F", "p": "201005200672", "pct": 50}, {"n": "Eg", "p": "201288995876", "pct": 50}, {"n": "Es", "p": "201040566927", "pct": 50}, {"n": "Fahmy", "p": "201283068337", "pct": 50}, {"n": "Hamada", "p": "201278083609", "pct": 50}, {"n": "Haron2", "p": "201061428029", "pct": 50}, {"n": "Matrix", "p": "201210312362", "pct": 50}, {"n": "bebo", "p": "201018647131", "pct": 50}, {"n": "إسلام العمده", "p": "201055165043", "pct": 50}, {"n": "عمرو قدرى", "p": "201281541827", "pct": 50}, {"n": "م عمرو", "p": "201102282000", "pct": 50}, {"n": "مراون", "p": "201212756843", "pct": 50}, {"n": "مصطفى ابو سرحه", "p": "201096531463", "pct": 50}, {"n": "مصطفى جاد", "p": "", "pct": 50}, {"n": "منصور", "p": "201272875019", "pct": 50}, {"n": "هيثم", "p": "201008961947", "pct": 50}, {"n": "وائل", "p": "201141534373", "pct": 50}, {"n": "يوسف", "p": "201068344043", "pct": 50}];
   var SEED=[{"no": "MG-1790930792731", "name": "ا/رضا شوقي", "phone": "01220303193", "area": "سموحة شارع متفرع من ذكي رجب  ٢٧٧", "device": "", "brand": "شارب", "problem": "سحب للسمكرة ورش", "tech": "Fahmy", "date": "2026-10-02", "amount": 0, "status": "pending", "source": "جوجل ادس"}, {"no": "MG-1794748532921", "name": "وليد احمد اسماعيل", "phone": "01200919727", "area": "العوائد خورشيد خلف الكنيسة", "device": "", "brand": "سامسونج", "problem": "عاملة صوت في الفريزر والماسورة عاملة تلج عند الماتور", "tech": "مصطفى جاد", "date": "2026-11-15", "amount": 200.0, "status": "inspected", "source": "جوجل ادس"}, {"no": "MG-1797079972805", "name": "جورج انطون", "phone": "01279123153", "area": "ناصيه ش اطلس من البحر فوق بنك فيصل ٦٩٨ طريق الجيس العصافره", "device": "", "brand": "أريستون", "problem": "الأعطال: الإشعال مش شغال / ريحة غاز", "tech": "Haron2", "date": "2026-12-12", "amount": 0, "status": "pending", "source": "جوجل ادس"}, {"no": "MG-1797264190696", "name": "سامي", "phone": "01141648330", "area": "الدور التالت — العنوان ناقص، بانتظار التفاصيل", "device": "", "brand": "", "problem": "باب العصارة محتاج يتغير — العميل فكّ الجزء اللي فوق وقال إن الباب الأول بتاع العصارة أكيد عايز يتغير. عدد ٢ غسالة أوتوماتيك.", "tech": "منصور", "date": "2026-12-14", "amount": 0, "status": "deferred", "source": "جوجل ادس"}, {"no": "MG-1797337836494", "name": "إبراهيم أحمد", "phone": "01555691167", "area": "سموحة، على الزراعي", "device": "", "brand": "أريستون", "problem": "بتعمل صوت جامد فى العصر والشطف", "tech": "منصور", "date": "2026-12-15", "amount": 0, "status": "deferred", "source": "جوجل ادس"}, {"no": "MG-1797687359174", "name": "شيرين محمد", "phone": "+20 12 27041412", "area": "قبل مدينة الحمام اما م قرية الريفير ك٥٩", "device": "", "brand": "زانوسي", "problem": "ديب فريزر التجميد ضعيف", "tech": "Fahmy", "date": "2026-12-19", "amount": 0, "status": "pending", "source": "جوجل ادس"}, {"no": "MG-1798012771412", "name": "Mohamad ayman", "phone": "01061186138", "area": "141 شارع بورسعيد الابراهيميه فوق توكيل بيكو للاجهزه الكهربائيه الدور الرابع شقه شمال الاسانسير امام مستشفي الرياده", "device": "", "brand": "سامسونج", "problem": "اللوحه التحكم لا تعمل", "tech": "Fahmy", "date": "2026-12-23", "amount": 0, "status": "pending", "source": "جوجل ادس"}, {"no": "MG-1798120109326", "name": "فاطمة محمد احمد", "phone": "01272987292", "area": "ميامي الجديدة شارع المدارس فوق حسام ماركت", "device": "", "brand": "بيكو", "problem": "فصلت", "tech": "Fahmy", "date": "2026-12-24", "amount": 0, "status": "pending", "source": "جوجل ادس"}, {"no": "MG-1798121421607", "name": "م/سوسن عبد المنعم", "phone": "01005080554", "area": "ميامي شارع ٤٥شارع السباعي عمارة الفتح رقم ١٦", "device": "", "brand": "زانوسي", "problem": "بتجيب ماية من الباب", "tech": "Fahmy", "date": "2026-12-24", "amount": 0, "status": "in-progress", "source": "جوجل ادس"}, {"no": "MG-1798140515848", "name": "وليد حبيبة", "phone": "+20 12 02942971", "area": "شارع النبوي المهندس ٣٠ الجديد أبراج منتزه اليجانس", "device": "", "brand": "كريازي", "problem": "بيهبب وصيانة شفاط يونيفرسال", "tech": "Es", "date": "2026-12-24", "amount": 0, "status": "deferred", "source": "جوجل ادس"}, {"no": "MG-1798215580408", "name": "محمد عبدالفتاح", "phone": "01020426123", "area": "العوايد، الباكتوشي، شارع السوق، عند صيدلية دكتور إسلام عبد ربه", "device": "", "brand": "توشيبا", "problem": "حوض الغسيل بينزل مياه وتخبط", "tech": "Fahmy", "date": "2026-12-25", "amount": 0, "status": "pending", "source": "أخرى"}, {"no": "MG-1798297945921", "name": "حسين مشرف", "phone": "01003301703", "area": "26 ش مرتضى باشا", "device": "", "brand": "LG", "problem": "", "tech": "مصطفى جاد", "date": "2026-12-26", "amount": 0, "status": "pending", "source": "جوجل ادس"}, {"no": "MG-1798307871950", "name": "طارق", "phone": "+20 15 51414369", "area": "المحروسة محل سكوري برادايس", "device": "", "brand": "", "problem": "فصل تبريد", "tech": "Haron2", "date": "2026-12-26", "amount": 0, "status": "pending", "source": "غير معروف"}, {"no": "MG-1798345081741", "name": "اسلام عادل", "phone": "01102565196", "area": "32 تعاونيات سموحه الدور الثالث شقه 32", "device": "", "brand": "شارب", "problem": "مش بيسخن", "tech": "مصطفى جاد", "date": "2026-12-27", "amount": 0, "status": "pending", "source": "جوجل ادس"}, {"no": "MG-1798380069173", "name": "محمد احمد", "phone": "01281116954", "area": "ابو يوسف خلف فتح الله", "device": "", "brand": "ايديال ١٦", "problem": "بدون تبريد تحت", "tech": "Fahmy", "date": "2026-12-27", "amount": 0, "status": "pending", "source": "غير معروف"}, {"no": "MG-1798380822114", "name": "اسلام سعد", "phone": "01132307495", "area": "العجمي شارع بنزيمة السلام", "device": "", "brand": "الاهرام ٥٠×٥٠", "problem": "زجاج الفرن", "tech": "Es", "date": "2026-12-27", "amount": 0, "status": "pending", "source": "غير معروف"}, {"no": "MG-1798413974203", "name": "اسلام عادل", "phone": "01102565196", "area": "شارع الإقبال لو ران السرايا بلازا الدور الاول شقه 12", "device": "", "brand": "سيمنز", "problem": "مشكله فى البرامج", "tech": "منصور", "date": "2026-12-28", "amount": 0, "status": "pending", "source": "عميل قديم"}, {"no": "MG-1798463915071", "name": "ا/امجد خالد", "phone": "01021316189", "area": "محرم بك شارع المحكمة", "device": "", "brand": "", "problem": "شحن", "tech": "إسلام العمده", "date": "2026-12-28", "amount": 0, "status": "pending", "source": "غير معروف"}, {"no": "MG-1798464622510", "name": "ا/عبد الله فهمي", "phone": "01004721993", "area": "ميامي قدام نادي السيارات على قمه الشارع مطعم جاد تلني عماره على ايدك الشمال", "device": "", "brand": "ناشيونال", "problem": "شيك اب", "tech": "مصطفى جاد", "date": "2026-12-28", "amount": 0, "status": "pending", "source": "غير معروف"}, {"no": "MG-1798631776628", "name": "شعبان عبد العال", "phone": "01274972551", "area": "الجزيرة الخضراء عند الانوار المحمدية", "device": "", "brand": "توشيبا", "problem": "غاز فاصل", "tech": "Es", "date": "2026-12-30", "amount": 0, "status": "pending", "source": "غير معروف"}, {"no": "MG-1798636846772", "name": "ا/احمد حسني", "phone": "01274148819", "area": "بوابة ٨عند صيدلية فضة", "device": "", "brand": "يونيفرسال ٦لتر", "problem": "هب وفصل", "tech": "Es", "date": "2026-12-30", "amount": 0, "status": "pending", "source": "غير معروف"}, {"no": "MG-1798646436230", "name": "ا محمد", "phone": "01001527448", "area": "زيزنيا 608", "device": "", "brand": "كاندة", "problem": "كارتة", "tech": "منصور", "date": "2026-12-30", "amount": 0, "status": "pending", "source": "غير معروف"}, {"no": "MG-1798647730232", "name": "Amira Khaled", "phone": "01227395173", "area": "العجمي الهانوڤيل شارع الرضوان امام شباب المستقبل", "device": "", "brand": "يونيون إير", "problem": "الأعطال: الفرن مش بيسخن", "tech": "Es", "date": "2026-12-30", "amount": 0, "status": "pending", "source": "جوجل ادس"}, {"no": "MG-1798654288045", "name": "اسلام محمد ابو العينين", "phone": "01282784578", "area": "سابا باشا عند النفق", "device": "", "brand": "يونيون إير", "problem": "الاشعال", "tech": "Es", "date": "2026-12-30", "amount": 0, "status": "pending", "source": "غير معروف"}];
+  var PARTNERS=[{n:"مصطفى جاد",pct:25},{n:"احمد كاجو",pct:25}];
+  var DIST_START="2026-09-03";
   var SB_URL="https://adtettqlxcbtrfunxcgh.supabase.co";
   var SB_KEY="sb_publishable_EJJIpddF7LawxyrDcLCvgQ_PSfRj2Cn";
   var db=load();
@@ -346,6 +353,7 @@
   });
 
   // cash
+  el("distBtn").addEventListener("click",function(){distributeProfits();});
   el("saveCash").addEventListener("click",function(){
     var amt=Number(el("c-amount").value)||0;
     if(!amt){alert("اكتب المبلغ");return;}
@@ -441,44 +449,141 @@
     return b;
   }
 
+  function cardHtml(o){
+    var ph=techPhone(o.tech);
+    var statusOpts=["pending","in-progress","deferred","cancelled","completed"].map(function(k){
+      return '<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+statusLabel(k)+'</option>';}).join("");
+    return '<div class="item"><div class="t">'+esc(o.name)+' <span class="pill">'+esc(o.device||o.brand||"—")+'</span>'+
+      '<span class="pill">'+esc(statusLabel(o.status))+'</span>'+(o.settled?'<span class="pill in">مُصفّى</span>':'')+(o.paid?'<span class="pill in">محصّل</span>':'')+'</div>'+
+      '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+(o.tech?' · '+esc(o.tech):'')+'</div>'+
+      '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
+      '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
+      (o.cancelReason?'<div class="m" style="color:#b91c1c">سبب الإلغاء: '+esc(o.cancelReason)+'</div>':'')+
+      '<div class="acts">'+
+        '<button class="btn sm ghost" data-print="'+o.id+'">فاتورة/ضمان</button>'+
+        '<button class="btn sm ghost" data-toggle="'+o.id+'">تصفية</button>'+
+        (ph?'<a class="btn sm" style="background:#25D366;text-decoration:none" href="'+waLink(o)+'" target="_blank" rel="noopener">واتساب للفني</a>':'')+
+        '<label class="btn sm ghost" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-paid="'+o.id+'"'+(o.paid?' checked':'')+' style="width:auto"> محصّل</label>'+
+      '</div>'+
+      '<div class="acts"><select data-status="'+o.id+'" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit">'+statusOpts+'</select></div>'+
+      '<div id="sb-'+o.id+'" class="hide" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">'+
+        '<div class="row"><div><label>المبلغ الإجمالي</label><input id="sa-'+o.id+'" inputmode="decimal" value="'+o.amount+'"></div>'+
+        '<div><label>نصيب الفني %</label><input id="sp-'+o.id+'" inputmode="decimal" value="'+o.pct+'"></div></div>'+
+        '<div><label>الضمان</label><select id="sw-'+o.id+'"><option value="6"'+(String(o.warranty||6)==="6"?" selected":"")+'>6 أشهر</option><option value="12"'+(String(o.warranty)==="12"?" selected":"")+'>سنة</option><option value="0"'+(String(o.warranty)==="0"?" selected":"")+'>بدون ضمان</option></select></div>'+
+        '<button class="btn" data-settle="'+o.id+'">حفظ التصفية وتسجيل أرباح الشركة</button>'+
+      '</div></div>';
+  }
+
   function renderOrders(){
     var t=today();
     var list=db.orders.slice().reverse().filter(function(o){return o.date===t&&!o.imported;});
     var box=el("ordersToday");
     if(!list.length){box.innerHTML='<div class="empty">مفيش أوردرات النهاردة</div>';return;}
-    box.innerHTML=list.map(function(o){
-      return '<div class="item"><div class="t">'+esc(o.name)+' <span class="pill">'+esc(o.device)+'</span></div>'+
-        '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+(o.tech?' · '+esc(o.tech):'')+'</div>'+
-        '<div class="m">'+esc(o.problem||"")+'</div>'+
-        '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+'</div>'+
-        '<div class="acts"><button class="btn sm ghost" data-print="'+o.id+'">فاتورة/ضمان</button>'+
-        '<button class="btn sm ghost" data-cash="'+o.id+'">قيد تحصيل</button>'+
-        (techPhone(o.tech)?'<a class="btn sm" style="background:#25D366;text-decoration:none" href="'+waLink(o)+'" target="_blank" rel="noopener">واتساب للفني</a>':'')+
-        '</div></div>';
-    }).join("");
+    box.innerHTML=list.map(cardHtml).join("");
+    bindCards(box);
+  }
+
+  function bindCards(box){
     Array.prototype.forEach.call(box.querySelectorAll("[data-print]"),function(b){b.addEventListener("click",function(){printOrder(b.dataset.print);});});
-    Array.prototype.forEach.call(box.querySelectorAll("[data-cash]"),function(b){b.addEventListener("click",function(){
-      var o=db.orders.filter(function(x){return x.id===b.dataset.cash;})[0];
-      db.cash.push({id:"c"+Date.now(),ts:new Date().toISOString(),date:today(),type:"income",amount:o.amount,category:"تحصيل أوردر",desc:"أوردر "+o.no+" — "+o.name,orderId:o.id});
-      save();renderAll();alert("اتسجل تحصيل "+money(o.amount));
-    });});
+    Array.prototype.forEach.call(box.querySelectorAll("[data-toggle]"),function(b){b.addEventListener("click",function(){
+      var el2=document.getElementById("sb-"+b.dataset.toggle); if(el2) el2.classList.toggle("hide");});});
+    Array.prototype.forEach.call(box.querySelectorAll("[data-settle]"),function(b){b.addEventListener("click",function(){settleOrder(b.dataset.settle);});});
+    Array.prototype.forEach.call(box.querySelectorAll("[data-paid]"),function(c){c.addEventListener("change",function(){setPaid(c.dataset.paid,c.checked);});});
+    Array.prototype.forEach.call(box.querySelectorAll("[data-status]"),function(sel){sel.addEventListener("change",function(){setStatus(sel.dataset.status,sel.value);});});
+  }
+
+  function findOrder(id){return db.orders.filter(function(o){return o.id===id;})[0];}
+
+  function settleOrder(id){
+    var o=findOrder(id); if(!o) return;
+    var amt=Number((document.getElementById("sa-"+id)||{}).value)||0;
+    var pct=Number((document.getElementById("sp-"+id)||{}).value)||0;
+    var w=(document.getElementById("sw-"+id)||{}).value;
+    if(!amt){alert("اكتب المبلغ الإجمالي");return;}
+    var tech=Math.round(amt*pct)/100, comp=amt-tech;
+    o.amount=amt; o.pct=pct; o.techShare=tech; o.companyShare=comp; o.warranty=Number(w); o.status="completed"; o.settled=true;
+    if(comp>0){
+      db.cash.push({id:"c"+Date.now(),ts:new Date().toISOString(),date:today(),type:"income",amount:comp,
+        category:"أرباح شركة",desc:"أرباح شركة من أوردر "+o.name+" (رقم "+o.no+")",orderId:o.id});
+    }
+    save();
+    var entry=db.cash[db.cash.length-1];
+    if(entry&&entry.orderId===o.id){pushCash(entry).then(function(ok){if(!ok){entry.pending=true;save();}});}
+    renderAll();
+    alert("تمت التصفية: نصيب الشركة "+money(comp)+" اتسجل دخل في الخزنة");
+  }
+
+  function setPaid(id,on){
+    var o=findOrder(id); if(!o) return;
+    o.paid=!!on; if(on) o.paidAt=new Date().toISOString();
+    save(); renderAll();
+  }
+
+  function setStatus(id,st){
+    var o=findOrder(id); if(!o) return;
+    if(st==="cancelled"){
+      var why=prompt("سبب الإلغاء؟");
+      if(why===null){renderAll();return;}
+      o.cancelReason=(why||"").trim();
+    }
+    o.status=st;
+    save(); renderAll();
   }
 
   function renderImported(){
     var list=db.orders.filter(function(o){return o.imported;}).slice().reverse();
     var box=el("ordersImported");
     if(!list.length){box.innerHTML='<div class="empty">مفيش أوردرات مستوردة</div>';return;}
-    box.innerHTML=list.map(function(o){
-      return '<div class="item"><div class="t">'+esc(o.name)+' <span class="pill">'+esc(o.device||o.brand||"—")+'</span>'+
-        '<span class="pill">'+esc(statusLabel(o.status))+'</span></div>'+
-        '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+(o.tech?' · '+esc(o.tech):'')+'</div>'+
-        '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):'')+'</div>'+
-        '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+'</div>'+
-        '<div class="acts"><button class="btn sm ghost" data-print="'+o.id+'">فاتورة/ضمان</button>'+
-        (techPhone(o.tech)?'<a class="btn sm" style="background:#25D366;text-decoration:none" href="'+waLink(o)+'" target="_blank" rel="noopener">واتساب للفني</a>':'')+
-        '</div></div>';
-    }).join("");
-    Array.prototype.forEach.call(box.querySelectorAll("[data-print]"),function(b){b.addEventListener("click",function(){printOrder(b.dataset.print);});});
+    box.innerHTML=list.map(cardHtml).join("");
+    bindCards(box);
+  }
+
+  function distributeProfits(){
+    var pctTotal=PARTNERS.reduce(function(a,p){return a+p.pct;},0);
+    if(pctTotal<=0){alert("مفيش نسب شركاء صالحة");return;}
+    var end=today(), from=DIST_START;
+    var incByDay={}, distByDay={}, cumPaid=0;
+    db.cash.forEach(function(c){
+      var d=c.date||"", amt=Number(c.amount)||0, desc=c.desc||"";
+      if(c.type==="income" && d>=from && d<=end &&
+         (desc.indexOf("أرباح شركة من أوردر")>=0 || desc.indexOf("ربح أوردر")>=0 ||
+          desc.indexOf("أرباح شركة من عقد")>=0 || desc.indexOf("[دخل يدوي قابل للتوزيع]")>=0)){
+        incByDay[d]=(incByDay[d]||0)+amt;
+      }
+      if(c.type==="distribution"){
+        if(desc.indexOf("توزيع تراكمي")>=0){cumPaid+=amt;}
+        else { distByDay[d]=(distByDay[d]||0)+amt; }
+      }
+    });
+    var base=0;
+    Object.keys(incByDay).forEach(function(d){
+      var v=Math.round((incByDay[d]*pctTotal/100 - (distByDay[d]||0))*100)/100;
+      if(v>0.009) base+=v;
+    });
+    base=Math.round(base*100)/100;
+    var pending=Math.round((base-cumPaid)*100)/100;
+    if(pending<=0.009){alert("مفيش توزيع مستحق — الأرباح كلها موزعة بالفعل");return;}
+    var shares=[], allocated=0;
+    PARTNERS.forEach(function(p,idx){
+      var v;
+      if(idx===PARTNERS.length-1) v=Math.round((pending-allocated)*100)/100;
+      else { v=Math.round(pending*p.pct/pctTotal*100)/100; allocated+=v; }
+      shares.push({n:p.n,pct:p.pct,share:v});
+    });
+    var before=balance();
+    var after=Math.round((before-pending)*100)/100;
+    var lines=shares.map(function(x){return x.n+": "+money(x.share)+" ج";}).join("\n");
+    var msg="توزيع أرباح اليوم\n\nالأساس (أرباح متراكمة من آخر توزيع): "+money(pending)+" ج\n"+lines+
+      "\n\nالرصيد قبل: "+money(before)+" ج\nالرصيد بعد: "+money(after)+" ج\n\nتنفيذ التوزيع؟";
+    if(!confirm(msg)) return;
+    shares.forEach(function(x){
+      db.cash.push({id:"c"+Date.now()+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),date:end,
+        type:"distribution",amount:x.share,category:"توزيع أرباح",
+        desc:"📤 توزيع أرباح: "+x.n+" ("+x.pct+"%) - توزيع تراكمي حتى "+end});
+    });
+    save();renderAll();
+    db.cash.filter(function(c){return c.pending;}).forEach(function(c){pushCash(c).then(function(ok){if(ok)delete c.pending;save();});});
+    alert("تم التوزيع — الرصيد الجديد: "+money(balance())+" ج");
   }
 
   function renderCash(){
@@ -522,7 +627,7 @@
       '<tr><th>العطل</th><td colspan="3">'+esc(o.problem||"—")+'</td></tr>'+
       '<tr><th>الفني</th><td>'+esc(o.tech||"—")+'</td><th>المبلغ</th><td><b>'+money(o.amount)+' ج</b></td></tr>'+
       '</tbody></table>'+
-      '<div class="foot">الضمان: ٦ أشهر على الإصلاح وقطع الغيار المستبدلة.<br>'+
+      '<div class="foot">الضمان: '+(o.warranty===0?'بدون ضمان':(o.warranty===12?'سنة على الإصلاح وقطع الغيار المستبدلة':'٦ أشهر على الإصلاح وقطع الغيار المستبدلة'))+'.<br>'+
       'الفاتورة سارية بإمضاء الفني. للاستفسار: 01278885772.</div></div>';
     el("printArea").innerHTML=html;
     window.print();
