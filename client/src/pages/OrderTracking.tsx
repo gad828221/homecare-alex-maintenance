@@ -8,6 +8,7 @@ import {
   Star, FileCheck, ClipboardList
 } from "lucide-react";
 import { supabase } from '../lib/supabaseClient';
+import ServiceDownNotice from '../components/ServiceDownNotice';
 import { formatOrderDateTime } from '../utils/orderTiming';
 import { getTechnicianDisplayName, getTechnicianPhotoUrl, getTechnicianSpecialty, getDeviceSpecialty } from '../utils/technicianProfile';
 import { getPickupTypeLabel, parsePickupReceipt } from '../utils/pickupReceipt';
@@ -30,13 +31,17 @@ export default function OrderTracking() {
       try {
         const { data, error: err } = await supabase.rpc('get_public_order', { p_token: publicToken });
         if (err) throw err;
-        if (!data) throw new Error("لم يتم العثور على الأوردر");
+        if (!data) {
+          setError("لم يتم العثور على الأوردر");
+          return;
+        }
 
         setOrder(data);
         setError(null);
       } catch (e: any) {
+        // الخدمة واقفة (مثلاً 402): رسالة الصيانة المعتمدة بدل خطأ تقني.
         console.error(e);
-        setError(e.message || "حدث خطأ أثناء تحميل البيانات");
+        setError("service_down");
       } finally {
         setLoading(false);
       }
@@ -60,6 +65,8 @@ export default function OrderTracking() {
       </div>
     );
   }
+
+  if (error === "service_down") return <ServiceDownNotice />;
 
   if (error || !order) {
     return (

@@ -229,8 +229,10 @@ export default function BookingForm({ defaultService, title, description, faultO
         // PostgREST rejection has a code: الطلب اترفض صراحة ولم يُسجَّل. بدون code (شبكة/غير مؤكد): قد يكون وصل، لا نجزم بعدم التسجيل.
         if (isServicePausedWindow()) {
           setServicePaused(true);
+          openFallbackWhatsApp();
         } else {
           setSubmitError(insertError && (insertError as any).code ? "rejected" : "ambiguous");
+          openFallbackWhatsApp();
         }
       }
     } catch (err: any) {
@@ -238,6 +240,7 @@ export default function BookingForm({ defaultService, title, description, faultO
       void logBookingFailure('network');
       if (isServicePausedWindow()) setServicePaused(true);
       else setSubmitError("ambiguous");
+      openFallbackWhatsApp();
     } finally {
       setIsSubmitting(false);
     }
@@ -252,6 +255,22 @@ export default function BookingForm({ defaultService, title, description, faultO
     fallbackDevice ? `الجهاز: ${fallbackDevice}` : '',
     formData.address.trim() ? `العنوان: ${formData.address.trim()}` : '',
   ].filter(Boolean).join('\n'))}`;
+
+  // لو الحفظ فشل: بنفتح واتساب برسالة جاهزة فيها بيانات الزائر بدل ما الطلب يضيع.
+  const openFallbackWhatsApp = () => {
+    const lines = [
+      'أهلاً، محتاج أحجز صيانة (الموقع كان بيعمل صيانة في السيستم).',
+      formData.customer_name.trim() ? `الاسم: ${formData.customer_name.trim()}` : '',
+      formData.phone.trim() ? `التليفون: ${formData.phone.trim()}` : '',
+      fallbackDevice ? `الجهاز: ${fallbackDevice}` : '',
+      formData.brand.trim() ? `الماركة: ${formData.brand.trim()}` : '',
+      formData.problem_description.trim() ? `العطل: ${formData.problem_description.trim()}` : '',
+      formData.address.trim() ? `المنطقة/العنوان: ${formData.address.trim()}` : '',
+    ].filter(Boolean);
+    const href = `https://wa.me/201558625259?text=${encodeURIComponent(lines.join('\n'))}`;
+    const win = window.open(href, '_blank', 'noopener,noreferrer');
+    if (!win) window.location.href = href;
+  };
 
   // نفس الزرارين في مكانين: في بوكس الخطأ فوق، وتحت زرار التأكيد مباشرةً
   // (اللي واقف آخر الصفحة مايشوفش اللي فوق).
@@ -273,6 +292,38 @@ export default function BookingForm({ defaultService, title, description, faultO
       </a>
     </div>
   );
+
+  // صيانة الخدمة: النموذج نفسه بيتشال من الموقع ومكانه زرارين اتصال وواتساب.
+  if (isServicePausedWindow()) {
+    return (
+      <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600 text-center">
+        <input type="hidden" name="service_maintenance" value="1" />
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100">
+          <AlertCircle className="h-8 w-8 text-amber-700" />
+        </div>
+        <h3 className="text-2xl font-black text-slate-900">بنعمل صيانة في السيستم</h3>
+        <p className="mx-auto mt-3 max-w-md text-base font-bold leading-relaxed text-slate-600">
+          الحجز أونلاين متوقف مؤقتًا لحد يوم ٤ يناير إن شاء الله. كلمنا أو ابعتلنا واتساب وهنحجزلك على طول.
+        </p>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <a
+            href="tel:01278885772"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-orange-600 px-5 py-4 text-lg font-black text-white transition-colors hover:bg-orange-700"
+          >
+            <Phone className="h-5 w-5" /> اتصل بينا <span dir="ltr">01278885772</span>
+          </a>
+          <a
+            href={`https://wa.me/201558625259?text=${encodeURIComponent('أهلاً، محتاج أحجز صيانة.')}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-green-600 px-5 py-4 text-lg font-black text-white transition-colors hover:bg-green-700"
+          >
+            <MessageCircle className="h-5 w-5" /> واتساب <span dir="ltr">01558625259</span>
+          </a>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="relative z-10 bg-white rounded-[2rem] shadow-2xl p-6 md:p-10 border-b-8 border-orange-600" onFocusCapture={() => { void getSupabase(); }} onPointerDownCapture={() => { void getSupabase(); }}>
@@ -323,9 +374,10 @@ export default function BookingForm({ defaultService, title, description, faultO
           <div className="flex items-start gap-2 text-sm font-black">
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <span>
+              <span className="block text-base">بنعمل صيانة في السيستم</span>
               {submitError === "ambiguous"
-                ? "مش متأكدين إن طلبك وصل. ابعتلنا على واتساب أو كلمنا وهنأكدلك ونحجزلك."
-                : "الحجز ما اتسجّلش دلوقتي. ابعتلنا على واتساب أو كلمنا وهنحجزلك على طول."}
+                ? "مش متأكدين إن طلبك وصل. كمّله معانا على 01278885772 أو واتساب وهنأكدلك ونحجزلك على طول."
+                : "الحجز ما اتسجّلش دلوقتي. كمّله معانا على 01278885772 أو واتساب وهنحجزلك على طول."}
             </span>
           </div>
           {fallbackActions}
@@ -644,8 +696,8 @@ export default function BookingForm({ defaultService, title, description, faultO
               <div className="mt-3 rounded-2xl border-2 border-amber-200 bg-amber-50 px-4 py-3">
                 <p className="text-sm font-black text-amber-900">
                   {submitError === "ambiguous"
-                    ? "مش متأكدين إن طلبك وصل — كلمنا أو ابعتلنا واتساب وهنأكدلك."
-                    : "الحجز ما اتسجّلش — كمّل معانا على واتساب أو بالتليفون."}
+                    ? "مش متأكدين إن طلبك وصل — كمّله معانا على 01278885772 أو واتساب."
+                    : "الحجز ما اتسجّلش — كمّله معانا على 01278885772 أو واتساب."}
                 </p>
                 {fallbackActions}
               </div>
@@ -712,4 +764,4 @@ export default function BookingForm({ defaultService, title, description, faultO
       )}
     </div>
   );
-            }
+}
