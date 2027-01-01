@@ -716,7 +716,7 @@
       '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+'</div>'+
       '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
       '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
-      ((o.settled&&(Number(o.companyShare)||0)>0&&bookedFor(o)<=0)?'<div class="m" style="color:#92400e;font-weight:800">نصيب الشركة '+money(o.companyShare)+' ج لسه ما دخلش الخزنة — بيدخل لما تعلّم «محصّل»</div>':'')+
+      ((needsCollect(o)&&(Number(o.companyShare)||0)>0&&!(o.imported&&importedLocked(o)))?'<div class="m" style="color:#92400e;font-weight:800">نصيب الشركة '+money(o.companyShare)+' ج لسه ما دخلش الخزنة — بيدخل لما تعلّم «محصّل»</div>':'')+
       (o.partsText?'<div class="m"><b>قطع الغيار (للعميل):</b> '+esc(o.partsText)+'</div>':'')+
       (o.notes?'<div class="m" style="color:#7c2d12"><b>ملاحظات داخلية:</b> '+esc(o.notes)+'</div>':'')+
       (o.imported&&importedLocked(o)?'<div class="m" style="background:#eef2f5;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;color:#12303f"><b>أوردر مستورد — فلوسه مسجلة في البرنامج الأصلي، ومش هيتعملّه قيد في خزنة النظام المؤقت.</b></div>':'')+
@@ -797,7 +797,6 @@
     if(!o||o.deleted) return false;
     if(isCollected(o)) return false;
     if(!o.settled) return false;
-    if(o.noCash) return false;
     return (Number(o.amount)||0)>0;
   }
   function collectList(){
@@ -1007,14 +1006,28 @@
     var msg="توزيع أرباح اليوم\n\nالأساس (أرباح متراكمة من آخر توزيع): "+money(pending)+" ج\n"+lines+
       "\n\nالرصيد قبل: "+money(before)+" ج\nالرصيد بعد: "+money(after)+" ج\n\nتنفيذ التوزيع؟";
     if(!confirm(msg)) return;
+    var made=[];
     shares.forEach(function(x){
-      db.cash.push({id:"c"+Date.now()+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),date:end,
-        type:"distribution",amount:x.share,category:"توزيع أرباح",
-        desc:"📤 توزيع أرباح: "+x.n+" ("+x.pct+"%) - توزيع تراكمي حتى "+end});
+      var e={id:"c"+Date.now()+Math.random().toString(36).slice(2,6),ts:new Date().toISOString(),date:end,
+        type:"distribution",amount:x.share,category:"توزيع أرباح",pending:true,
+        desc:"📤 توزيع أرباح: "+x.n+" ("+x.pct+"%) - توزيع تراكمي حتى "+end};
+      db.cash.push(e); made.push(e);
     });
     save();renderAll();
-    db.cash.filter(function(c){return c.pending;}).forEach(function(c){pushCash(c).then(function(ok){if(ok)delete c.pending;save();});});
-    alert("تم التوزيع — الرصيد الجديد: "+money(balance())+" ج");
+    Promise.all(made.map(function(c){
+      return pushCash(c).then(function(ok){return {c:c,ok:!!ok};},function(){return {c:c,ok:false};});
+    })).then(function(rs){
+      var bad=0;
+      rs.forEach(function(r){ if(r.ok){delete r.c.pending;} else {bad++;} });
+      save();renderAll();
+      if(bad>0){
+        setSync("التوزيع ماوصلش للسيرفر — "+bad+" قيد محفوظ على الجهاز وهيتبعت لما النت يرجع",false);
+        alert("التوزيع مااتحفظش على السيرفر.\n"+bad+" قيد فضل على الجهاز وهيتبعت تلقائي لما النت يرجع.\nالرصيد الحالي: "+money(balance())+" ج");
+      } else {
+        setSync("متزامن · "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}),true);
+        alert("تم التوزيع واتحفظ على السيرفر — الرصيد الجديد: "+money(balance())+" ج");
+      }
+    });
   }
 
   function renderTechs(){
