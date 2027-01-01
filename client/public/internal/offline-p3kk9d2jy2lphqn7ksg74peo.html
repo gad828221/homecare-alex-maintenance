@@ -701,6 +701,7 @@
       '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+'</div>'+
       '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
       '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
+      ((o.settled&&(Number(o.companyShare)||0)>0&&bookedFor(o)<=0)?'<div class="m" style="color:#92400e;font-weight:800">نصيب الشركة '+money(o.companyShare)+' ج لسه ما دخلش الخزنة — بيدخل لما تعلّم «محصّل»</div>':'')+
       (o.cancelReason?'<div class="m" style="color:#b91c1c">سبب الإلغاء: '+esc(o.cancelReason)+'</div>':'')+
       (o.techSettled?'<div class="m" style="color:#166534">الفني بعت تصفية: '+money(o.amount)+' ج'+(o.techNote?' — '+esc(o.techNote):'')+'</div>':'')+
       '<div class="acts" style="margin-top:10px">'+
@@ -734,7 +735,7 @@
         '<div class="row"><div><label>قطع الغيار</label><input id="sparts-'+o.id+'" inputmode="decimal" value="'+(o.parts||0)+'"></div>'+
         '<div><label>المواصلات</label><input id="strans-'+o.id+'" inputmode="decimal" value="'+(o.transport||0)+'"></div></div>'+
         '<div><label>الضمان</label><select id="sw-'+o.id+'"><option value="6"'+(String(o.warranty||6)==="6"?" selected":"")+'>6 أشهر</option><option value="12"'+(String(o.warranty)==="12"?" selected":"")+'>سنة</option><option value="0"'+(String(o.warranty)==="0"?" selected":"")+'>بدون ضمان</option></select></div>'+
-        '<button class="btn" data-settle="'+o.id+'">حفظ التصفية وتسجيل أرباح الشركة</button>'+
+        '<button class="btn" data-settle="'+o.id+'">حفظ التصفية</button>'+
       '</div>')+'</div>';
   }
 
@@ -808,17 +809,11 @@
     var tech=Math.round(net*pct)/100, comp=net-tech;
     o.amount=amt; o.parts=parts; o.transport=trans; o.net=net; o.pct=pct;
     o.techShare=tech; o.companyShare=comp; o.warranty=Number(w); o.status="completed"; o.settled=true;
-    if(comp>0){
-      db.cash.push({id:"c"+Date.now(),ts:new Date().toISOString(),date:today(),type:"income",amount:comp,
-        category:"أرباح شركة",desc:"أرباح شركة من أوردر "+o.name+" (رقم "+o.no+")",orderId:o.id});
-    }
     save();
-    var entry=db.cash[db.cash.length-1];
-    if(entry&&entry.orderId===o.id){pushCash(entry).then(function(ok){if(!ok){entry.pending=true;save();}});}
     renderAll();
     pushEvent(o.id,o.no,"settle",{amount:amt,parts:parts,transport:trans,net:net,pct:pct,techShare:tech,companyShare:comp,warranty:Number(w)}).then(function(ok){
       if(!ok) setSync("التصفية محفوظة على الجهاز — هتتبعت لما النت يرجع",false);});
-    alert("تمت التصفية: نصيب الشركة "+money(comp)+" اتسجل دخل في الخزنة");
+    alert("تمت التصفية. نصيب الشركة "+money(comp)+" ج — مش هيدخل الخزنة غير لما تعلّم «محصّل» على الأوردر.");
   }
 
   function transferOrder(id,to){
@@ -856,9 +851,32 @@
     alert("اتمسح الأوردر "+o.no+"\nالأوردرات: "+before+" ← "+(db.orders.length-1)+"\nالخزنة زي ما هي: "+money(balance())+" ج");
   }
 
+  function bookedFor(o){
+    var n=0;
+    db.cash.forEach(function(c){
+      if(c.orderId!==o.id) return;
+      var a=Number(c.amount)||0;
+      if(c.type==="income") n+=a;
+      else if(c.category==="عكس تحصيل") n-=a;
+    });
+    return n;
+  }
+  function pushCashRow(entry){
+    pushCash(entry).then(function(ok){if(!ok){entry.pending=true;save();}});
+  }
   function setPaid(id,on){
     var o=findOrder(id); if(!o) return;
     o.paid=!!on; if(on) o.paidAt=new Date().toISOString();
+    var comp=Number(o.companyShare)||0;
+    if(on && comp>0 && bookedFor(o)<=0){
+      var entry={id:"c"+Date.now(),ts:new Date().toISOString(),date:today(),type:"income",amount:comp,
+        category:"أرباح شركة",desc:"أرباح شركة من أوردر "+(o.name||"")+" (رقم "+o.no+")",orderId:o.id};
+      db.cash.push(entry); pushCashRow(entry);
+    } else if(!on && bookedFor(o)>0){
+      var rev={id:"c"+Date.now()+"r",ts:new Date().toISOString(),date:today(),type:"expense",amount:bookedFor(o),
+        category:"عكس تحصيل",desc:"إلغاء تحصيل أوردر "+(o.name||"")+" (رقم "+o.no+")",orderId:o.id};
+      db.cash.push(rev); pushCashRow(rev);
+    }
     save(); renderAll();
     pushEvent(o.id,o.no,"paid",{paid:!!on}).then(function(ok){
       if(!ok) setSync("علامة التحصيل محفوظة على الجهاز — هتتبعت لما النت يرجع",false);});
