@@ -54,6 +54,7 @@
 <body>
 <div class="wrap" id="app"><div class="card">جاري تحميل الفاتورة…</div></div>
 
+<script src="/i/html2canvas.min.js"></script>
 <script src="/i/qr.js"></script>
 <script>
 (function(){
@@ -159,6 +160,8 @@
       '<div class="qrbox"><div id="qr"></div><div class="cap">امسح الكود تفتح الفاتورة</div></div>'+
 
       '<button class="btn noprint" id="printBtn">طباعة / حفظ PDF</button>'+
+      '<button class="btn noprint" id="shareBtn" style="background:#0f766e">ابعت صورة الفاتورة</button>'+
+      '<div class="small noprint" id="shareHint" style="text-align:center;margin-top:8px;line-height:1.8"></div>'+
 
       '<div class="foot">شكرًا لثقتك بنا · للدعم: 01278885772 · Maintenance Guide</div>';
 
@@ -171,6 +174,51 @@
 
     var b=document.getElementById("printBtn");
     if(b) b.addEventListener("click",function(){ window.print(); });
+
+    var sb=document.getElementById("shareBtn");
+    if(sb) sb.addEventListener("click",function(){
+      var hint=document.getElementById("shareHint");
+      var phone=(o&&o.phone)?String(o.phone).replace(/[^0-9]/g,""):"";
+      if(phone.indexOf("0")===0) phone="20"+phone.slice(1);
+      var msg="فاتورة Maintenance Guide — أوردر "+(o&&o.no?o.no:"")+"\n"+invUrl;
+      var wa=phone?("https://wa.me/"+phone+"?text="+encodeURIComponent(msg)):("https://wa.me/?text="+encodeURIComponent(msg));
+      function fallback(){
+        if(hint) hint.innerHTML='الصورة نزلت على جهازك — ارفقها في شات الواتساب اللي هيتفتح.';
+        window.open(wa,"_blank");
+      }
+      if(typeof html2canvas!=="function"){
+        if(hint) hint.textContent="مش قادر أولد الصورة على المتصفح ده — استخدم «طباعة / حفظ PDF».";
+        return;
+      }
+      sb.disabled=true;
+      if(hint) hint.textContent="بجهّز الصورة…";
+      var target=document.querySelector(".wrap")||document.body;
+      html2canvas(target,{scale:2,backgroundColor:"#fffaf1",useCORS:true,
+        ignoreElements:function(el){ return el.id==="shareBtn"||el.id==="shareHint"||el.id==="printBtn"||(el.className&&String(el.className).indexOf("noprint")>=0); }
+      }).then(function(canvas){
+        sb.disabled=false;
+        canvas.toBlob(function(blob){
+          if(!blob){ if(hint) hint.textContent="مش قادر أولد الصورة."; return; }
+          var fname="invoice-"+(o&&o.no?o.no:"mg")+".png";
+          var file=null;
+          try{ file=new File([blob],fname,{type:"image/png"}); }catch(e){}
+          if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+            if(hint) hint.textContent="";
+            navigator.share({files:[file],title:"فاتورة Maintenance Guide",text:msg}).catch(function(){ fallback(); });
+            return;
+          }
+          try{
+            var url=URL.createObjectURL(blob);
+            var a2=document.createElement("a"); a2.href=url; a2.download=fname; document.body.appendChild(a2); a2.click();
+            setTimeout(function(){ URL.revokeObjectURL(url); a2.remove(); },3000);
+          }catch(e){}
+          fallback();
+        },"image/png",0.95);
+      }).catch(function(){
+        sb.disabled=false;
+        if(hint) hint.textContent="مش قادر أولد الصورة — جرّب «طباعة / حفظ PDF».";
+      });
+    });
   }
 })();
 </script>
