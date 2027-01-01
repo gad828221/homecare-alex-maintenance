@@ -19,6 +19,10 @@
   .t{font-weight:900;font-size:15px}
   .m{font-size:12.5px;color:var(--ink2);margin-top:3px}
   .pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2f5;color:var(--ink2);margin-inline-start:6px}
+  .age{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-inline-start:6px;white-space:nowrap}
+  .age.g{background:#dcfce7;color:#166534}
+  .age.o{background:#fef3c7;color:#92400e}
+  .age.r{background:#fee2e2;color:#991b1b}
   .btn{display:block;text-align:center;text-decoration:none;padding:12px;border-radius:12px;background:var(--or);color:#fff;font-weight:900;margin-top:10px}
   .err{text-align:center;padding:40px 20px;color:#b91c1c;font-weight:900}
   .empty{text-align:center;color:#8298a8;padding:30px 10px;font-weight:800}
@@ -40,6 +44,29 @@
   var app=document.getElementById("app");
   function h(){return {"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+  function orderAgeStart(o){
+    var d=NaN,c=NaN;
+    if(o.date){ var dd=Date.parse(o.date+"T00:00:00+02:00"); if(!isNaN(dd)) d=dd; }
+    if(o.created_at){ var cc=Date.parse(o.created_at); if(!isNaN(cc)) c=cc; }
+    if(!isNaN(c)&&!isNaN(d)){
+      var cDay=new Date(c).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});
+      return cDay===o.date ? c : d;
+    }
+    if(!isNaN(c)) return c;
+    return d;
+  }
+  function orderAge(o){
+    if(o.status==="completed"||o.status==="cancelled") return "";
+    var t=orderAgeStart(o);
+    if(isNaN(t)) return "";
+    var mins=Math.floor((Date.now()-t)/60000);
+    if(mins<0) mins=0;
+    var txt,cls;
+    if(mins<60){ txt = mins<1 ? "الآن" : (mins===1 ? "منذ دقيقة" : (mins===2 ? "منذ دقيقتين" : "منذ "+mins+" دقيقة")); cls="g"; }
+    else if(mins<1440){ var h=Math.floor(mins/60); txt = h===1 ? "بقاله ساعة" : (h===2 ? "بقاله ساعتين" : "بقاله "+h+" ساعات"); cls="g"; }
+    else { var dy=Math.floor(mins/1440); txt = dy===1 ? "بقاله يوم" : (dy===2 ? "بقاله يومين" : "بقاله "+dy+" أيام"); cls = dy<=3 ? "o" : "r"; }
+    return '<span class="age '+cls+'">'+txt+'</span>';
+  }
   function money(n){n=Number(n)||0;return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
   var LABEL={pending:"منتظر","in-progress":"شغال",deferred:"مؤجل",inspected:"معاينة",completed:"تم",cancelled:"ملغي"};
   function tokenFromUrl(){
@@ -62,7 +89,7 @@
       if(!open.length){ app.innerHTML=head+'<div class="empty">مفيش أوردرات مفتوحة عندك</div>'; return; }
       app.innerHTML=head+open.map(function(o){
         return '<div class="item">'+
-          '<div class="t">'+esc(o.name||"—")+'<span class="pill">'+esc(LABEL[o.status]||o.status||"")+'</span></div>'+
+          '<div class="t">'+esc(o.name||"—")+'<span class="pill">'+esc(LABEL[o.status]||o.status||"")+'</span>'+orderAge(o)+'</div>'+
           '<div class="m"><b>'+esc((o.device||"—")+(o.brand?" · "+o.brand:""))+'</b></div>'+
           '<div class="m">'+esc(o.phone||"")+' · '+esc(o.area||"—")+' · '+esc(o.date||"")+'</div>'+
           '<div class="m">'+esc(o.problem||"")+'</div>'+
