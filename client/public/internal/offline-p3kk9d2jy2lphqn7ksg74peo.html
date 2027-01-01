@@ -94,6 +94,11 @@
     <div id="todayCounterNum" style="font-size:30px;font-weight:900;line-height:1;min-width:44px;text-align:center">0</div>
   </div>
 
+  <div class="card" id="presenceCard">
+    <h2 style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">المتصلون الآن <span id="presenceCount" class="pill in" style="margin:0">0</span></h2>
+    <div id="presenceList"><div class="empty">بيحمّل…</div></div>
+  </div>
+
   <!-- أوردر جديد -->
   <section id="tab-order" class="on">
     <div class="card">
@@ -302,6 +307,45 @@
     if(typeof STAFF_TOKEN!=="undefined"&&STAFF_TOKEN) h["x-staff-token"]=STAFF_TOKEN;
     if(extra) for(var k in extra) h[k]=extra[k];
     return h;
+  }
+  function roleLabel(r){ return r==="owner" ? "مالك" : (r==="manager" ? "مدير" : "فني"); }
+  function agoText(ts){
+    var t=Date.parse(ts); if(isNaN(t)) return "";
+    var mins=Math.floor((Date.now()-t)/60000);
+    if(mins<1) return "الآن";
+    if(mins<60) return "منذ "+mins+" دقيقة";
+    var hh=Math.floor(mins/60); if(hh<24) return "منذ "+hh+" ساعة";
+    var dd=Math.floor(hh/24); return "منذ "+dd+" يوم";
+  }
+  function presencePing(){
+    if(!STAFF_TOKEN) return;
+    fetch(SB_URL+"/rest/v1/rpc/presence_ping",{method:"POST",headers:sbHeaders(),body:JSON.stringify({p_token:STAFF_TOKEN})}).catch(function(){});
+  }
+  function renderPresence(){
+    fetch(SB_URL+"/rest/v1/rpc/presence_list",{method:"POST",headers:sbHeaders(),body:JSON.stringify({})})
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(rows){
+        var box=el("presenceList"); if(!box) return;
+        rows=rows||[];
+        if(!rows.length){ box.innerHTML='<div class="empty">مفيش حد ظهر لسه</div>'; var c0=el("presenceCount"); if(c0) c0.textContent="0"; return; }
+        var online=rows.filter(function(r){return r.online;});
+        var offline=rows.filter(function(r){return !r.online;});
+        var html="";
+        if(online.length){
+          html += online.map(function(r){
+            return '<div class="item" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;margin-bottom:6px"><div><b>'+esc(r.name)+'</b> <span class="pill in">متصل الآن</span></div><div class="m" style="margin:0">'+esc(roleLabel(r.role))+'</div></div>';
+          }).join("");
+        } else {
+          html += '<div class="empty">مفيش حد متصل دلوقتي</div>';
+        }
+        if(offline.length){
+          html += '<div style="font-size:11.5px;color:var(--ink2);font-weight:800;margin:10px 2px 4px">آخر ظهور</div>' + offline.map(function(r){
+            return '<div class="item" style="padding:6px 10px;margin-bottom:4px"><div class="m" style="margin:0">'+esc(r.name)+' · '+esc(roleLabel(r.role))+' · '+esc(agoText(r.last_seen))+'</div></div>';
+          }).join("");
+        }
+        box.innerHTML=html;
+        var c=el("presenceCount"); if(c) c.textContent=online.length;
+      }).catch(function(){});
   }
   function setSync(msg,ok){
     var e=el("syncState");
@@ -924,7 +968,8 @@
     orderShares();renderTodayCount();renderOrders();renderImported();renderCash();renderSettle();renderTechs();renderFilter();
     var t=el("lastSave"); if(db.ts) t.textContent=new Date(db.ts).toLocaleString("en-GB");
   }
-  setInterval(function(){ try{ renderTodayCount(); }catch(e){} },60000);
+  setInterval(function(){ try{ renderTodayCount(); }catch(e){} try{ presencePing(); renderPresence(); }catch(e){} },60000);
+  try{ presencePing(); renderPresence(); }catch(e){}
 
   // init
   el("o-brand-sel").addEventListener("change",function(){
