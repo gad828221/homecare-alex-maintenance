@@ -716,7 +716,8 @@
       '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+'</div>'+
       '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
       '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
-      ((o.settled&&(Number(o.companyShare)||0)>0&&bookedFor(o)<=0)?'<div class="m" style="color:#92400e;font-weight:800">نصيب الشركة '+money(o.companyShare)+' ج لسه ما دخلش الخزنة — بيدخل لما تعلّم «محصّل»</div>':'')+
+      ((o.settled&&(Number(o.companyShare)||0)>0&&bookedFor(o)<=0&&!o.noCash)?'<div class="m" style="color:#92400e;font-weight:800">نصيب الشركة '+money(o.companyShare)+' ج لسه ما دخلش الخزنة — بيدخل لما تعلّم «محصّل»</div>':'')+
+      ((o.settled&&o.noCash)?'<div class="m" style="color:#3730a3;font-weight:800">كشف فقط — مفيش أي قيد في الخزنة. الفاتورة بتتقسم نصيب فني ونصيب شركة للعرض بس.</div>':'')+
       (o.partsText?'<div class="m"><b>قطع الغيار (للعميل):</b> '+esc(o.partsText)+'</div>':'')+
       (o.notes?'<div class="m" style="color:#7c2d12"><b>ملاحظات داخلية:</b> '+esc(o.notes)+'</div>':'')+
       (o.imported&&importedLocked(o)?'<div class="m" style="background:#eef2f5;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;color:#12303f"><b>أوردر مستورد — فلوسه مسجلة في البرنامج الأصلي، ومش هيتعملّه قيد في خزنة النظام المؤقت.</b></div>':'')+
@@ -930,7 +931,9 @@
     var o=findOrder(id); if(!o) return;
     o.paid=!!on; if(on) o.paidAt=new Date().toISOString();
     var comp=Number(o.companyShare)||0;
-    if(on && comp>0 && bookedFor(o)<=0 && importedLocked(o)){
+    if(on && comp>0 && bookedFor(o)<=0 && o.noCash){
+      alert("أوردر كشف فقط — مفيش أي فلوس بتدخل الخزنة عليه. الفاتورة "+(Number(o.amount)||0)+" ج وبتتقسم نصيب فني ونصيب شركة للعرض بس.");
+    } else if(on && comp>0 && bookedFor(o)<=0 && importedLocked(o)){
       alert("الأوردر ده مستورد ومبلغه/تحصيله متسجل في البرنامج الأصلي — مش هيتعملّه قيد في خزنة النظام المؤقت.");
     } else if(on && comp>0 && bookedFor(o)<=0){
       var d="أرباح شركة من أوردر "+(o.name||"")+" (رقم "+o.no+")";
