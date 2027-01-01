@@ -198,7 +198,8 @@
     var isContract=!!meta;
     var partsAmt=Number(o.parts)||0;
     var partsNote=(ev&&ev.note)||"";
-    var partsText=partsAmt>0 ? (money(partsAmt)+" ج.م"+(partsNote?" — "+partsNote:"")) : "";
+    var partsText=String(o.parts_text||"").trim();
+    if(!partsText) partsText = partsAmt>0 ? (money(partsAmt)+" ج.م"+(partsNote?" — "+partsNote:"")) : "";
     var note=(ev&&ev.note)||o.problem||"";
     var invUrl=location.origin+"/i/"+encodeURIComponent(token);
 
