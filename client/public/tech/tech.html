@@ -66,6 +66,7 @@
           '<div class="m"><b>'+esc((o.device||"—")+(o.brand?" · "+o.brand:""))+'</b></div>'+
           '<div class="m">'+esc(o.phone||"")+' · '+esc(o.area||"—")+' · '+esc(o.date||"")+'</div>'+
           '<div class="m">'+esc(o.problem||"")+'</div>'+
+          (o.notes?'<div class="m" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;color:#b45309"><b>ملاحظات:</b> '+esc(o.notes)+'</div>':'')+
           (o.token?'<a class="btn" href="/t/'+esc(o.token)+'.html">افتح الأوردر</a>':'')+
         '</div>';
       }).join("");
