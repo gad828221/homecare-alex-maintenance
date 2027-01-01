@@ -42,6 +42,10 @@
   .item .a{font-weight:900;font-size:14px;margin-top:4px}
   .pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2f5;color:var(--ink2);margin-inline-start:6px}
   .pill.in{background:#dcfce7;color:#166534}.pill.ex{background:#fee2e2;color:#991b1b}.pill.di{background:#e0e7ff;color:#3730a3}
+  .age{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-inline-start:6px;white-space:nowrap}
+  .age.g{background:#dcfce7;color:#166534}
+  .age.o{background:#fef3c7;color:#92400e}
+  .age.r{background:#fee2e2;color:#991b1b}
   .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
   .note{font-size:12px;color:var(--warn);background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;margin-bottom:12px}
   .empty{color:#8298a8;font-size:13px;text-align:center;padding:14px}
@@ -82,6 +86,13 @@
 
 <main>
   <div class="note">اعمل «تصدير JSON» آخر اليوم — البيانات هنا على الموبايل ده لوحده. مفيش تعديل ولا مسح لقيد في الخزنة: التصحيح بقيد جديد.</div>
+  <div class="card" id="todayCounter" style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#12303f;color:#fff;border:0;padding:12px 14px">
+    <div>
+      <div style="font-size:12.5px;font-weight:800;color:#b9cbd7">أوردرات النهاردة</div>
+      <div id="todayCounterDate" style="font-size:11px;color:#8fa9b9;font-weight:700;margin-top:2px"></div>
+    </div>
+    <div id="todayCounterNum" style="font-size:30px;font-weight:900;line-height:1;min-width:44px;text-align:center">0</div>
+  </div>
 
   <!-- أوردر جديد -->
   <section id="tab-order" class="on">
@@ -306,7 +317,7 @@
     return {id:r.id,no:r.no,date:r.date||"",name:r.name||"",phone:r.phone||"",device:r.device||"",
       brand:r.brand||"",problem:r.problem||"",area:r.area||"",tech:r.tech||"",amount:Number(r.amount)||0,
       pct:Number(r.pct)||50,techShare:Number(r.tech_share)||0,companyShare:Number(r.company_share)||0,
-      paid:!!r.paid,imported:!!r.imported,status:r.status||"",source:r.source||"",token:r.token||""};
+      paid:!!r.paid,imported:!!r.imported,status:r.status||"",source:r.source||"",token:r.token||"",created_at:r.created_at||""};
   }
   function cashToRow(c){
     return {id:c.id,date:c.date||null,type:c.type,amount:c.amount||0,category:c.category||null,
@@ -390,6 +401,40 @@
   }
   var STATUS_LABEL={pending:"منتظر",deferred:"مؤجل","in-progress":"شغال",inspected:"معاينة",completed:"مكتمل",cancelled:"ملغي"};
   function statusLabel(s){return STATUS_LABEL[s]||s||"";}
+  function cairoToday(){ try{ return new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"}); }catch(e){ return today(); } }
+  function isTodayCairo(o){
+    if(o.created_at){ var d=new Date(o.created_at); if(!isNaN(d.getTime())) return d.toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"})===cairoToday(); }
+    return o.date===cairoToday();
+  }
+  function renderTodayCount(){
+    var n=db.orders.filter(function(o){return !o.deleted&&!o.imported&&isTodayCairo(o);}).length;
+    var num=el("todayCounterNum"); if(num) num.textContent=n;
+    var dt=el("todayCounterDate");
+    if(dt){ try{ dt.textContent=new Date().toLocaleDateString("ar-EG",{timeZone:"Africa/Cairo",day:"numeric",month:"long"}); }catch(e){ dt.textContent=cairoToday(); } }
+  }
+  function orderAgeStart(o){
+    var d=NaN,c=NaN;
+    if(o.date){ var dd=Date.parse(o.date+"T00:00:00+02:00"); if(!isNaN(dd)) d=dd; }
+    if(o.created_at){ var cc=Date.parse(o.created_at); if(!isNaN(cc)) c=cc; }
+    if(!isNaN(c)&&!isNaN(d)){
+      var cDay=new Date(c).toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"});
+      return cDay===o.date ? c : d;
+    }
+    if(!isNaN(c)) return c;
+    return d;
+  }
+  function orderAge(o){
+    if(o.status==="completed"||o.status==="cancelled") return "";
+    var t=orderAgeStart(o);
+    if(isNaN(t)) return "";
+    var mins=Math.floor((Date.now()-t)/60000);
+    if(mins<0) mins=0;
+    var txt,cls;
+    if(mins<60){ txt = mins<1 ? "الآن" : (mins===1 ? "منذ دقيقة" : (mins===2 ? "منذ دقيقتين" : "منذ "+mins+" دقيقة")); cls="g"; }
+    else if(mins<1440){ var h=Math.floor(mins/60); txt = h===1 ? "بقاله ساعة" : (h===2 ? "بقاله ساعتين" : "بقاله "+h+" ساعات"); cls="g"; }
+    else { var dy=Math.floor(mins/1440); txt = dy===1 ? "بقاله يوم" : (dy===2 ? "بقاله يومين" : "بقاله "+dy+" أيام"); cls = dy<=3 ? "o" : "r"; }
+    return '<span class="age '+cls+'">'+txt+'</span>';
+  }
   function seedImported(){
     var have={};db.orders.forEach(function(o){have[o.no]=1;});
     SEED.forEach(function(x){
@@ -581,7 +626,7 @@
     var statusOpts=["pending","in-progress","deferred","cancelled","completed"].map(function(k){
       return '<option value="'+k+'"'+(o.status===k?' selected':'')+'>'+statusLabel(k)+'</option>';}).join("");
     return '<div class="item"><div class="t">'+esc(o.name)+' <span class="pill">'+esc(o.device||o.brand||"—")+'</span>'+
-      '<span class="pill">'+esc(statusLabel(o.status))+'</span>'+(o.settled?'<span class="pill in">مُصفّى</span>':'')+(o.paid?'<span class="pill in">محصّل</span>':'')+'</div>'+
+      '<span class="pill">'+esc(statusLabel(o.status))+'</span>'+orderAge(o)+(o.settled?'<span class="pill in">مُصفّى</span>':'')+(o.paid?'<span class="pill in">محصّل</span>':'')+'</div>'+
       '<div class="m" style="font-size:13.5px;color:#12303f"><b>'+esc((o.device||"—")+(o.brand?' · '+o.brand:''))+'</b></div>'+
       '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+(o.tech?' · '+esc(o.tech):'')+'</div>'+
       '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
@@ -876,9 +921,10 @@
   }
 
   function renderAll(){
-    orderShares();renderOrders();renderImported();renderCash();renderSettle();renderTechs();renderFilter();
+    orderShares();renderTodayCount();renderOrders();renderImported();renderCash();renderSettle();renderTechs();renderFilter();
     var t=el("lastSave"); if(db.ts) t.textContent=new Date(db.ts).toLocaleString("en-GB");
   }
+  setInterval(function(){ try{ renderTodayCount(); }catch(e){} },60000);
 
   // init
   el("o-brand-sel").addEventListener("change",function(){
