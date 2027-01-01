@@ -68,10 +68,10 @@
   var token=tokenFromUrl();
   if(!token){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
 
-  fetch(SB_URL+"/rest/v1/orders_offline?select=*&token=eq."+encodeURIComponent(token),{headers:h()})
+  fetch(SB_URL+"/rest/v1/rpc/get_order_by_tech_token",{method:"POST",headers:h(),body:JSON.stringify({p_order_token:token})})
     .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
-    .then(function(rows){
-      var o=rows&&rows[0];
+    .then(function(res){
+      var o=res&&res.order;
       if(!o){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
       render(o);
       try{ window.MGPush&&MGPush.start(); }catch(e){}
@@ -156,7 +156,7 @@
         ev={id:"e"+Date.now()+Math.random().toString(36).slice(2,6),order_id:o.id,no:o.no,kind:"status",
           value:{status:st,reason:why,note:note,tech:o.tech||""}};
       }
-      fetch(SB_URL+"/rest/v1/events_offline",{method:"POST",headers:h({"Prefer":"return=minimal"}),body:JSON.stringify(ev)})
+      fetch(SB_URL+"/rest/v1/rpc/tech_submit_event",{method:"POST",headers:h(),body:JSON.stringify({p_order_token:token,p_kind:ev.kind,p_value:ev.value})})
         .then(function(r){ if(!r.ok) throw r.status;
           try{
             if(st==="completed"){
