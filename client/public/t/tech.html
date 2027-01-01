@@ -94,6 +94,11 @@
   }
   var token=tokenFromUrl();
   if(!token){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
+  function presencePing(){
+    try{ fetch(SB_URL+"/rest/v1/rpc/presence_ping",{method:"POST",headers:h(),body:JSON.stringify({p_token:token})}).catch(function(){}); }catch(e){}
+  }
+  presencePing();
+  setInterval(presencePing, 60000);
 
   fetch(SB_URL+"/rest/v1/rpc/get_order_by_tech_token",{method:"POST",headers:h(),body:JSON.stringify({p_order_token:token})})
     .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
