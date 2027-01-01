@@ -759,7 +759,7 @@
     var list=db.orders.slice().reverse().filter(function(o){return o.date===t&&!o.imported&&!o.deleted;});
     var box=el("ordersToday");
     if(!list.length){box.innerHTML='<div class="empty">مفيش أوردرات النهاردة</div>';return;}
-    box.innerHTML=list.map(cardHtml).join("");
+    box.innerHTML=list.map(function(o){return cardHtml(o,false);}).join("");
     bindCards(box);
   }
 
@@ -870,7 +870,7 @@
     var list=db.orders.filter(function(o){return o.imported&&!o.deleted;}).slice().reverse();
     var box=el("ordersImported");
     if(!list.length){box.innerHTML='<div class="empty">مفيش أوردرات مستوردة</div>';return;}
-    box.innerHTML=list.map(cardHtml).join("");
+    box.innerHTML=list.map(function(o){return cardHtml(o,false);}).join("");
     bindCards(box);
   }
 
