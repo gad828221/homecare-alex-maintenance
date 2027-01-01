@@ -706,12 +706,12 @@
         (ph?'<a class="btn sm" style="background:#25D366;text-decoration:none" href="'+waLink(o)+'" target="_blank" rel="noopener">واتساب للفني</a>':'')+
         (compact?'':'<label class="btn sm ghost" style="display:inline-flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" data-paid="'+o.id+'"'+(o.paid?' checked':'')+' style="width:auto"> محصّل</label>')+
       '</div>'+
-      (compact?'':(o.token?'<div class="acts hide" id="trk-'+o.id+'">'+
+      (o.token?'<div class="acts hide" id="trk-'+o.id+'">'+
           '<a class="btn sm" style="background:#0f766e;text-decoration:none" href="'+trackUrl(o)+'" target="_blank" rel="noopener">فتح صفحة التتبع</a>'+
           '<button class="btn sm ghost" data-copytrack="'+o.id+'">نسخ اللينك</button>'+
           (trackWa(o)?'<a class="btn sm" style="background:#25D366;text-decoration:none" href="'+trackWa(o)+'" target="_blank" rel="noopener">إرسال واتساب للعميل</a>':'')+
         '</div>':'')+
-        '<div class="acts"><select data-status="'+o.id+'" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit">'+statusOpts+'</select></div>')+
+      (compact?'':        '<div class="acts"><select data-status="'+o.id+'" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit">'+statusOpts+'</select></div>')+
       '<div class="acts">'+
         '<select data-transfer="'+o.id+'" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);font:inherit"><option value="">تحويل لفني آخر…</option>'+TECHS.map(function(t){return '<option value="'+esc(t.n)+'">'+esc(t.n)+'</option>';}).join("")+'</select>'+
         '<button class="btn sm" data-dotransfer="'+o.id+'" style="background:#0f766e">تحويل</button>'+
