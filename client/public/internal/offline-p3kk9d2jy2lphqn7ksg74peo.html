@@ -376,7 +376,8 @@
     return {id:r.id,no:r.no,date:r.date||"",name:r.name||"",phone:r.phone||"",device:r.device||"",
       brand:r.brand||"",problem:r.problem||"",area:r.area||"",tech:r.tech||"",amount:Number(r.amount)||0,
       pct:Number(r.pct)||50,techShare:Number(r.tech_share)||0,companyShare:Number(r.company_share)||0,
-      paid:!!r.paid,imported:!!r.imported,status:r.status||"",source:r.source||"",token:r.token||"",created_at:r.created_at||""};
+      paid:!!r.paid,imported:!!r.imported,status:r.status||"",source:r.source||"",token:r.token||"",created_at:r.created_at||"",
+      origAmount:Number(r.amount)||0,origPaid:!!r.paid};
   }
   function cashToRow(c){
     return {id:c.id,date:c.date||null,type:c.type,amount:c.amount||0,category:c.category||null,
@@ -876,7 +877,10 @@
     pushCash(entry).then(function(ok){if(!ok){entry.pending=true;save();}});
   }
   function importedLocked(o){
-    return !!o.imported && (!!o.paid || (Number(o.amount)||0) > 0);
+    if(!o.imported) return false;
+    var oa=(o.origAmount===undefined?Number(o.amount)||0:Number(o.origAmount)||0);
+    var op=(o.origPaid===undefined?!!o.paid:!!o.origPaid);
+    return !!op || oa>0;
   }
   function setPaid(id,on){
     var o=findOrder(id); if(!o) return;
