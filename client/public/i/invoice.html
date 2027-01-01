@@ -103,23 +103,15 @@
     })
     .catch(function(){ app.innerHTML='<div class="err">مش قادر أحمّل الفاتورة — جرّب تاني لما النت يرجع</div>'; });
 
-  function render(o,ev){
-    var start=new Date(o.date||o.created_at||Date.now());
-    var wm=warrantyMonths(o);
-    var end=addMonths(start,wm||6);
-    var noWarranty=(wm===0);
-    var partsAmt=Number(o.parts)||0;
-    var partsNote=(ev&&ev.note)||"";
-    var partsText=partsAmt>0 ? (money(partsAmt)+" ج.م"+(partsNote?" — "+partsNote:"")) : "";
-    var note=(ev&&ev.note)||o.problem||"";
-    var invUrl=location.origin+"/i/"+encodeURIComponent(token);
 
-    app.innerHTML=
-      '<div class="brand"><h1>Maintenance Guide</h1>'+
-        '<div class="sub">صيانة الأجهزة المنزلية بالمنزل · الإسكندرية</div>'+
-        '<div class="ph">01278885772 · 01558625259</div></div>'+
-
-      '<div class="card"><div class="head">'+
+  function parseMeta(o){
+    try{
+      if(o && o.notes && String(o.notes).trim().charAt(0)==="{"){ var m=JSON.parse(o.notes); if(m&&m.doc==="contract") return m; }
+    }catch(e){}
+    return null;
+  }
+  function repairBody(o, partsText, note, noWarranty, fmt, end, warrantyLabel, remainingText, start, wm){
+    return '<div class="card"><div class="head">'+
         '<div class="ttl">فاتورة وشهادة ضمان الإصلاح</div>'+
         '<div class="meta">رقم الفاتورة<br><b style="color:#17130e">'+esc(o.no||o.id)+'</b><br>'+fmt(start)+'</div>'+
       '</div></div>'+
@@ -157,6 +149,65 @@
         '<li>عند ظهور نفس العطل تواصل معنا واذكر رقم الفاتورة.</li>'+
       '</ul></div>')+
 
+"";
+  }
+  function contractBody(o, meta, fmt, money, esc){
+    var period = meta && meta.period ? meta.period : "";
+    var per = period;
+    if(meta && (meta.from || meta.to)){
+      var f1="", f2="";
+      try{ f1 = meta.from ? new Date(meta.from).toLocaleDateString("ar-EG",{day:"numeric",month:"numeric"}) : ""; }catch(e){}
+      try{ f2 = meta.to ? new Date(meta.to).toLocaleDateString("ar-EG",{day:"numeric",month:"numeric"}) : ""; }catch(e){}
+      if(f1||f2) per = period + " (" + f1 + " — " + f2 + ")";
+    }
+    var monthly = meta && meta.monthly ? money(meta.monthly) + " ج.م" : "—";
+    var units = meta && meta.units ? String(meta.units) : "";
+    var visits = meta && meta.visits ? String(meta.visits) : "";
+    var cnote = meta && meta.note ? meta.note : "";
+    return '<div class="card"><div class="head">'+
+        '<div class="ttl">فاتورة صيانة دورية</div>'+
+        '<div class="meta">رقم الفاتورة<br><b style="color:#17130e">'+esc(o.no||o.id)+'</b><br>'+fmt(new Date(o.date||o.created_at||Date.now()))+'</div>'+
+      '</div></div>'+
+
+      '<div class="card"><h2>العميل</h2><div class="grid">'+
+        '<div class="fld"><div class="lb">الاسم</div><div class="vl">'+esc(o.name||"-")+'</div></div>'+
+        '<div class="fld"><div class="lb">الهاتف</div><div class="vl ltr">'+esc(o.phone||"-")+'</div></div>'+
+        '<div class="fld full"><div class="lb">العنوان</div><div class="vl">'+esc(o.area||"غير محدد")+'</div></div>'+
+      '</div></div>'+
+
+      '<div class="card"><h2>بيانات التعاقد</h2><div class="grid">'+
+        '<div class="fld"><div class="lb">نوع الخدمة</div><div class="vl">صيانة '+esc(o.device||"")+' دورية</div></div>'+
+        '<div class="fld"><div class="lb">الفترة</div><div class="vl">'+esc(per||"—")+'</div></div>'+
+        '<div class="fld"><div class="lb">قيمة الاشتراك الشهري</div><div class="vl">'+monthly+'</div></div>'+
+        (units?'<div class="fld"><div class="lb">عدد الوحدات</div><div class="vl">'+esc(units)+'</div></div>':'')+
+        (visits?'<div class="fld"><div class="lb">عدد الزيارات في الشهر</div><div class="vl">'+esc(visits)+'</div></div>':'')+
+        '<div class="fld full"><div class="lb">بيان الصيانة</div><div class="vl">'+esc(o.problem||"-")+'</div></div>'+
+      '</div></div>'+
+
+      '<div class="total"><div class="lb">الإجمالي المستحق</div><div class="vl">'+money(o.amount)+' ج.م</div></div>'+
+
+      (cnote?'<div class="card"><h2>ملاحظات</h2><div class="small" style="font-size:13.5px;color:#17130e">'+esc(cnote)+'</div></div>':'');
+  }
+
+  function render(o,ev){
+    var start=new Date(o.date||o.created_at||Date.now());
+    var wm=warrantyMonths(o);
+    var end=addMonths(start,wm||6);
+    var noWarranty=(wm===0);
+    var meta=parseMeta(o);
+    var isContract=!!meta;
+    var partsAmt=Number(o.parts)||0;
+    var partsNote=(ev&&ev.note)||"";
+    var partsText=partsAmt>0 ? (money(partsAmt)+" ج.م"+(partsNote?" — "+partsNote:"")) : "";
+    var note=(ev&&ev.note)||o.problem||"";
+    var invUrl=location.origin+"/i/"+encodeURIComponent(token);
+
+    app.innerHTML=
+      '<div class="brand"><h1>Maintenance Guide</h1>'+
+        '<div class="sub">صيانة الأجهزة المنزلية بالمنزل · الإسكندرية</div>'+
+        '<div class="ph">01278885772 · 01558625259</div></div>'+
+
+      (isContract ? contractBody(o, meta, fmt, money, esc) : repairBody(o, partsText, note, noWarranty, fmt, end, warrantyLabel, remainingText, start, wm)) +
       '<div class="qrbox"><div id="qr"></div><div class="cap">امسح الكود تفتح الفاتورة</div></div>'+
 
       '<button class="btn noprint" id="printBtn">طباعة / حفظ PDF</button>'+
