@@ -374,6 +374,14 @@
       "destination": "/i/invoice.html"
     },
     {
+      "source": "/s/:token.html",
+      "destination": "/s/track.html"
+    },
+    {
+      "source": "/s/:token",
+      "destination": "/s/track.html"
+    },
+    {
       "source": "/((?!api/).*)",
       "destination": "/spa.html"
     }
