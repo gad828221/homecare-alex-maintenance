@@ -598,8 +598,17 @@
     var amt=Number(el("c-amount").value)||0;
     if(!amt){alert("اكتب المبلغ");return;}
     var t=el("c-type").value;
+    var desc=el("c-desc").value.trim();
+    var impHit=null;
+    var ids=(desc.match(/MG-[A-Za-z0-9]+/g)||[]);
+    for(var i=0;i<ids.length;i++){
+      var oo=db.orders.filter(function(x){return x.no===ids[i];})[0];
+      if(oo&&oo.imported){ impHit=oo; break; }
+    }
+    if(impHit&&importedLocked(impHit)){alert("القيد ده بيخص أوردر مستورد ("+impHit.no+") وفلوسه مسجلة في البرنامج الأصلي — مش هيتعمل قيد في الخزنة المؤقتة.");return;}
+    if(impHit) desc="[مستورد] "+desc;
     db.cash.push({id:"c"+Date.now(),ts:new Date().toISOString(),date:today(),type:t,amount:amt,
-      category:el("c-cat").value.trim(),desc:el("c-desc").value.trim()});
+      category:el("c-cat").value.trim(),desc:desc});
     save();renderAll();
     var entry=db.cash[db.cash.length-1];
     pushCash(entry).then(function(ok){if(!ok){entry.pending=true;save();setSync("القيد محفوظ على الجهاز — هيتبعت لما النت يرجع",false);}});
@@ -702,6 +711,8 @@
       '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
       '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
       ((o.settled&&(Number(o.companyShare)||0)>0&&bookedFor(o)<=0)?'<div class="m" style="color:#92400e;font-weight:800">نصيب الشركة '+money(o.companyShare)+' ج لسه ما دخلش الخزنة — بيدخل لما تعلّم «محصّل»</div>':'')+
+      (o.imported&&importedLocked(o)?'<div class="m" style="background:#eef2f5;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;color:#12303f"><b>أوردر مستورد — فلوسه مسجلة في البرنامج الأصلي، ومش هيتعملّه قيد في خزنة النظام المؤقت.</b></div>':'')+
+      (o.imported&&!importedLocked(o)?'<div class="m" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;color:#92400e"><b>أوردر مستورد لسه ما اتحصلش — التحصيل هنا مسموح، وأي قيد هيتعلّم «[مستورد]» للمطابقة يوم الدمج.</b></div>':'')+
       (o.cancelReason?'<div class="m" style="color:#b91c1c">سبب الإلغاء: '+esc(o.cancelReason)+'</div>':'')+
       (o.techSettled?'<div class="m" style="color:#166534">الفني بعت تصفية: '+money(o.amount)+' ج'+(o.techNote?' — '+esc(o.techNote):'')+'</div>':'')+
       '<div class="acts" style="margin-top:10px">'+
@@ -864,13 +875,20 @@
   function pushCashRow(entry){
     pushCash(entry).then(function(ok){if(!ok){entry.pending=true;save();}});
   }
+  function importedLocked(o){
+    return !!o.imported && (!!o.paid || (Number(o.amount)||0) > 0);
+  }
   function setPaid(id,on){
     var o=findOrder(id); if(!o) return;
     o.paid=!!on; if(on) o.paidAt=new Date().toISOString();
     var comp=Number(o.companyShare)||0;
-    if(on && comp>0 && bookedFor(o)<=0){
+    if(on && comp>0 && bookedFor(o)<=0 && importedLocked(o)){
+      alert("الأوردر ده مستورد ومبلغه/تحصيله متسجل في البرنامج الأصلي — مش هيتعملّه قيد في خزنة النظام المؤقت.");
+    } else if(on && comp>0 && bookedFor(o)<=0){
+      var d="أرباح شركة من أوردر "+(o.name||"")+" (رقم "+o.no+")";
+      if(o.imported) d="[مستورد] "+d;
       var entry={id:"c"+Date.now(),ts:new Date().toISOString(),date:today(),type:"income",amount:comp,
-        category:"أرباح شركة",desc:"أرباح شركة من أوردر "+(o.name||"")+" (رقم "+o.no+")",orderId:o.id};
+        category:"أرباح شركة",desc:d,orderId:o.id};
       db.cash.push(entry); pushCashRow(entry);
     } else if(!on && bookedFor(o)>0){
       var rev={id:"c"+Date.now()+"r",ts:new Date().toISOString(),date:today(),type:"expense",amount:bookedFor(o),
