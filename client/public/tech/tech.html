@@ -50,37 +50,28 @@
   var token=tokenFromUrl();
   if(!token){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
 
-  fetch(SB_URL+"/rest/v1/tech_links?select=tech&token=eq."+encodeURIComponent(token),{headers:h()})
+  fetch(SB_URL+"/rest/v1/rpc/get_tech_orders",{method:"POST",headers:h(),body:JSON.stringify({p_tech_token:token})})
     .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
-    .then(function(rows){
-      var tech=rows&&rows[0]&&rows[0].tech;
+    .then(function(res){
+      var tech=res&&res.tech;
       try{ window.MGPush&&MGPush.start(); }catch(e){}
       try{ if(tech) window.MGPush&&MGPush.identify("tech:"+String(tech).replace(/[^a-zA-Z0-9._:@-]/g,"_"),{role:"tech",tech_name:tech}); }catch(e){}
       if(!tech){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
-      return Promise.all([
-        fetch(SB_URL+"/rest/v1/orders_offline?select=id,no,name,phone,device,brand,problem,area,date,status,token&tech=eq."+encodeURIComponent(tech)+"&order=date.desc",{headers:h()}).then(function(r){ if(!r.ok) throw r.status; return r.json(); }),
-        fetch(SB_URL+"/rest/v1/events_offline?select=order_id,kind,value,created_at&kind=eq.status&order=created_at.asc",{headers:h()}).then(function(r){ return r.ok?r.json():[]; })
-      ])
-        .then(function(res){
-          var list=res[0]||[], events=res[1]||[];
-          var live={};
-          events.forEach(function(e){ if(e.value&&e.value.status) live[e.order_id]=e.value.status; });
-          list.forEach(function(o){ if(live[o.id]) o.status=live[o.id]; });
-          var open=list.filter(function(o){return o.status!=="completed"&&o.status!=="cancelled";});
-          var head='<div class="item" style="background:#12303f;color:#fff;border:0"><b>'+esc(tech)+'</b> — '+open.length+' أوردر مفتوح</div>';
-          if(!open.length){ app.innerHTML=head+'<div class="empty">مفيش أوردرات مفتوحة عندك</div>'; return; }
-          app.innerHTML=head+open.map(function(o){
-            return '<div class="item">'+
-              '<div class="t">'+esc(o.name||"—")+'<span class="pill">'+esc(LABEL[o.status]||o.status||"")+'</span></div>'+
-              '<div class="m"><b>'+esc((o.device||"—")+(o.brand?" · "+o.brand:""))+'</b></div>'+
-              '<div class="m">'+esc(o.phone||"")+' · '+esc(o.area||"—")+' · '+esc(o.date||"")+'</div>'+
-              '<div class="m">'+esc(o.problem||"")+'</div>'+
-              (o.token?'<a class="btn" href="/t/'+esc(o.token)+'.html">افتح الأوردر</a>':'')+
-            '</div>';
-          }).join("");
-        });
+      var open=(res&&res.orders)||[];
+      var head='<div class="item" style="background:#12303f;color:#fff;border:0"><b>'+esc(tech)+'</b> — '+open.length+' أوردر مفتوح</div>';
+      if(!open.length){ app.innerHTML=head+'<div class="empty">مفيش أوردرات مفتوحة عندك</div>'; return; }
+      app.innerHTML=head+open.map(function(o){
+        return '<div class="item">'+
+          '<div class="t">'+esc(o.name||"—")+'<span class="pill">'+esc(LABEL[o.status]||o.status||"")+'</span></div>'+
+          '<div class="m"><b>'+esc((o.device||"—")+(o.brand?" · "+o.brand:""))+'</b></div>'+
+          '<div class="m">'+esc(o.phone||"")+' · '+esc(o.area||"—")+' · '+esc(o.date||"")+'</div>'+
+          '<div class="m">'+esc(o.problem||"")+'</div>'+
+          (o.token?'<a class="btn" href="/t/'+esc(o.token)+'.html">افتح الأوردر</a>':'')+
+        '</div>';
+      }).join("");
     })
     .catch(function(){ app.innerHTML='<div class="err">مش قادر أحمّل الأوردرات — جرّب تاني لما النت يرجع</div>'; });
+
 })();
 </script>
 <!-- MG push gate (temporary system) -->
