@@ -28,6 +28,10 @@
   .err{text-align:center;padding:40px 20px;color:#b91c1c;font-weight:900}
   .ok{background:#dcfce7;color:#166534;border:1px solid #86efac;border-radius:12px;padding:10px;font-weight:800;font-size:13px;margin-top:10px}
   .hide{display:none}
+  .callbar{position:sticky;top:0;z-index:20;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:12px;box-shadow:0 6px 18px rgba(18,48,63,.10)}
+  .bigcall{display:block;text-align:center;text-decoration:none;background:var(--or);color:#fff;font-weight:900;font-size:19px;padding:16px 12px;border-radius:14px}
+  .bigwa{display:block;text-align:center;text-decoration:none;background:#25D366;color:#fff;font-weight:900;font-size:16px;padding:12px;border-radius:14px;margin-top:8px}
+  .phnum{text-align:center;font-weight:900;font-size:17px;color:#12303f;margin-top:8px;letter-spacing:.5px}
   .age{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-inline-start:6px;white-space:nowrap}
   .age.g{background:#dcfce7;color:#166534}
   .age.o{background:#fef3c7;color:#92400e}
@@ -63,6 +67,12 @@
   }
   function money(n){n=Number(n)||0;return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
   function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];});}
+  function phoneIntl(p){
+    var n=String(p==null?"":p).replace(/[^0-9]/g,"");
+    if(!n) return "";
+    if(n.indexOf("0")===0) n="20"+n.slice(1);
+    return n;
+  }
   function orderAgeStart(o){
     var d=NaN,c=NaN;
     if(o.date){ var dd=Date.parse(o.date+"T00:00:00+02:00"); if(!isNaN(dd)) d=dd; }
@@ -104,6 +114,7 @@
     .then(function(r){ if(!r.ok) throw r.status; return r.json(); })
     .then(function(res){
       var o=res&&res.order;
+      LAST_EVENTS=(res&&res.events)||[];
       if(!o){ app.innerHTML='<div class="err">اللينك غير صحيح</div>'; return; }
       render(o);
       try{ window.MGPush&&MGPush.start(); }catch(e){}
@@ -111,6 +122,36 @@
     })
     .catch(function(){ app.innerHTML='<div class="err">مش قادر أحمّل الأوردر — جرّب تاني لما النت يرجع</div>'; });
 
+  var LAST_EVENTS=[];
+  function hasRecentCall(list){
+    var now=Date.now();
+    for(var i=0;i<(list||[]).length;i++){
+      var e=list[i];
+      if(e && e.kind==="tech_call"){
+        var t=Date.parse((e.value&&e.value.at)||e.created_at||"");
+        if(!isNaN(t) && (now-t) < 3600000) return true;
+      }
+    }
+    return false;
+  }
+  function logTechCall(o){
+    var at=new Date().toISOString();
+    try{
+      fetch(SB_URL+"/rest/v1/rpc/tech_submit_event",{method:"POST",headers:h(),body:JSON.stringify({p_order_token:token,p_kind:"tech_call",p_value:{at:at,by:"tech",tech:o.tech||"",no:o.no||""}})}).catch(function(){});
+    }catch(e){}
+    try{
+      if(!hasRecentCall(LAST_EVENTS)){
+        fetch("/api/push-offline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+          event:"system_alert",
+          title:"الفني اتصل بالعميل",
+          message:"الفني "+(o.tech||"")+" اتصل الآن بالعميل "+(o.name||"")+" — أوردر "+(o.no||""),
+          roles:["owner"],
+          url:"/internal/offline-p3kk9d2jy2lphqn7ksg74peo.html"
+        })}).catch(function(){});
+      }
+    }catch(e){}
+    LAST_EVENTS.push({kind:"tech_call",value:{at:at},created_at:at});
+  }
   function render(o){
     app.innerHTML=
       '<div class="card"><h2>بيانات الأوردر</h2>'+
@@ -123,6 +164,11 @@
       (orderAge(o)?'<div class="kv"><span>عمر الأوردر</span><b>'+orderAge(o)+'</b></div>':'')+
       (o.notes?'<div style="margin-top:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;text-align:right"><b style="color:#b45309">ملاحظات داخلية</b><div style="margin-top:4px;line-height:1.7">'+esc(o.notes)+'</div></div>':'')+
       (Number(o.amount)>0?'<div class="kv"><span>المبلغ</span><b>'+money(o.amount)+' ج</b></div>':'')+
+      '</div>'+
+      '<div class="callbar">'+
+        '<a class="bigcall" id="callBtn" href="tel:'+esc(o.phone||"")+'">اتصل بالعميل</a>'+
+        (phoneIntl(o.phone)?'<a class="bigwa" target="_blank" rel="noopener" href="https://wa.me/'+phoneIntl(o.phone)+'?text='+encodeURIComponent("أهلاً "+(o.name||"")+"، بخصوص أوردر "+(o.no||"")+" — Maintenance Guide")+'">واتساب العميل</a>':'')+
+        '<div class="phnum" dir="ltr">'+esc(o.phone||"—")+'</div>'+
       '</div>'+
       '<div class="card"><h2>تصفية الأوردر</h2>'+
       '<label>إجمالي الفاتورة (جنيه)</label><input id="amt" inputmode="decimal" value="'+(Number(o.amount)>0?o.amount:"")+'" placeholder="0">'+
@@ -142,11 +188,13 @@
       '<div id="reasonWrap" class="hide"><label id="reasonLabel">سبب التأجيل (مطلوب)</label><textarea id="reason" placeholder="اكتب السبب"></textarea></div>'+
       '<label>ملاحظة</label><textarea id="note" placeholder="تفاصيل الشغل / قطع الغيار"></textarea>'+
       '<button class="btn" id="done">تم — ابعت</button>'+
-      '<div id="msg"></div></div>'+
-      '<div class="card"><a class="btn ghost" style="display:block;text-align:center;text-decoration:none" href="tel:'+esc(o.phone||"")+'">اتصل بالعميل</a></div>';
+      '<div id="msg"></div></div>';
 
     var PCT=Number(o.pct)||50;
     document.getElementById("pctTxt").textContent=PCT;
+
+    var cb=document.getElementById("callBtn");
+    if(cb) cb.addEventListener("click",function(){ logTechCall(o); });
     function calc(){
       var total=Number(document.getElementById("amt").value)||0;
       var parts=Number(document.getElementById("parts").value)||0;
