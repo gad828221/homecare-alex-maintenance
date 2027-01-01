@@ -416,6 +416,8 @@
         o.net=(v.net!==undefined?Number(v.net):(o.amount-o.parts-o.transport));
         o.techShare=Number(v.techShare)||0; o.companyShare=Number(v.companyShare)||0;
         o.warranty=(v.warranty===0?0:Number(v.warranty)||6); o.settled=true; o.status="completed";
+        if(v.partsText!==undefined) o.partsText=v.partsText;
+        if(v.internalNote!==undefined) o.notes=v.internalNote;
       }
       else if(e.kind==="paid"){ o.paid=!!v.paid; if(v.paid) o.paidAt=e.created_at; }
       else if(e.kind==="tech_call"){ o.calledAt=(v&&v.at)||e.created_at; }
@@ -712,6 +714,8 @@
       '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
       '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
       ((o.settled&&(Number(o.companyShare)||0)>0&&bookedFor(o)<=0)?'<div class="m" style="color:#92400e;font-weight:800">نصيب الشركة '+money(o.companyShare)+' ج لسه ما دخلش الخزنة — بيدخل لما تعلّم «محصّل»</div>':'')+
+      (o.partsText?'<div class="m"><b>قطع الغيار (للعميل):</b> '+esc(o.partsText)+'</div>':'')+
+      (o.notes?'<div class="m" style="color:#7c2d12"><b>ملاحظات داخلية:</b> '+esc(o.notes)+'</div>':'')+
       (o.imported&&importedLocked(o)?'<div class="m" style="background:#eef2f5;border:1px solid #cbd5e1;border-radius:8px;padding:6px 8px;color:#12303f"><b>أوردر مستورد — فلوسه مسجلة في البرنامج الأصلي، ومش هيتعملّه قيد في خزنة النظام المؤقت.</b></div>':'')+
       (o.imported&&!importedLocked(o)?'<div class="m" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 8px;color:#92400e"><b>أوردر مستورد لسه ما اتحصلش — التحصيل هنا مسموح، وأي قيد هيتعلّم «[مستورد]» للمطابقة يوم الدمج.</b></div>':'')+
       (o.cancelReason?'<div class="m" style="color:#b91c1c">سبب الإلغاء: '+esc(o.cancelReason)+'</div>':'')+
@@ -744,8 +748,11 @@
       (compact?'':'<div id="sb-'+o.id+'" class="hide" style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">'+
         '<div class="row"><div><label>المبلغ الإجمالي</label><input id="sa-'+o.id+'" inputmode="decimal" value="'+o.amount+'"></div>'+
         '<div><label>نصيب الفني %</label><input id="sp-'+o.id+'" inputmode="decimal" value="'+o.pct+'"></div></div>'+
-        '<div class="row"><div><label>قطع الغيار</label><input id="sparts-'+o.id+'" inputmode="decimal" value="'+(o.parts||0)+'"></div>'+
+        '<div class="row"><div><label>قطع الغيار (بالجنيه — داخلي)</label><input id="sparts-'+o.id+'" inputmode="decimal" value="'+(o.parts||0)+'"></div>'+
         '<div><label>المواصلات</label><input id="strans-'+o.id+'" inputmode="decimal" value="'+(o.transport||0)+'"></div></div>'+
+        '</div>'+
+        '<div class="row"><div><label>قطع الغيار (تطلع للعميل في الفاتورة والضمان)</label><input id="stx-'+o.id+'" value="'+esc(o.partsText||"")+'" autocomplete="off" placeholder="مثال: طلمبة، سير، حساس"></div></div>'+
+        '<div class="row"><div><label>ملاحظات داخلية (للشركة بس — مش بتطلع للعميل)</label><input id="sin-'+o.id+'" value="'+esc(o.notes||"")+'" autocomplete="off" placeholder="ملاحظات المكتب"></div></div>'+
         '<div><label>الضمان</label><select id="sw-'+o.id+'"><option value="6"'+(String(o.warranty||6)==="6"?" selected":"")+'>6 أشهر</option><option value="12"'+(String(o.warranty)==="12"?" selected":"")+'>سنة</option><option value="0"'+(String(o.warranty)==="0"?" selected":"")+'>بدون ضمان</option></select></div>'+
         '<button class="btn" data-settle="'+o.id+'">حفظ التصفية</button>'+
       '</div>')+'</div>';
@@ -817,13 +824,16 @@
     if(!amt){alert("اكتب المبلغ الإجمالي");return;}
     var parts=Number((document.getElementById("sparts-"+id)||{}).value)||0;
     var trans=Number((document.getElementById("strans-"+id)||{}).value)||0;
+    var ptext=((document.getElementById("stx-"+id)||{}).value||"").trim();
+    var inote=((document.getElementById("sin-"+id)||{}).value||"").trim();
     var net=amt-parts-trans;
     var tech=Math.round(net*pct)/100, comp=net-tech;
     o.amount=amt; o.parts=parts; o.transport=trans; o.net=net; o.pct=pct;
     o.techShare=tech; o.companyShare=comp; o.warranty=Number(w); o.status="completed"; o.settled=true;
+    o.partsText=ptext; o.notes=inote;
     save();
     renderAll();
-    pushEvent(o.id,o.no,"settle",{amount:amt,parts:parts,transport:trans,net:net,pct:pct,techShare:tech,companyShare:comp,warranty:Number(w)}).then(function(ok){
+    pushEvent(o.id,o.no,"settle",{amount:amt,parts:parts,transport:trans,net:net,pct:pct,techShare:tech,companyShare:comp,warranty:Number(w),partsText:ptext,internalNote:inote}).then(function(ok){
       if(!ok) setSync("التصفية محفوظة على الجهاز — هتتبعت لما النت يرجع",false);});
     alert("تمت التصفية. نصيب الشركة "+money(comp)+" ج — مش هيدخل الخزنة غير لما تعلّم «محصّل» على الأوردر.");
   }
