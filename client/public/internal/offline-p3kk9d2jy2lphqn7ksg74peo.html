@@ -47,6 +47,10 @@
   .item .a{font-weight:900;font-size:14px;margin-top:4px}
   .pill{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#eef2f5;color:var(--ink2);margin-inline-start:6px}
   .pill.in{background:#dcfce7;color:#166534}.pill.ex{background:#fee2e2;color:#991b1b}.pill.di{background:#e0e7ff;color:#3730a3}
+  .techbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:9px;padding:8px 11px;border-radius:12px;background:#fff3e8;border:1px solid #f7c69b}
+  .techbar .tl{font-size:11px;font-weight:900;color:#fff;background:var(--or);border-radius:999px;padding:3px 9px;letter-spacing:.2px}
+  .techbar .tn{font-size:17px;font-weight:900;color:#17130e;line-height:1.25}
+  .techbar .tn.none{font-size:13px;font-weight:800;color:#9a8f80}
   .age{display:inline-block;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-inline-start:6px;white-space:nowrap}
   .age.g{background:#dcfce7;color:#166534}
   .age.o{background:#fef3c7;color:#92400e}
@@ -692,8 +696,9 @@
     return '<div class="item '+stCls(o.status)+'"><div class="t">'+esc(o.name)+' <span class="pill">'+esc(o.device||o.brand||"—")+'</span>'+
       '<span class="pill">'+esc(statusLabel(o.status))+'</span>'+orderAge(o)+
       (o.calledAt?'<span class="pill in">الفني اتصل '+callTime(o.calledAt)+' ✓</span>':'<span class="pill" style="background:#eef2f5;color:#8298a8">الفني ما اتصلش</span>')+(o.settled?'<span class="pill in">مُصفّى</span>':'')+(o.paid?'<span class="pill in">محصّل</span>':'')+'</div>'+
+      '<div class="techbar"><span class="tl">الفني</span>'+(o.tech?'<span class="tn">'+esc(o.tech)+'</span>':'<span class="tn none">مش متعين</span>')+'</div>'+
       '<div class="m" style="font-size:13.5px;color:#12303f"><b>'+esc((o.device||"—")+(o.brand?' · '+o.brand:''))+'</b></div>'+
-      '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+(o.tech?' · '+esc(o.tech):'')+'</div>'+
+      '<div class="m">'+esc(o.no)+' · '+esc(o.phone)+' · '+esc(o.area||"—")+'</div>'+
       '<div class="m">'+esc(o.problem||"")+(o.source?' · '+esc(o.source):"")+'</div>'+
       '<div class="a">'+money(o.amount)+' ج · فني '+money(o.techShare)+' · شركة '+money(o.companyShare)+(o.warranty?' · ضمان '+o.warranty+' شهر':'')+'</div>'+
       (o.cancelReason?'<div class="m" style="color:#b91c1c">سبب الإلغاء: '+esc(o.cancelReason)+'</div>':'')+
