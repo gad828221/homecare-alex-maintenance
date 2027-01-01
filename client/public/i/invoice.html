@@ -109,7 +109,7 @@
     var noWarranty=(wm===0);
     var partsAmt=Number(o.parts)||0;
     var partsNote=(ev&&ev.note)||"";
-    var partsText=partsAmt>0 ? (money(partsAmt)+" ج.م"+(partsNote?" — "+partsNote:"")) : (partsNote||"");
+    var partsText=partsAmt>0 ? (money(partsAmt)+" ج.م"+(partsNote?" — "+partsNote:"")) : "";
     var note=(ev&&ev.note)||o.problem||"";
     var invUrl=location.origin+"/i/"+encodeURIComponent(token);
 
