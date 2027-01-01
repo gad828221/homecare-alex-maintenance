@@ -288,6 +288,7 @@
   function techPhone(n){var t=techByName(n);return t?t.p:"";}
   function sbHeaders(extra){
     var h={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};
+    if(typeof STAFF_TOKEN!=="undefined"&&STAFF_TOKEN) h["x-staff-token"]=STAFF_TOKEN;
     if(extra) for(var k in extra) h[k]=extra[k];
     return h;
   }
@@ -903,10 +904,9 @@
   renderAll();
   function checkStaff(){
     if(!STAFF_TOKEN) return;
-    fetch(SB_URL+"/rest/v1/staff_tokens?select=role,name&token=eq."+encodeURIComponent(STAFF_TOKEN),{headers:sbHeaders()})
-      .then(function(r){ return r.ok?r.json():[]; })
-      .then(function(rows){
-        var row=rows&&rows[0];
+    fetch(SB_URL+"/rest/v1/rpc/get_staff_role",{method:"POST",headers:sbHeaders(),body:JSON.stringify({p_token:STAFF_TOKEN})})
+      .then(function(r){ return r.ok?r.json():null; })
+      .then(function(row){
         if(row){ ROLE=row.role||"guest"; STAFF_NAME=row.name||""; }
         var tag=el("roleTag");
         if(tag) tag.textContent = ROLE==="owner" ? " · الدور: المالك" : (ROLE==="manager" ? " · الدور: مدير المتابعة" : "");
